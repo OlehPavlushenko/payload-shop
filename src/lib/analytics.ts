@@ -6,6 +6,7 @@
 type Type = 'visit' | 'view' | 'wishlist' | 'cart' | 'checkout'
 
 import { ABX_COOKIE, cookieOf, parseExposed } from './ab'
+import { inBuilderFrame } from '@/utilities/builderFrame'
 
 const queue: { type: string; product?: number; test?: number; v?: string; step?: string }[] = []
 let timer: number | null = null
@@ -41,7 +42,8 @@ function flush() {
 }
 
 export function track(type: Type, product?: number | null) {
-  if (typeof window === 'undefined') return
+  // The owner's looks in the admin's page builder frame are not visits
+  if (typeof window === 'undefined' || inBuilderFrame()) return
   if (seen(`${type}:${product ?? ''}`)) return
   queue.push({ type, ...(product ? { product } : {}) })
   if (type === 'view' && !seen('anyView')) queue.push({ type: 'anyView' })
@@ -56,7 +58,7 @@ export function track(type: Type, product?: number | null) {
 
 /** A visitor saw a page of a running A/B test (components/AbTrack): counted once a session per test. */
 export function trackAb(test: number, v: 'a' | 'b') {
-  if (typeof window === 'undefined' || seen(`ab:${test}:view`)) return
+  if (typeof window === 'undefined' || inBuilderFrame() || seen(`ab:${test}:view`)) return
   queue.push({ type: 'ab', test, v, step: 'view' })
   if (!timer) timer = window.setTimeout(flush, 800)
 }

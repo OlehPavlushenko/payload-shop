@@ -3,11 +3,13 @@
 // Google Ads and Meta) and again when it changes; nothing loads before a choice. Google's tag uses Consent Mode v2
 // (denied by default, then the choice) and, when the shop has a server GTM, loads from it and sends through it.
 // Meta's PageView follows client-side navigation. Hands the ids and the choice to lib/ads/browser. Renders nothing.
+// Nothing loads in the admin's page builder frame (utilities/builderFrame).
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { readCookieConsent } from '@/components/CookieBanner'
 import { setAdState, type AdIds } from '@/lib/ads/browser'
+import { inBuilderFrame } from '@/utilities/builderFrame'
 
 function addScript(src: string) {
   if (document.querySelector(`script[src="${src}"]`)) return
@@ -79,6 +81,7 @@ export function AdPixelsClient({ ids }: { ids: AdIds }) {
   const [metaOn, setMetaOn] = useState(false)
 
   useEffect(() => {
+    if (inBuilderFrame()) return
     const apply = () => {
       const c = readCookieConsent()
       const analytics = !!c?.analytics

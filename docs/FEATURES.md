@@ -588,6 +588,10 @@
   marks; ThemeEditor/builderFields (MediaField with Payload useListDrawer; RelField with its own title search builderSearch —
   Payload's drawer showed our products list view with price edits in the rows; RowsField). Text fields wrap and grow. Rich text and
   conditional fields stay in «Усі поля».
+  C3 (2026-12-19): utilities/builderFrame inBuilderFrame — in the builder frame useIdle never fires (no chat window,
+  popup, wheel), AdPixels and lib/analytics track / trackAb do nothing, ThemePreview hides [data-floating-contact] and
+  [data-remarks-ui]; an opened slide row → «theme-preview-slide» → event bh-builder-slide → HeroSlider
+  useBuilderSlide shows and holds it.
 
 - Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
   `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the

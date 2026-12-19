@@ -29,6 +29,8 @@ import { preload } from 'react-dom'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
+
+import { useBuilderSlide } from './useBuilderSlide'
 import { useMediaQuery } from '@/utilities/useBrowser'
 import { Accent, plainText } from '@/components/Accent'
 
@@ -212,12 +214,14 @@ export function HeroSliderClient({
     }
   }, [api, fade])
 
+  // The page builder shows the slide whose row is open (./useBuilderSlide)
+  const { root, held } = useBuilderSlide(go)
   // Restart the timer after every slide change so a manual click gets the full interval.
   React.useEffect(() => {
-    if (!many || !playing || hovered || focused || autoplay <= 0) return
+    if (!many || !playing || hovered || focused || held || autoplay <= 0) return
     const t = window.setTimeout(() => go('next'), autoplay * 1000)
     return () => window.clearTimeout(t)
-  }, [go, many, playing, hovered, focused, autoplay, selected])
+  }, [go, many, playing, hovered, focused, held, autoplay, selected])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') {
@@ -245,6 +249,7 @@ export function HeroSliderClient({
       onKeyDown={onKeyDown}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      ref={root}
       role="region"
     >
       {fade ? (

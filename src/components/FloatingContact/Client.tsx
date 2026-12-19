@@ -113,6 +113,7 @@ export function FloatingContactClient({
         />
       )}
       <div
+        data-floating-contact=""
         // Phones and tablets at the page end: step aside so the footer stays readable (its contacts are right there)
         className={cn(
           'fixed z-45 flex flex-col items-end gap-3 transition-[transform,opacity] duration-300 motion-reduce:transition-none',

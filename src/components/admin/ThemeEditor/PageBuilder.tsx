@@ -288,6 +288,9 @@ export function PageBuilder({
                               f={f}
                               key={f.name}
                               onChange={(v) => setField(b.id, f.name, v)}
+                              onRow={(index) =>
+                                post({ type: 'theme-preview-slide', id: b.id, index })
+                              }
                               value={b[f.name]}
                             />
                           ))

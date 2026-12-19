@@ -6,7 +6,8 @@
 // navigation; hides the admin bar, the cookie banner and the promo popup there (the owner looks at the shop as a buyer). The page builder (ThemeEditor/PageBuilder)
 // also sends «refresh» (the draft was saved: render the page again, keeping the scroll), «pick» (sections — data-block=<id> —
 // get a hover outline and a click on one tells the builder «picked»: links inside a section don't navigate then),
-// «select» (mark the open section) and «focus» (select it and scroll to it). Elsewhere it does nothing. Renders nothing.
+// «select» (mark the open section), «focus» (select it and scroll to it) and «slide» (the hero slider shows the open
+// slide). The chat button and the team's remarks tab are hidden there too. Elsewhere it does nothing. Renders nothing.
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -73,6 +74,7 @@ export function ThemePreview() {
         type?: string
         css?: string
         id?: string | null
+        index?: number | null
         attrs?: Record<string, string | undefined>
       }
       if (data?.type === 'theme-preview-refresh') {
@@ -85,6 +87,15 @@ export function ThemePreview() {
         style.id = 'site-builder-pick'
         style.textContent = PICK_CSS
         document.head.appendChild(style)
+        return
+      }
+      if (data?.type === 'theme-preview-slide' && typeof data.id === 'string') {
+        // The hero slider of that section shows the open slide (blocks/HeroSlider/useBuilderSlide)
+        window.dispatchEvent(
+          new CustomEvent('bh-builder-slide', {
+            detail: { id: data.id, index: typeof data.index === 'number' ? data.index : null },
+          }),
+        )
         return
       }
       if (data?.type === 'theme-preview-select') {
@@ -104,7 +115,7 @@ export function ThemePreview() {
         document.head.appendChild(style)
       }
       style.textContent = `${data.css}
-[data-admin-bar],[data-section="cookie-banner"]{display:none!important}`
+[data-admin-bar],[data-section="cookie-banner"],[data-floating-contact],[data-remarks-ui]{display:none!important}`
       document.getElementById('site-theme')?.setAttribute('media', 'not all')
       // Layout variants (lib/theme themeAttrs): set the chosen ones, drop the others
       for (const name of THEME_ATTRS) {

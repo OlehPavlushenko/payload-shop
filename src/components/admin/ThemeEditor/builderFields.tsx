@@ -24,14 +24,17 @@ export function AnyField({
   f,
   value,
   onChange,
+  onRow,
 }: {
   f: QuickField
   value: unknown
   onChange: (v: unknown) => void
+  /** A list's row was opened (its index) or closed (null): the preview shows that slide */
+  onRow?: (index: number | null) => void
 }) {
   if (f.type === 'upload') return <MediaField f={f} onChange={onChange} value={value} />
   if (f.type === 'relationship') return <RelField f={f} onChange={onChange} value={value} />
-  if (f.type === 'array') return <RowsField f={f} onChange={onChange} value={value} />
+  if (f.type === 'array') return <RowsField f={f} onChange={onChange} onRow={onRow} value={value} />
   return <Field f={f} onChange={onChange} value={value} />
 }
 
@@ -224,13 +227,19 @@ function RowsField({
   f,
   value,
   onChange,
+  onRow,
 }: {
   f: QuickField
   value: unknown
   onChange: (v: unknown) => void
+  onRow?: (index: number | null) => void
 }) {
   const rows = (Array.isArray(value) ? value : []) as Row[]
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpenState] = useState<string | null>(null)
+  const setOpen = (k: string | null, i: number | null) => {
+    setOpenState(k)
+    onRow?.(i)
+  }
   const keyOf = (r: Row, i: number) => String(r.id ?? i)
   const set = (next: Row[]) => onChange(next)
   const canAdd = f.maxRows == null || rows.length < f.maxRows
@@ -249,7 +258,7 @@ function RowsField({
                 <button
                   aria-expanded={isOpen}
                   className="page-builder__rowname"
-                  onClick={() => setOpen(isOpen ? null : k)}
+                  onClick={() => setOpen(isOpen ? null : k, isOpen ? null : i)}
                   type="button"
                 >
                   <b>{`${f.rowLabel} ${i + 1}`}</b>
@@ -317,7 +326,7 @@ function RowsField({
           onClick={() => {
             const row: Row = { id: newId() }
             set([...rows, row])
-            setOpen(row.id!)
+            setOpen(row.id!, rows.length)
           }}
           type="button"
         >
