@@ -239,6 +239,7 @@ export interface Config {
       subscriptionsDaily: TaskSubscriptionsDaily;
       reorderDaily: TaskReorderDaily;
       reviewAskDaily: TaskReviewAskDaily;
+      chatReminders: TaskChatReminders;
       npTrackingHourly: TaskNpTrackingHourly;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
@@ -3144,6 +3145,7 @@ export interface ChatThread {
   needsReply?: boolean | null;
   lastMessageAt?: string | null;
   unreadBuyer?: number | null;
+  remindedAt?: string | null;
   page?: string | null;
   productTitle?: string | null;
   cart?: string | null;
@@ -3935,6 +3937,7 @@ export interface PayloadJob {
           | 'subscriptionsDaily'
           | 'reorderDaily'
           | 'reviewAskDaily'
+          | 'chatReminders'
           | 'npTrackingHourly'
           | 'createCollectionExport'
           | 'createCollectionImport';
@@ -3979,6 +3982,7 @@ export interface PayloadJob {
         | 'subscriptionsDaily'
         | 'reorderDaily'
         | 'reviewAskDaily'
+        | 'chatReminders'
         | 'npTrackingHourly'
         | 'createCollectionExport'
         | 'createCollectionImport'
@@ -5275,6 +5279,7 @@ export interface ChatThreadsSelect<T extends boolean = true> {
   needsReply?: T;
   lastMessageAt?: T;
   unreadBuyer?: T;
+  remindedAt?: T;
   page?: T;
   productTitle?: T;
   cart?: T;
@@ -8505,6 +8510,14 @@ export interface TaskReorderDaily {
  * via the `definition` "TaskReviewAskDaily".
  */
 export interface TaskReviewAskDaily {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskChatReminders".
+ */
+export interface TaskChatReminders {
   input?: unknown;
   output?: unknown;
 }

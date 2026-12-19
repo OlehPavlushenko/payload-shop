@@ -377,6 +377,20 @@ export default buildConfig({
         },
       },
       {
+        // «Чат без відповіді»: a buyer waits 15+ minutes in working hours → the managers hear of it in Telegram, then
+        // hourly while nobody answers (lib/chatRemind.server)
+        slug: 'chatReminders',
+        label: 'Нагадування про чати без відповіді',
+        retries: 0,
+        schedule: [{ cron: '*/15 * * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { remindUnansweredChats } = await import('@/lib/chatRemind.server')
+          const done = await remindUnansweredChats(req.payload)
+          if (done.reminded) req.payload.logger.info(`[chat reminders] ${JSON.stringify(done)}`)
+          return { output: {} }
+        },
+      },
+      {
         // «Отримане» from Nova Poshta tracking; refusals / returns → a Telegram alert (lib/checkout/npAutoStatus.server)
         slug: 'npTrackingHourly',
         label: 'Статуси Нової Пошти',

@@ -1,7 +1,7 @@
 // «Чати» — conversations from the site's chat window (components/Chat): the visitor's name and phone or e-mail, the
 // page and product they wrote from, the cart then, the messages (from the buyer, a manager — in Telegram or here
 // in the admin — or the system), whether a buyer message waits for an answer, and the Telegram messages the bot
-// posted for this thread (a manager's reply to any of them lands here: lib/chat.server). Admins only; the
+// posted for this thread and when the managers were last reminded of it (a manager's reply to any of them lands here: lib/chat.server). Admins only; the
 // storefront reaches its own thread through /next/chat with the thread's secret token. The edit view opens on the
 // conversation panel with a reply box (components/admin/ChatPanel); endpoints reply / close (ChatThreads.endpoints.ts).
 // Payload collection config.
@@ -107,6 +107,13 @@ export const ChatThreads: CollectionConfig = {
               admin: { width: '33%', readOnly: true },
             },
           ],
+        },
+        // When the managers were last reminded in Telegram that this chat waits (lib/chatRemind.server)
+        {
+          name: 'remindedAt',
+          access: systemOnly,
+          type: 'date',
+          admin: { hidden: true },
         },
         {
           type: 'row',
