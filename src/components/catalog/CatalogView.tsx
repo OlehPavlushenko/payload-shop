@@ -6,7 +6,8 @@
 // - A category's own layout (Categories.layout, e.g. brand pages): its blocks above the «Товари категорії»
 //   marker show above the grid, the rest below; the marker sets the page size and the density toggle. A layout
 //   that opens with «Герой з пропозицією» is a landing: the header keeps only the breadcrumbs and the hero's
-//   heading is the h1. The grid is #catalog (a hero button can scroll to it).
+//   heading is the h1. The grid is #catalog (a hero button can scroll to it). In Next draft mode (the theme editor's
+//   preview) a landing's unpublished page-builder draft shows instead (lib/catalog/landingSections.server).
 // - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Показати ще» (24 at a
 //   time by default: ?page=N shows pages 1..N; phones see half of the newest batch until «Показати ще», ./PhoneBatch).
 // - Filters (components/filters/ProductFilters, lib/productFilters): a left column on desktop, a bottom sheet on
@@ -26,6 +27,7 @@ import { FaqBlock } from '@/blocks/Faq/Component'
 import { OfferHeroBlock } from '@/blocks/OfferHero/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { visibleSections } from '@/utilities/visibleSections'
+import { landingSections } from '@/lib/catalog/landingSections.server'
 import { SectionIntro } from '@/blocks/shared/SectionIntro'
 import { cn } from '@/utilities/cn'
 import { Paragraphs } from '@/blocks/shared/Paragraphs'
@@ -105,7 +107,8 @@ export async function CatalogView({
 
   // The category's own layout split around the grid marker (no marker: all blocks above the grid).
   // Sections hidden in the theme editor's page builder are left out
-  const layout = visibleSections((category?.layout ?? []) as Block[], category?.hiddenSections)
+  const own = await landingSections(category)
+  const layout = visibleSections(own.layout as Block[], own.hidden)
   const markerAt = layout.findIndex((b) => b.blockType === 'catalogGrid')
   const marker =
     markerAt > -1 ? (layout[markerAt] as Extract<Block, { blockType: 'catalogGrid' }>) : null

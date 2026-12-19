@@ -183,7 +183,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] C3 (2026-12-19): the frame loads light — no chat, popup, spin wheel, ad tags, visit / A/B counting, chat
     button or remarks tab (utilities/builderFrame); an open slide shows in the preview and holds (no autoplay).
   - [ ] Later: refresh only the changed section (now the frame re-renders the page, ~1 s; needs a per-section render).
-  - [ ] C4: grouped block chooser, section templates, copy a section to another page; one save model for landings.
+  - [x] C4 (2026-12-19): the block chooser by groups with a search; «Готові секції» — a copy of a section from another
+    page or landing (serves as templates and copying between pages); landings save like pages (a draft in
+    Categories.builderDraft, the preview shows it, «Опублікувати»).
 - Later: Payload 4 (beta now) migration, dashboard widgets, a Puck pilot only for a separate «Лендінги» collection.
 
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —

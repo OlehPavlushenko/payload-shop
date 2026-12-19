@@ -3,13 +3,14 @@
 // saved values, a product for the «Товар» preview page, and hands them to ./Editor (client). ui/AdminPage frame.
 // «Сторінки» (./PageBuilder): the pages and the category landings with their own layout, the blocks each can take
 // (lib/admin/sections.server blockCatalog), the draft preview secret (utilities/generatePreviewPath) and which sections
-// are A/B variants (ab-tests.sections).
+// are A/B variants (ab-tests.sections); each page's sections in brief (id, block, title) for the chooser's «Готові
+// секції» (a section taken from another page).
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
 import { AdminPage } from '@/components/admin/ui/AdminPage'
 import type { Media } from '@/payload-types'
-import { blockCatalog } from '@/lib/admin/sections.server'
+import { blockCatalog, sectionTitle } from '@/lib/admin/sections.server'
 import { categoryPath } from '@/lib/categoryPath'
 import { previewSecret } from '@/utilities/generatePreviewPath'
 
@@ -44,7 +45,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
       depth: 0,
       draft: true,
       sort: 'title',
-      select: { title: true, slug: true },
+      select: { title: true, slug: true, layout: true },
     }),
     payload.find({
       collection: 'categories',
@@ -74,6 +75,12 @@ export async function ThemeEditor(props: AdminViewServerProps) {
         ab[id] = { variant: v, test: t.title ?? '', live: t.status === 'running' }
     }
   }
+  const brief = (layout: unknown) =>
+    ((layout ?? []) as Record<string, unknown>[]).map((b) => ({
+      id: String(b.id ?? ''),
+      type: String(b.blockType),
+      title: sectionTitle(b),
+    }))
   // The page builder's choice: Головна first, the other pages, then category landings (a category with its own blocks)
   const targets = [
     ...pageDocs.docs
@@ -84,6 +91,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
         id: p.id,
         label: p.slug === 'home' ? 'Головна' : p.title,
         path: p.slug === 'home' ? '/' : `/${p.slug}`,
+        sections: brief(p.layout),
       })),
     ...catDocs.docs
       .filter((c) => c.slug && (c.layout?.length ?? 0) > 0)
@@ -92,6 +100,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
         id: c.id,
         label: c.title,
         path: categoryPath(c.slug!, c.kind),
+        sections: brief(c.layout),
       })),
   ]
   const product = products.docs[0]?.slug

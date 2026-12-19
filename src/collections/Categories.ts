@@ -16,7 +16,7 @@ import {
 import { slugField } from 'payload'
 import type { CollectionConfig, Where } from 'payload'
 
-import { allow } from '@/access/roles'
+import { allow, allowField } from '@/access/roles'
 import { Brands } from '@/blocks/Brands/config'
 import { CatalogGrid } from '@/blocks/CatalogGrid/config'
 import { ImageText } from '@/blocks/ImageText/config'
@@ -281,6 +281,14 @@ export const Categories: CollectionConfig = {
     noSharedField,
     // Sections hidden in the theme editor's page builder (block ids; RenderBlocks leaves them out)
     { name: 'hiddenSections', type: 'json', admin: { hidden: true } },
+    // The page builder's unpublished draft of a landing ({ layout, hidden, base }; lib/admin/landingDraft.server):
+    // staff only — the collection itself is public
+    {
+      name: 'builderDraft',
+      type: 'json',
+      access: { read: allowField('content') },
+      admin: { hidden: true },
+    },
     {
       name: 'layout',
       type: 'blocks',

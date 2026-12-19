@@ -592,6 +592,20 @@
   popup, wheel), AdPixels and lib/analytics track / trackAb do nothing, ThemePreview hides [data-floating-contact] and
   [data-remarks-ui]; an opened slide row → «theme-preview-slide» → event bh-builder-slide → HeroSlider
   useBuilderSlide shows and holds it.
+  C4 (2026-12-19): the chooser groups blocks (sections.server GROUPS → BlockInfo.group, catalog sorted by group; a
+  new block falls into «Інше»), searches them, and «Готові секції» copies a section of another page / landing
+  (ThemeEditor/index passes each target's sections in brief; builderSave sectionFrom + copyBlock, at the chosen
+  place). One save model: ThemeEditor/builderSave (loadTarget / saveDraft / dropDraft / publishDoc) — landings keep
+  their draft in Categories.builderDraft (json, migration 20261219_183457) via POST /api/categories/:id/builder-draft
+  (lib/admin/landingDraft.server: only that column by SQL — a whole-category update raced «Опублікувати» and moved
+  updatedAt; field read access «content» — the collection is public; `base` = signature of the live sections, the
+  builder warns when the form changed them since), the preview opens them
+  in draft mode and CatalogView renders the draft (lib/catalog/landingSections.server, relations filled by Payload's
+  afterRead traversal at depth 1); «Опублікувати» writes layout + hiddenSections and clears it. Saves run in order
+  (usePageBuilder saving / queued / gen): publish, discard and a page switch flush the waiting one first, an answer
+  for the previous page leaves the new one alone. The chooser covers the whole builder (≤1100 px: a full-screen
+  sheet); «Товари категорії» has no eye (without it the grid goes last); keys / frame messages in useBuilderEvents. Check: /admin/theme?tab=pages
+  → a landing → hide a section → the preview loses it, the live page keeps it, «Скасувати зміни» brings it back.
 
 - Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
   `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the

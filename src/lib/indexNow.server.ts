@@ -83,7 +83,8 @@ async function flush(payload: Payload) {
 
 /** afterChange for products, categories, posts, pages: a published version → its address goes to IndexNow. */
 export const indexNowHook: CollectionAfterChangeHook = ({ doc, collection, req }) => {
-  if (!indexNowLive()) return doc
+  // A landing's page-builder draft (lib/admin/landingDraft.server) doesn't change the public page either
+  if (!indexNowLive() || req.context.builderDraft) return doc
   const d = doc as Record<string, unknown>
   // Drafts (and autosaves) don't change the public page
   if (d._status && d._status !== 'published') return doc

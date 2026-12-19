@@ -5,6 +5,7 @@
 // text, textarea, number, checkbox, select, a photo from Media, a link to products / categories / forms (one or many),
 // and lists of rows (slides, cards) with such fields inside; at the block's top level, in its rows and collapsibles,
 // never conditional, hidden or read-only ones; rich text stays in «Усі поля»),
+// its group in the chooser («Перший екран», «Товари»…, by slug; a new block lands in «Інше» until it is named here),
 // and `legacy` for the website template's blocks our own ones replace (the chooser hides them; pages using them keep
 // working and their rows keep their names).
 // Uses the Payload Local API and the collections' field configs.
@@ -72,6 +73,8 @@ export type BlockInfo = {
   label: string
   image: string | null
   fields: QuickField[]
+  /** The chooser's group heading */
+  group: string
   /** A template block our own one replaces: not offered for new sections */
   legacy?: boolean
 }
@@ -88,6 +91,37 @@ const LEGACY_BLOCKS = new Set([
   'banner',
   'formBlock',
 ])
+
+// The chooser's groups, in its order; a block not listed here goes to «Інше» (last)
+const GROUPS: [string, string[]][] = [
+  ['Перший екран', ['pageHeader', 'heroSlider', 'offerHero', 'stories', 'trustBar']],
+  [
+    'Товари',
+    [
+      'productList',
+      'catalogGrid',
+      'forYou',
+      'bundleTeaser',
+      'quizTeaser',
+      'brands',
+      'categoryTiles',
+    ],
+  ],
+  [
+    'Текст і фото',
+    ['richTextBlock', 'imageText', 'imageFeatures', 'promoGrid', 'beforeAfter', 'shortVideos'],
+  ],
+  [
+    'Цифри й порівняння',
+    ['stats', 'timeline', 'comparison', 'savingsCalc', 'selfCheck', 'fitCheck'],
+  ],
+  ['Довіра', ['reviewsWall', 'faq', 'postsList']],
+  ['Заявки й контакти', ['cta', 'leadForm', 'contact', 'invite']],
+  ['Партнерство', ['formats', 'ladder', 'mentor']],
+  ['Навігація', ['categoryList', 'categoryIndex']],
+]
+const GROUP_ORDER = [...GROUPS.map(([g]) => g), 'Інше']
+const groupOf = (slug: string) => GROUPS.find(([, s]) => s.includes(slug))?.[0] ?? 'Інше'
 
 const TOP_FIELDS = 12
 
@@ -161,7 +195,7 @@ function quickFields(payload: Payload, fields: Field[], out: QuickField[] = []):
   return out
 }
 
-/** The blocks the collection's `layout` takes, in the chooser's order. */
+/** The blocks the collection's `layout` takes, in the chooser's order (by group, then as the config lists them). */
 export function blockCatalog(payload: Payload, collection: 'pages' | 'categories'): BlockInfo[] {
   const out: BlockInfo[] = []
   const walk = (fields: Field[]) => {
@@ -173,6 +207,7 @@ export function blockCatalog(payload: Payload, collection: 'pages' | 'categories
             label: labelOf(b.labels?.singular, b.slug),
             image: b.imageURL ?? null,
             fields: quickFields(payload, b.fields),
+            group: groupOf(b.slug),
             ...(LEGACY_BLOCKS.has(b.slug) ? { legacy: true } : {}),
           })
         }
@@ -183,6 +218,9 @@ export function blockCatalog(payload: Payload, collection: 'pages' | 'categories
   }
   walk(payload.collections[collection].config.fields)
   return out
+    .map((b, i) => ({ b, i }))
+    .sort((x, y) => GROUP_ORDER.indexOf(x.b.group) - GROUP_ORDER.indexOf(y.b.group) || x.i - y.i)
+    .map(({ b }) => b)
 }
 
 const TITLE_KEYS = ['blockName', 'heading', 'title', 'label', 'eyebrow', 'text']
@@ -200,7 +238,23 @@ export function sectionTitle(block: Record<string, unknown>): string {
       if (inner) return inner
     }
   }
+  // A text block: the start of its rich text
+  for (const v of Object.values(block)) {
+    if (v && typeof v === 'object' && 'root' in v) {
+      const words = richWords((v as { root: unknown }).root)
+      if (words) return words.length > 80 ? `${words.slice(0, 79)}…` : words
+    }
+  }
   return ''
+}
+
+/** The plain words of a Lexical rich text (first ~100 characters) */
+function richWords(node: unknown, out: string[] = []): string {
+  if (!node || typeof node !== 'object' || out.join(' ').length > 100) return out.join(' ')
+  const n = node as { text?: unknown; children?: unknown }
+  if (typeof n.text === 'string' && n.text.trim()) out.push(n.text.trim())
+  if (Array.isArray(n.children)) for (const c of n.children) richWords(c, out)
+  return out.join(' ').replace(/\s+/g, ' ').trim()
 }
 
 export async function sectionsOf(payload: Payload, owner: SectionsOwner): Promise<SectionRow[]> {

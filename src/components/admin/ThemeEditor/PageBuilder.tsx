@@ -4,12 +4,12 @@
 // test), «Видалити», a click opens the section's fields in place (lib/admin/sections.server blockCatalog: texts,
 // numbers, switches, choices, photos, products / categories, lists of slides or cards — ./builderFields) and scrolls the preview to it; «Усі поля» opens the full editor in a new tab;
 // «+ Додати секцію» (at the end / after the open one, or «+» on the line between two rows) picks a block from pictures
-// (the template's twin blocks are not offered, a block without a picture gets a neutral sketch). A click on a section
+// by group, with a search (the template's twin blocks are not offered), or takes a copy of a section of another page
+// or landing («Готові секції»). A click on a section
 // in the preview opens its row here; ↶ ↷ undo / redo the changes. A section of an A/B test is marked «A/B · варіант B».
-// Pages have drafts: every change is saved as a draft (REST PATCH ?draft=true, debounced) and the preview — the page
-// in Next draft mode (/next/preview) — refreshes in place (components/ThemePreview «refresh»); «Опублікувати» makes it
-// live, «Скасувати зміни» puts the published version back. Category landings have no drafts: «Зберегти» saves them
-// and the preview shows the result after it. Uses the Payload REST API; styles in ./index.scss (.page-builder).
+// Pages and landings alike: every change is saved as a draft (debounced, ./builderSave) and the preview — the page in
+// Next draft mode (/next/preview) — refreshes in place (components/ThemePreview «refresh»); «Опублікувати» makes it
+// live, «Скасувати зміни» puts the published version back. Styles in ./index.scss (.page-builder).
 // Parts: usePageBuilder (state and actions), builderKit (shapes, helpers, Field), BlockChooser.
 'use client'
 
@@ -19,7 +19,6 @@ import { type BuilderData, titleOf } from './builderKit'
 import { AnyField } from './builderFields'
 import { BlockChooser } from './BlockChooser'
 import { usePageBuilder } from './usePageBuilder'
-import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 export type { AbMark, BuilderData, BuilderTarget } from './builderKit'
 
@@ -42,14 +41,12 @@ export function PageBuilder({
     catalog,
     choose,
     chooseAt,
-    dirty,
     pending,
     discard,
     doc,
     drag,
     duplicate,
     info,
-    isPage,
     layout,
     move,
     open,
@@ -57,13 +54,13 @@ export function PageBuilder({
     redo,
     reload,
     remove,
-    setAt,
+    switchTo,
     setChoose,
     setDrag,
     setField,
     setOpen,
-    setStatus,
     status,
+    take,
     target,
     toggle,
     undo,
@@ -77,26 +74,7 @@ export function PageBuilder({
         <div className="page-builder__pick">
           <label className="theme-editor__field">
             <span>Сторінка</span>
-            <select
-              onChange={async (e) => {
-                const next = Number(e.target.value)
-                if (
-                  dirty &&
-                  !isPage &&
-                  !(await askConfirm({
-                    title: 'Перейти без збереження?',
-                    text: 'Зміни лендингу не збережено — вони пропадуть.',
-                    ok: 'Перейти',
-                    danger: true,
-                  }))
-                )
-                  return
-                setOpen(null)
-                setStatus(null)
-                setAt(next)
-              }}
-              value={at}
-            >
+            <select onChange={(e) => switchTo(Number(e.target.value))} value={at}>
               {data.targets.map((t, i) => (
                 <option key={`${t.kind}:${t.id}`} value={i}>
                   {t.kind === 'categories' ? `Лендинг: ${t.label}` : t.label}
@@ -153,12 +131,11 @@ export function PageBuilder({
         </div>
         <p className="theme-editor__hint">
           Клік по секції в перегляді або в списку — її поля; перетягніть, щоб змінити порядок; око —
-          сховати.
-          {isPage ? ' Зміни йдуть у чернетку, покупці побачать їх після «Опублікувати».' : ''}
+          сховати. Зміни йдуть у чернетку, покупці побачать їх після «Опублікувати».
         </p>
       </div>
 
-      {/* The list and, over it, the block chooser: the chooser ends where the list does, above the status and buttons */}
+      {/* The list of sections */}
       <div className="page-builder__main">
         <div className="page-builder__list theme-editor__scroll">
           {!doc ? (
@@ -254,8 +231,16 @@ export function PageBuilder({
                         <button
                           aria-label={hidden ? 'Показати' : 'Сховати'}
                           aria-pressed={hidden}
+                          // The category's products are always on its page (without the block they go last)
+                          disabled={b.blockType === 'catalogGrid' && !hidden}
                           onClick={() => toggle(b.id)}
-                          title={hidden ? 'Показати' : 'Сховати'}
+                          title={
+                            b.blockType === 'catalogGrid' && !hidden
+                              ? 'Товари категорії завжди на сторінці — перетягніть блок, щоб змінити їх місце'
+                              : hidden
+                                ? 'Показати'
+                                : 'Сховати'
+                          }
                           type="button"
                         >
                           <svg aria-hidden height="16" viewBox="0 0 24 24" width="16">
@@ -349,34 +334,30 @@ export function PageBuilder({
             </button>
           )}
         </div>
-
-        {choose !== null && (
-          <BlockChooser
-            catalog={catalog}
-            onClose={() => setChoose(null)}
-            onPick={add}
-            place={
-              choose >= layout.length
-                ? 'у кінці сторінки'
-                : `перед «${titleOf(layout[choose]) || info(layout[choose].blockType)?.label || layout[choose].blockType}»`
-            }
-          />
-        )}
       </div>
+
+      {/* Over the whole builder (phones and tablets: the whole screen) */}
+      {choose !== null && (
+        <BlockChooser
+          catalog={catalog}
+          onClose={() => setChoose(null)}
+          onPick={add}
+          onTake={(from, id) => void take(from, id)}
+          others={data.targets.filter((t) => t !== target)}
+          place={
+            choose >= layout.length
+              ? 'у кінці сторінки'
+              : `перед «${titleOf(layout[choose]) || info(layout[choose].blockType)?.label || layout[choose].blockType}»`
+          }
+        />
+      )}
 
       <div className="theme-editor__bar">
         <span
           className="theme-editor__status"
           data-tone={status?.tone ?? (pending ? 'dirty' : undefined)}
         >
-          {status?.text ??
-            (pending
-              ? isPage
-                ? 'Чернетка відрізняється від опублікованої'
-                : 'Є незбережені зміни'
-              : isPage
-                ? 'Опубліковано'
-                : 'Усе збережено')}
+          {status?.text ?? (pending ? 'Чернетка відрізняється від опублікованої' : 'Опубліковано')}
         </span>
         <div>
           <button
@@ -393,7 +374,7 @@ export function PageBuilder({
             onClick={() => void publish()}
             type="button"
           >
-            {isPage ? 'Опублікувати' : 'Зберегти'}
+            Опублікувати
           </button>
         </div>
       </div>

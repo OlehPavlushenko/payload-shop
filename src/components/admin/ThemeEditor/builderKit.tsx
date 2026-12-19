@@ -13,6 +13,8 @@ export type BuilderTarget = {
   id: number
   label: string
   path: string
+  /** Its sections in brief, for «Готові секції» (as saved when the builder opened) */
+  sections: { id: string; type: string; title: string }[]
 }
 /** A section that is a variant of an A/B test (ab-tests.sections): the row says so — a B copy looked like a duplicate */
 export type AbMark = { variant: 'a' | 'b'; test: string; live: boolean }

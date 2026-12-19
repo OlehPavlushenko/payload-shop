@@ -1112,7 +1112,7 @@ export interface PageHeaderBlock {
 export interface HeroSliderBlock {
   slides: {
     /**
-     * Широке, близько 2.5 : 1.
+     * Широке, близько 2,5 : 1.
      */
     image: number | Media;
     /**
@@ -1452,6 +1452,15 @@ export interface Category {
    */
   noShared?: boolean | null;
   hiddenSections?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  builderDraft?:
     | {
         [k: string]: unknown;
       }
@@ -4721,6 +4730,7 @@ export interface CategoriesSelect<T extends boolean = true> {
       };
   noShared?: T;
   hiddenSections?: T;
+  builderDraft?: T;
   layout?:
     | T
     | {
