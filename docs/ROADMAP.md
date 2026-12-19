@@ -66,7 +66,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      splitDiscounts), orderCreate.server (cleanForm, number, countUses), orderPay.server (token, prepay, WayForPay);
      tests/int/placeOrder (13) written on the old code first; discounts/orderLines → lineValues. The engine examples
      (`pnpm test:discounts`) had drifted since whole-hryvnia percents (8 of 30 red, kopeck rounding only) → updated,
-     now in CI and /check. Next: discounts/engine 789, subscriptions.server 1056, CheckoutSettings 1139.
+     now in CI and /check. ✓ discounts/engine 789 → 334 (evaluate, priceCart; the one entry point) + engineTypes,
+     engineMath (allocate, whole percents, classes), propose (one product discount), explain (code texts, goals, hints,
+     badges); bodies moved unchanged. Next: subscriptions.server 1056, CheckoutSettings 1139.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
