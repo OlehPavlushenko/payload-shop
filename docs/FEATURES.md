@@ -583,6 +583,11 @@
   outline, click → «picked», links inside sections don't navigate; «select» outlines the open one); undo / redo
   (usePageBuilder past / future, typing in one field = one step, Ctrl+Z / Ctrl+Shift+Z outside text fields, reset on
   page change / discard); «+» on the line between rows inserts there (BlockChooser says where). Check: /admin/theme?tab=pages.
+  C2 (2026-12-19): the open section's real fields — sections.server quickFields also gives upload, relationship (one
+  collection, no filterOptions; titles by useAsTitle), array (rows with the same kinds inside), hints and required
+  marks; ThemeEditor/builderFields (MediaField with Payload useListDrawer; RelField with its own title search builderSearch —
+  Payload's drawer showed our products list view with price edits in the rows; RowsField). Text fields wrap and grow. Rich text and
+  conditional fields stay in «Усі поля».
 
 - Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
   `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the

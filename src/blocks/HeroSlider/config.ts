@@ -29,7 +29,7 @@ export const HeroSlider: Block = {
               relationTo: 'media',
               label: 'Зображення (комп’ютер)',
               required: true,
-              admin: { description: 'Широке, близько 2.5 : 1.', width: '50%' },
+              admin: { description: 'Широке, близько 2,5 : 1.', width: '50%' },
             },
             {
               name: 'mobileImage',

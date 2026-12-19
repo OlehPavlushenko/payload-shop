@@ -178,8 +178,10 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   templates and copy between pages, one save model for landings.
   - [x] C1 (2026-12-19): click a section in the preview → its row opens (links in the frame don't navigate); undo /
     redo (↶ ↷, Ctrl+Z); «+» between rows.
-  - [ ] C2: real fields in the side panel — photos from Media, links, products, slides / cards arrays, rich text.
-  - [ ] C3: the preview refreshes only the changed section and loads light (no reels / chat / analytics in the frame).
+  - [x] C2 (2026-12-19): real fields in the side panel — photos from Media, products / categories, slides / cards
+    lists, hints, required marks. Left in «Усі поля»: rich text, conditional fields, filtered pickers (brands).
+  - [ ] C3: the preview refreshes only the changed section and loads light (no reels / chat / analytics in the frame);
+    an open slide shows in the preview with autoplay paused (visual-qa C2).
   - [ ] C4: grouped block chooser, section templates, copy a section to another page; one save model for landings.
 - Later: Payload 4 (beta now) migration, dashboard widgets, a Puck pilot only for a separate «Лендінги» collection.
 

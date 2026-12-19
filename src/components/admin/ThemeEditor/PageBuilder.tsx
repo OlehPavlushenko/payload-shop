@@ -1,8 +1,8 @@
 // «Сторінки» in the theme editor (client, ./Editor's second tab): one page at a time — Головна, the other pages, the
 // category landings — as a list of its sections. Drag a row (or ↑ ↓) to reorder, the eye hides a section without
 // deleting it (the doc's `hiddenSections`, utilities/visibleSections), «Дублювати» copies it (the usual start of an A/B
-// test), «Видалити», a click opens the section's simple fields in place (lib/admin/sections.server blockCatalog: texts,
-// numbers, switches, choices) and scrolls the preview to it; «Усі поля» opens the full editor in a new tab;
+// test), «Видалити», a click opens the section's fields in place (lib/admin/sections.server blockCatalog: texts,
+// numbers, switches, choices, photos, products / categories, lists of slides or cards — ./builderFields) and scrolls the preview to it; «Усі поля» opens the full editor in a new tab;
 // «+ Додати секцію» (at the end / after the open one, or «+» on the line between two rows) picks a block from pictures
 // (the template's twin blocks are not offered, a block without a picture gets a neutral sketch). A click on a section
 // in the preview opens its row here; ↶ ↷ undo / redo the changes. A section of an A/B test is marked «A/B · варіант B».
@@ -15,7 +15,8 @@
 
 import React from 'react'
 
-import { type BuilderData, titleOf, Field } from './builderKit'
+import { type BuilderData, titleOf } from './builderKit'
+import { AnyField } from './builderFields'
 import { BlockChooser } from './BlockChooser'
 import { usePageBuilder } from './usePageBuilder'
 import { askConfirm } from '@/components/admin/ui/askConfirm'
@@ -283,7 +284,7 @@ export function PageBuilder({
                       <div className="page-builder__body">
                         {meta?.fields.length ? (
                           meta.fields.map((f) => (
-                            <Field
+                            <AnyField
                               f={f}
                               key={f.name}
                               onChange={(v) => setField(b.id, f.name, v)}
@@ -292,8 +293,7 @@ export function PageBuilder({
                           ))
                         ) : (
                           <p className="theme-editor__hint">
-                            Швидких полів немає — фото, списки й тексти секції змінюються в «Усі
-                            поля».
+                            Полів для зміни тут немає — відкрийте «Усі поля».
                           </p>
                         )}
                         <div className="page-builder__actions">

@@ -22,7 +22,7 @@ export const Stories: Block = {
       name: 'items',
       type: 'array',
       label: 'Історії',
-      labels: { singular: 'Історію', plural: 'Історії' },
+      labels: { singular: 'Історія', plural: 'Історії' },
       minRows: 1,
       maxRows: 12,
       admin: {

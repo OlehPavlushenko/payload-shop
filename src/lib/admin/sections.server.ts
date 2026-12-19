@@ -1,8 +1,10 @@
 // The sections of a page or a category landing as the admin lists them (A/B tests' section picker, the theme editor's
 // page builder): block id, type, the block's Ukrainian name from its config (labels.singular) and a short title from
 // its own fields (blockName, heading, title…; «*accent*» marks dropped). Reads the latest draft of a page.
-// blockCatalog: the blocks a layout can take (name, preview picture, and the simple fields the page builder edits in
-// place — text, textarea, number, checkbox, select at the block's top level or in its rows, never conditional ones),
+// blockCatalog: the blocks a layout can take (name, preview picture, and the fields the page builder edits in place —
+// text, textarea, number, checkbox, select, a photo from Media, a link to products / categories / forms (one or many),
+// and lists of rows (slides, cards) with such fields inside; at the block's top level, in its rows and collapsibles,
+// never conditional, hidden or read-only ones; rich text stays in «Усі поля»),
 // and `legacy` for the website template's blocks our own ones replace (the chooser hides them; pages using them keep
 // working and their rows keep their names).
 // Uses the Payload Local API and the collections' field configs.
@@ -50,8 +52,20 @@ const labelOf = (l: unknown, fallback: string): string =>
 export type QuickField = {
   name: string
   label: string
-  type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select'
+  type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'upload' | 'relationship' | 'array'
+  /** The field's admin description: one line under it */
+  hint?: string
+  required?: boolean
   options?: { value: string; label: string }[]
+  /** upload / relationship: the collection; relationship: one or many, and its title field */
+  relationTo?: string
+  hasMany?: boolean
+  titleField?: string
+  /** array: its row fields, a row's name («Слайд»), row limits */
+  fields?: QuickField[]
+  rowLabel?: string
+  minRows?: number
+  maxRows?: number
 }
 export type BlockInfo = {
   slug: string
@@ -75,17 +89,29 @@ const LEGACY_BLOCKS = new Set([
   'formBlock',
 ])
 
-function quickFields(fields: Field[], out: QuickField[] = []): QuickField[] {
+const TOP_FIELDS = 12
+
+function quickFields(payload: Payload, fields: Field[], out: QuickField[] = []): QuickField[] {
   for (const f of fields) {
-    if (out.length >= 8) break
-    const admin = (f as { admin?: { hidden?: boolean; condition?: unknown; readOnly?: boolean } })
-      .admin
+    if (out.length >= TOP_FIELDS) break
+    const admin = (
+      f as {
+        admin?: { hidden?: boolean; condition?: unknown; readOnly?: boolean; description?: unknown }
+      }
+    ).admin
     if (admin?.hidden || admin?.condition || admin?.readOnly) continue
     if (f.type === 'row' || (f.type === 'collapsible' && !('name' in f))) {
-      quickFields(f.fields, out)
+      quickFields(payload, f.fields, out)
       continue
     }
     if (!('name' in f) || f.name === 'blockName') continue
+    const name = String(f.name)
+    const base = {
+      name,
+      label: labelOf('label' in f ? f.label : undefined, name),
+      ...(typeof admin?.description === 'string' ? { hint: admin.description } : {}),
+      ...('required' in f && f.required ? { required: true } : {}),
+    }
     if (
       f.type === 'text' ||
       f.type === 'textarea' ||
@@ -93,17 +119,42 @@ function quickFields(fields: Field[], out: QuickField[] = []): QuickField[] {
       f.type === 'checkbox'
     ) {
       if ('hasMany' in f && f.hasMany) continue
-      out.push({ name: f.name, label: labelOf(f.label, f.name), type: f.type })
+      out.push({ ...base, type: f.type })
     } else if (f.type === 'select' && !f.hasMany) {
       out.push({
-        name: f.name,
-        label: labelOf(f.label, f.name),
+        ...base,
         type: 'select',
         options: f.options.map((o) =>
           typeof o === 'string'
             ? { value: o, label: o }
             : { value: o.value, label: labelOf(o.label, o.value) },
         ),
+      })
+    } else if (f.type === 'upload' && typeof f.relationTo === 'string' && !f.hasMany) {
+      out.push({ ...base, type: 'upload', relationTo: f.relationTo })
+    } else if (f.type === 'relationship' && typeof f.relationTo === 'string') {
+      // filterOptions (e.g. only brands) can't be honoured by the picker here: such fields stay in «Усі поля»
+      if (f.filterOptions) continue
+      const rel = payload.collections[f.relationTo as keyof typeof payload.collections]
+      if (!rel) continue
+      out.push({
+        ...base,
+        type: 'relationship',
+        relationTo: f.relationTo,
+        hasMany: !!f.hasMany,
+        titleField: rel.config.admin?.useAsTitle || 'id',
+      })
+    } else if (f.type === 'array') {
+      const inner = quickFields(payload, f.fields)
+      if (!inner.length) continue
+      const l = f.labels?.singular
+      out.push({
+        ...base,
+        type: 'array',
+        fields: inner,
+        rowLabel: l ? labelOf(l, base.label) : 'Рядок',
+        ...(typeof f.minRows === 'number' ? { minRows: f.minRows } : {}),
+        ...(typeof f.maxRows === 'number' ? { maxRows: f.maxRows } : {}),
       })
     }
   }
@@ -121,7 +172,7 @@ export function blockCatalog(payload: Payload, collection: 'pages' | 'categories
             slug: b.slug,
             label: labelOf(b.labels?.singular, b.slug),
             image: b.imageURL ?? null,
-            fields: quickFields(b.fields),
+            fields: quickFields(payload, b.fields),
             ...(LEGACY_BLOCKS.has(b.slug) ? { legacy: true } : {}),
           })
         }

@@ -1,6 +1,7 @@
 // The page builder's pieces: its shapes (BuilderData, targets, A/B marks, a page doc), block ids and copies, a
-// section's title, save / load options for utilities/api, a doc from Payload's answer, and Field (one quick field of
-// a section: text, number, switch, choice). Uses lib/admin/sections.server types.
+// section's title, save / load options for utilities/api, a doc from Payload's answer, and Field (one plain field of
+// a section: text, number, switch, choice; photos, links and lists are in ./builderFields).
+// Uses lib/admin/sections.server types.
 'use client'
 
 import React from 'react'
@@ -96,8 +97,20 @@ export function Field({
     )
   return (
     <label className="page-builder__field">
-      <span>{f.label}</span>
-      {f.type === 'textarea' ? (
+      <span>
+        {f.label}
+        {f.required ? <i aria-label="обов’язково"> *</i> : null}
+      </span>
+      {f.type === 'text' ? (
+        // One line of text that wraps and grows instead of hiding the end of a long heading (Enter adds no line)
+        <textarea
+          className="page-builder__grow"
+          onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
+          onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+          rows={1}
+          value={String(value ?? '')}
+        />
+      ) : f.type === 'textarea' ? (
         <textarea onChange={(e) => onChange(e.target.value)} rows={3} value={String(value ?? '')} />
       ) : f.type === 'select' ? (
         <select onChange={(e) => onChange(e.target.value || null)} value={String(value ?? '')}>
@@ -110,20 +123,13 @@ export function Field({
         </select>
       ) : (
         <input
-          inputMode={f.type === 'number' ? 'decimal' : undefined}
-          onChange={(e) =>
-            onChange(
-              f.type === 'number'
-                ? e.target.value === ''
-                  ? null
-                  : Number(e.target.value)
-                : e.target.value,
-            )
-          }
-          type={f.type === 'number' ? 'number' : 'text'}
+          inputMode="decimal"
+          onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
+          type="number"
           value={value == null ? '' : String(value)}
         />
       )}
+      {f.hint ? <small className="page-builder__hint">{f.hint}</small> : null}
     </label>
   )
 }
