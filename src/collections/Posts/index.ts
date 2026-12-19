@@ -30,7 +30,7 @@ import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { postContentFeatures } from './features'
 import { ArticleProducts } from '@/blocks/ArticleProducts/config'
 import { shopSlugify, slugAddressLabel } from '@/lib/slug'
-import { postHistory } from '@/lib/changeLog.server'
+import { postHistory } from '@/lib/catalogHistory.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { coverEndpoint, coverOptionsEndpoint } from './coverEndpoint'
 

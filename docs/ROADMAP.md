@@ -168,8 +168,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     вигляди» on the orders and products lists (per person, Payload preferences — no table / migration).
   - [x] A deleted order takes its «Хронологія» rows along (lib/orders/orderHistory.server forgetOrderHistory, 2026-12-19);
     a future «стерти дані покупця» job must do the same for kept orders.
-  - [ ] Split the files over 400 lines that grew with the timeline — collections/Orders/
-    checkoutFields.ts, components/admin/OrderPanel/index.tsx, Orders/endpoints/manage.ts, lib/changeLog.server.ts.
+  - [x] Files over 400 lines split (2026-12-19): Orders/checkoutFields → orderSidebar, orderDataTab, orderMoneyFields,
+    fieldKit; OrderPanel → GoodsCard, BuyerCard; endpoints/manage → manageRead (GET manage, label); lib/changeLog.server
+    → lib/catalogHistory.server (what each catalogue collection tracks). No schema change.
 - [ ] C. Page builder (~2–3 weeks): click a section in the preview → its fields; real fields in the side panel
   (slides / cards arrays, photos from Media, links, products, rich text), the preview refreshes only the changed
   section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions

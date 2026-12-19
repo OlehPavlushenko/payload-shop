@@ -49,7 +49,7 @@ import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify, slugAddressLabel } from '@/lib/slug'
 
 import { productContentFeatures } from './features'
-import { productHistory } from '@/lib/changeLog.server'
+import { productHistory } from '@/lib/catalogHistory.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import {

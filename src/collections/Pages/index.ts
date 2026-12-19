@@ -49,7 +49,7 @@ import {
 import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify, slugAddressLabel } from '@/lib/slug'
-import { pageHistory } from '@/lib/changeLog.server'
+import { pageHistory } from '@/lib/catalogHistory.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { withBlockTitles } from '@/lib/admin/blockTitles'
 

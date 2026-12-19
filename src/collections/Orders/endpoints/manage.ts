@@ -1,4 +1,5 @@
-// The order's manager panel (components/admin/OrderPanel), staff with the «orders» job:
+// The order's manager panel (components/admin/OrderPanel), staff with the «orders» job (the reads — GET …/manage and
+// …/label — are in ./manageRead, re-exported here in manageEndpoints):
 //   GET  /api/orders/:id/manage   → { order, track, others, sender, trackUrl, timeline }: the order, where its parcel
 //                                    is (Nova Poshta), the buyer's other orders (same phone), the sender's branch,
 //                                    «Хронологія» (lib/orders/timeline.server); every save here names the staff member
@@ -22,27 +23,17 @@
 //   GET  /api/orders/:id/label    → the ТТН label (PDF, 100×100 mm)
 // Uses the Payload Local API, lib/checkout/novaposhta.server, refund.server, checkbox.server, stock.server, emails.server.
 import { returnStock } from '@/lib/stock.server'
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint } from 'payload'
 
 import { can } from '@/access/roles'
-import { fail, routeId } from '@/lib/api.server'
+import { fail } from '@/lib/api.server'
 
-import {
-  createWaybill,
-  deleteWaybill,
-  forgetTrack,
-  labelPdf,
-  quote,
-  readSender,
-  trackParcels,
-  trackUrl,
-} from '@/lib/checkout/novaposhta.server'
+import { createWaybill, deleteWaybill, forgetTrack, quote } from '@/lib/checkout/novaposhta.server'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
-import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
+import { issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
-import { orderSubs } from '@/lib/orders/orderSubs.server'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 import { applyEdit, planEdit } from '@/lib/checkout/editOrder.server'
 import {
@@ -57,82 +48,16 @@ import {
 import { formatUAH } from '@/lib/currency'
 import { deliveryLine } from '@/lib/checkout/options'
 import { staffSource } from '@/lib/orders/orderHistory.server'
-import { orderTimeline } from '@/lib/orders/timeline.server'
 
-/** Cash on delivery fiscalised by the carrier (CheckoutSettings.fiscal.codByCarrier, on unless switched off). */
-const codByCarrierOf = async (payload: PayloadRequest['payload']) =>
-  (await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })).fiscal
-    ?.codByCarrier !== false
+import { codByCarrierOf, label, load, manageGet } from './manageRead'
 
 const WORK_STAGES: string[] = ['processing', 'confirmed', 'shipped', 'completed']
-
-async function load(req: PayloadRequest) {
-  const id = routeId(req)
-  if (!id) return null
-  return req.payload
-    .findByID({ collection: 'orders', id, depth: 0, overrideAccess: true })
-    .catch(() => null)
-}
 
 const parcelOf = (b: Record<string, unknown>, order: Order) => ({
   weight: Math.min(30, Math.max(0.1, Number(b.weight) || 0.5)),
   seats: Math.min(10, Math.max(1, Math.round(Number(b.seats) || 1))),
   cod: b.cod === undefined ? cashDue(order) > 0 : !!b.cod,
 })
-
-const manageGet: Endpoint = {
-  path: '/:id/manage',
-  method: 'get',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return fail('Немає доступу до замовлень', 403)
-    const order = await load(req)
-    if (!order) return fail('Замовлення не знайдено', 404)
-    const ttn = order.delivery?.waybill
-    const [tracks, sender, others] = await Promise.all([
-      ttn && order.delivery?.carrier === 'np'
-        ? trackParcels([{ ttn, phone: order.contact?.phone }])
-        : Promise.resolve({} as Record<string, never>),
-      readSender(req.payload),
-      order.contact?.phone
-        ? req.payload.find({
-            collection: 'orders',
-            where: {
-              and: [
-                { 'contact.phone': { equals: order.contact.phone } },
-                { id: { not_equals: order.id } },
-              ],
-            },
-            sort: '-createdAt',
-            limit: 5,
-            depth: 0,
-            overrideAccess: true,
-            select: { orderNumber: true, amount: true, status: true, createdAt: true },
-          })
-        : Promise.resolve({ docs: [] }),
-    ])
-    const [codByCarrier, subs, timeline] = await Promise.all([
-      codByCarrierOf(req.payload),
-      orderSubs(req.payload, order),
-      orderTimeline(req.payload, order),
-    ])
-    return Response.json({
-      ok: true,
-      order,
-      track: ttn ? (tracks[ttn] ?? null) : null,
-      trackUrl: ttn ? trackUrl(ttn) : null,
-      others: others.docs,
-      sender: {
-        ready: !!(sender.cityRef && sender.pointRef),
-        place: [sender.city, sender.point].filter(Boolean).join(', '),
-        weight: sender.weight ?? 0.5,
-      },
-      fiscal: checkboxConfigured(),
-      codByCarrier,
-      subs,
-      timeline,
-    })
-  },
-}
 
 const managePost: Endpoint = {
   path: '/:id/manage',
@@ -398,28 +323,6 @@ const managePost: Endpoint = {
       }
     } catch (e) {
       return fail((e as Error).message || 'Помилка', 502)
-    }
-  },
-}
-
-const label: Endpoint = {
-  path: '/:id/label',
-  method: 'get',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return fail('Немає доступу до замовлень', 403)
-    const order = await load(req)
-    const ttn = order?.delivery?.waybill
-    if (!ttn) return fail('У замовлення немає ТТН', 404)
-    try {
-      const pdf = await labelPdf(ttn)
-      return new Response(new Uint8Array(pdf), {
-        headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': `inline; filename="ttn-${ttn}.pdf"`,
-        },
-      })
-    } catch (e) {
-      return fail((e as Error).message, 502)
     }
   },
 }

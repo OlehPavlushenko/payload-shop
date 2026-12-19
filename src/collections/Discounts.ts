@@ -26,7 +26,7 @@ import { normalizeCode } from '@/lib/discount'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
 import { discountUsedBy } from '@/lib/discounts/usedBy.server'
-import { discountHistory } from '@/lib/changeLog.server'
+import { discountHistory } from '@/lib/catalogHistory.server'
 import { refreshAllProductPages } from '@/lib/productPages.server'
 
 type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'

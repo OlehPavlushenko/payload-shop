@@ -24,7 +24,7 @@ import { currenciesConfig } from '@/lib/currency'
 import { variantWatchHook } from '@/lib/productWatch.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import { generateDescription, generateTitle, generateURL } from '@/lib/seo/generate.server'
-import { variantHistory } from '@/lib/changeLog.server'
+import { variantHistory } from '@/lib/catalogHistory.server'
 import { refreshProductOf } from '@/lib/productPages.server'
 import { formFieldsLabels } from '@/lib/admin/formLabels'
 
