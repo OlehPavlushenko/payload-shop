@@ -109,7 +109,7 @@ export function CourseRow({
         )}
       </span>
       {badge && (
-        <span className="absolute -top-2.5 left-10 rounded-full bg-primary px-2 py-px text-[10px] leading-3.5 font-semibold whitespace-nowrap text-primary-foreground">
+        <span className="absolute -top-2 left-10 rounded-full bg-primary px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-primary-foreground">
           {badge}
         </span>
       )}

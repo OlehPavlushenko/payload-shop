@@ -134,6 +134,7 @@ export function TileControls({
       )}
       {simple ? (
         <button
+          data-floating-avoid=""
           aria-pressed={units > 0}
           className={cn(
             'flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',

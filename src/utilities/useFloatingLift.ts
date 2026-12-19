@@ -3,7 +3,7 @@
 // bar, compare, bundle, article contents), counted only while position: fixed and visible — and above elements in the
 // page marked [data-floating-dodge] while they are on screen (the footer bottom bar) from 1280 px: the buttons rise
 // over it at the page end. Narrower, rising would cover the footer menu, so `atEnd` tells them to step aside (fade out)
-// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons, the hero buttons, the story circles under the hero, the product price, variant options and quantity / plan tiles, the «Зібрати набір» buttons, the catalogue filter column, the quiz answers) are never covered:
+// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons, the hero buttons, the story circles under the hero, the product price, variant options and quantity / plan tiles, the «Зібрати набір» buttons, the bundle builder's tile and panel buttons, «Разом вигідніше» «Додати…», the catalogue filter column, the quiz answers; ="box" — the bundle's «Ваш набір» panel — by its whole box) are never covered:
 // while one is under a button, `atEnd` fades that button out too. Returns how many px
 // such a bar reaches up from the screen's bottom (0 when none) and whether the cookie banner is open (the buttons
 // hide under it). Re-measured on scroll, resize, a change of the page's height, every 500 ms and on a new page (`key`). React hook.
@@ -78,6 +78,18 @@ export function useFloatingLift(
         }
         for (const el of document.querySelectorAll<HTMLElement>('[data-floating-avoid]')) {
           if (!hits(el.getBoundingClientRect())) continue
+          // ="box": the whole box counts (a panel whose figures reach its right edge), not only its controls —
+          // from a real overlap (a few px of its corner under the button's edge don't hide the button)
+          if (el.dataset.floatingAvoid === 'box') {
+            const r = el.getBoundingClientRect()
+            const w = Math.min(r.right, right) - Math.max(r.left, left)
+            const h = Math.min(r.bottom, bottom) - Math.max(r.top, top)
+            if (w > 4 && h > 8 && w * h > 150) {
+              end = true
+              break
+            }
+            continue
+          }
           const controls = el.querySelectorAll<HTMLElement>(
             'a, button, input, label, select, textarea, [role=radio], [role=checkbox]',
           )

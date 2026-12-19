@@ -85,7 +85,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   }
 
   return (
-    <div className="grid content-start gap-5 rounded-lg bg-muted p-5 sm:p-6 lg:p-8">
+    <div className="grid content-start gap-5 self-start rounded-lg bg-muted p-5 sm:p-6 lg:p-8">
       <h2 className="text-xl leading-7 text-heading">
         <Accent text={heading} />
       </h2>

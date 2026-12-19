@@ -63,6 +63,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
     max,
   } = useBuyBox(product)
   const sub = useSubscribeChoice(product)
+  const soldOut = room === 0 && inventory === 0
   // «Курс прийому» for consumables with «Вистачає на …» unless the shop shows pieces; the guarantee line
   const course = useCourse()
   const packDays = course.pieces ? null : packDaysOf(product)
@@ -111,35 +112,45 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       <VariantSelector product={product} />
 
-      {sub.percent !== null ? (
-        <PurchaseOptions
-          choice={sub}
-          max={max}
-          popular={breaks.popular}
-          price={price ?? 0}
-          promoted={promoted}
-          quantity={quantity}
-          setQuantity={setQuantity}
-          packDays={packDays}
-          tiers={breaks.tiers}
-        />
-      ) : (
-        <QuantityBreaks
-          max={max}
-          onChange={setQuantity}
-          popular={breaks.popular}
-          price={price ?? 0}
-          promoted={promoted}
-          packDays={packDays}
-          quantity={Math.min(quantity, max)}
-          tiers={breaks.tiers}
-        />
+      {/* Sold out: no «2 шт. −5%» offers — a product without variants drops them, a sold-out variant dims them in
+          place (another variant may have them; the page keeps its height) */}
+      {!(soldOut && !product.enableVariants) && (
+        <div
+          aria-disabled={soldOut || undefined}
+          className={soldOut ? 'pointer-events-none opacity-45' : undefined}
+          inert={soldOut}
+        >
+          {sub.percent !== null ? (
+            <PurchaseOptions
+              choice={sub}
+              max={max}
+              popular={breaks.popular}
+              price={price ?? 0}
+              promoted={promoted}
+              quantity={quantity}
+              setQuantity={setQuantity}
+              packDays={packDays}
+              tiers={breaks.tiers}
+            />
+          ) : (
+            <QuantityBreaks
+              max={max}
+              onChange={setQuantity}
+              popular={breaks.popular}
+              price={price ?? 0}
+              promoted={promoted}
+              packDays={packDays}
+              quantity={Math.min(quantity, max)}
+              tiers={breaks.tiers}
+            />
+          )}
+        </div>
       )}
 
       <div className="flex flex-col gap-3">
         <div className="flex gap-3" data-floating-avoid ref={buyRef}>
           {/* Sold out: no quantity to choose, and «Закінчився» gets the room (at 360 px it was cut) */}
-          {!(room === 0 && inventory === 0) && (
+          {!soldOut && (
             <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
           )}
           <AddToCart

@@ -16,6 +16,7 @@ import { cn } from '@/utilities/cn'
 
 import { PAY_LABEL, trackLink } from './OrderDetails'
 import { RepeatOrderButton } from './RepeatOrderButton'
+import { longDate } from '@/lib/dates'
 
 export const STAGE_TONE: Record<string, string> = {
   processing: 'bg-amber-100 text-amber-900',
@@ -27,8 +28,7 @@ export const STAGE_TONE: Record<string, string> = {
   refunded: 'bg-destructive/10 text-destructive',
 }
 
-const date = (s: string) =>
-  new Date(s).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
+const date = (s: string) => longDate(s)
 
 export function OrderCard({ order }: { order: Order }) {
   const lines = (order.lines ?? []) as OrderLine[]

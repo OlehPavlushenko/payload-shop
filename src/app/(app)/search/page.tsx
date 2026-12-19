@@ -469,7 +469,7 @@ export default async function SearchPage({ searchParams }: Props) {
               />
             </label>
             <button
-              className="h-11 shrink-0 rounded-(--btn-radius) bg-heading px-6 text-sm font-medium text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="h-11 shrink-0 rounded-(--btn-radius) bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
               type="submit"
             >
               Шукати

@@ -35,9 +35,9 @@ export function pricePresets(prices: number[]): { label: string; min?: number; m
   const b = nice(p[Math.floor((p.length * 2) / 3)])
   if (!a || b <= a) return []
   return [
-    { label: `до ${a} ₴`, max: a },
+    { label: `До ${a} ₴`, max: a },
     { label: `${a}–${b} ₴`, min: a, max: b },
-    { label: `від ${b} ₴`, min: b },
+    { label: `Від ${b} ₴`, min: b },
   ]
 }
 

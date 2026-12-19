@@ -307,6 +307,7 @@ export function BoughtTogether({
             )}
           </div>
           <button
+            data-floating-avoid=""
             className="h-12 w-full rounded-(--btn-radius) bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
             disabled={!picked.length || adding || isLoading}
             onClick={addAll}

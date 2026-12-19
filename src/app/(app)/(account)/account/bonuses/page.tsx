@@ -15,6 +15,7 @@ import { bonusSettingsOf, bonusWord } from '@/lib/bonuses'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { AccountHeading } from '@/components/account/AccountHeading'
+import { longDate } from '@/lib/dates'
 
 const KIND: Record<string, string> = {
   earned: 'Нараховано',
@@ -92,11 +93,7 @@ export default async function BonusesPage() {
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <b className="text-heading">{KIND[e.kind] ?? e.kind}</b>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(e.createdAt).toLocaleDateString('uk-UA', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
+                      {longDate(e.createdAt)}
                       {e.orderNumber ? (
                         <>
                           {' · '}

@@ -5,7 +5,7 @@
 import { pluralUk } from '@/lib/plural'
 import type { Media } from '@/payload-types'
 
-import { formatDateTime } from './formatDateTime'
+import { longDate } from '@/lib/dates'
 
 type LexicalNode = { type?: string; tag?: string; text?: string; children?: LexicalNode[] }
 type LexicalState = { root?: LexicalNode } | null | undefined
@@ -61,9 +61,9 @@ export function extractHeadings(content: LexicalState): TocHeading[] {
   return out
 }
 
-/** "28 листопада 2026 р." */
+/** «28 листопада 2026» */
 export function postDate(date: string | null | undefined): string {
-  return date ? `${formatDateTime({ date, format: 'd MMMM yyyy' })} р.` : ''
+  return longDate(date)
 }
 
 export function pluralArticles(n: number): string {

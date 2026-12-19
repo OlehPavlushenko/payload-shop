@@ -67,7 +67,14 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
 - [ ] Left from the checkout review: delivery price on the method tabs (needs an estimate per method: 3 requests, a
   second line in each pill) and an Ukrposhta estimate; default payment = COD? (the user decides).
-- [ ] Visual QA, open: grid prices on one line (title line-clamp-2 + min-h); red CAPS checkout buttons vs green
+- [x] Visual QA list re-checked and fixed 2026-12-19 (visual-qa twice): grid titles keep 2 lines (prices in a row on
+  one line); phones show «N товарів» on its own line; checkout buttons sentence case; dates «3 грудня 2026» (lib/dates
+  longDate) and ’; one «Шукати» style; login / contact gaps; one focus ring in the filter search; the chat steps aside
+  over «Разом вигідніше», bundle tiles and panel (data-floating-avoid="box"); badge 11 px; no offer tiles on a sold-out
+  product; «До / Від N ₴» chips; 40 px sheet ×; the big bento card (framed theme: the photo fills it, no white strip).
+  Left (minor): the 7th / 8th gallery thumb at 1440 has only a fade as a «more» hint; «Для чого» two-word labels wrap
+  in the 1440 sidebar. The list as it was:
+  grid prices on one line (title line-clamp-2 + min-h); red CAPS checkout buttons vs green
   everywhere; /account/login empty strip; /contact form card gap; «Шукати» button colours; section heading sizes; date
   «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);
   8 gallery thumbs cut at 1440; «3 фото 1» pill; «Найвигідніше» badge squeezed; volume tiles on a sold-out product.
@@ -155,7 +162,7 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     «Опублікувати зміни», one toast «Опубліковано — товар і варіанти на сайті.»; a draft keeps «Зберегти варіанти».
   - [x] B2 step 22: a section with its category chosen shows one chip «Розділ › Категорія» (× removes both); reviews
     opened from a product's rating show «Товар: … ×». Admin-ux pass d is closed.
-- [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
+- [x] B. Medium (~2 weeks, closed 2026-12-19): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
   one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule).
@@ -171,7 +178,7 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] Files over 400 lines split (2026-12-19): Orders/checkoutFields → orderSidebar, orderDataTab, orderMoneyFields,
     fieldKit; OrderPanel → GoodsCard, BuyerCard; endpoints/manage → manageRead (GET manage, label); lib/changeLog.server
     → lib/catalogHistory.server (what each catalogue collection tracks). No schema change.
-- [ ] C. Page builder (~2–3 weeks): click a section in the preview → its fields; real fields in the side panel
+- [x] C. Page builder (closed 2026-12-19, C1–C4 live): click a section in the preview → its fields; real fields in the side panel
   (slides / cards arrays, photos from Media, links, products, rich text), the preview refreshes only the changed
   section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions
   only on «Опублікувати»), width switch 360 / 768 / 1440, grouped block chooser with «+» between sections, section

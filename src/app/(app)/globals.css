@@ -470,6 +470,11 @@ html[data-card='framed'] .product-card__info {
   flex: 1;
   padding: 10px 6px 6px;
 }
+/* The big bento card: the photo takes the height, the text keeps its own (it took half the card and pushed the
+   photo over the title) */
+html[data-card='framed'] .product-card--feature .product-card__info {
+  flex: none;
+}
 @media (max-width: 639px) {
   /* Phones: a thinner frame, so two-line names still fit */
   html[data-card='framed'] .product-card {

@@ -53,7 +53,7 @@ export const LoginForm: React.FC = () => {
         setError(
           unverified
             ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.'
-            : 'Невірна пошта або пароль. Спробуйте ще раз.',
+            : 'Невірна пошта або пароль.',
         )
       }
     },
@@ -107,8 +107,9 @@ export const LoginForm: React.FC = () => {
         </FormItem>
       </div>
 
-      {/* The form's message sits in a reserved line above the button (the form doesn't move) */}
-      <FormError className="mb-2 min-h-10" message={error} />
+      {/* The form's message sits in a reserved line above the button (the form doesn't move); one line — «Невірна
+          пошта або пароль» fits it, two left a hole above «Увійти» */}
+      <FormError className="mb-2" message={error} />
       <Button className="relative w-full" disabled={isSubmitting} size="lg" type="submit">
         <span className={isSubmitting ? 'invisible' : undefined}>Увійти</span>
         {isSubmitting && <span className="absolute inset-0 grid place-items-center">Входимо…</span>}

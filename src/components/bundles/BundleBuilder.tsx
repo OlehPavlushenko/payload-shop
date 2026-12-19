@@ -231,7 +231,8 @@ export function BundleBuilder({
       {/* Desktops: the set beside the products, sticking under the header (--sticky-top from StickyHeader) */}
       <aside
         aria-label="Ваш набір"
-        data-floating-avoid
+        // The whole panel: its «—» figures reach the right edge under the chat button (1280 × 800)
+        data-floating-avoid="box"
         className="sticky top-(--sticky-top,24px) hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block [@media(max-height:900px)]:p-4 [@media(max-height:900px)]:[&>div]:gap-3"
       >
         {summary}

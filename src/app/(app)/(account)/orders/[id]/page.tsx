@@ -22,6 +22,7 @@ import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import { stageLabel } from '@/lib/checkout/options'
 import { ORDER_STAGES } from '@/lib/checkout/options'
 import { cn } from '@/utilities/cn'
+import { longDate } from '@/lib/dates'
 
 export const dynamic = 'force-dynamic'
 
@@ -76,14 +77,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
                 {stageLabel(order.status)}
               </span>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              від{' '}
-              {new Date(order.createdAt).toLocaleDateString('uk-UA', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
-            </p>
+            <p className="mt-1 text-sm text-muted-foreground">від {longDate(order.createdAt)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {track && !cancelled && (

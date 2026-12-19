@@ -142,9 +142,10 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
               <FilterBar />
             </div>
           )}
+          {/* Phones: the bar is full with «Фільтри» and the sort — the count gets its own line under it */}
           <p
             aria-live="polite"
-            className="min-w-0 truncate text-sm whitespace-nowrap text-muted-foreground tabular-nums"
+            className="hidden min-w-0 truncate text-sm whitespace-nowrap text-muted-foreground tabular-nums sm:block"
           >
             {live} {pluralUk(live, noun)}
           </p>
@@ -164,6 +165,9 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
           </div>
         </div>
         {/* With the bar on desktops the quick chips would repeat it: phones and tablets only then */}
+        <p className="-mt-2 mb-3 text-sm text-muted-foreground tabular-nums sm:hidden">
+          {live} {pluralUk(live, noun)}
+        </p>
         <QuickChips className={top ? 'lg:hidden' : undefined} />
         <ActiveChips />
         <ul

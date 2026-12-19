@@ -88,7 +88,13 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
     justAdded ? 'Додано' : variantsInCart > 0 ? `У кошику: ${variantsInCart} — обрати ще` : idle
 
   return (
-    <article className={cn('product-card group flex flex-col', feature && 'h-full', className)}>
+    <article
+      className={cn(
+        'product-card group flex flex-col',
+        feature && 'product-card--feature h-full',
+        className,
+      )}
+    >
       <div className={cn('relative', feature && 'flex flex-col md:min-h-0 md:flex-1')}>
         <WishlistButton
           className={cn('absolute top-3 right-3 z-10', plain && 'top-2 right-2 size-8')}
@@ -280,7 +286,8 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
         <h3
           className={cn(
             'line-clamp-2 font-sans text-sm leading-5 font-medium tracking-normal text-foreground md:text-[15px]',
-            feature && 'text-base leading-6 font-semibold md:text-xl md:leading-7',
+            // Two lines kept for every title of a row, so its prices stand on one line (the big bento card has no row)
+            feature ? 'text-base leading-6 font-semibold md:text-xl md:leading-7' : 'min-h-[2lh]',
           )}
         >
           <Link className="text-heading/90 transition-colors hover:text-primary" href={href}>

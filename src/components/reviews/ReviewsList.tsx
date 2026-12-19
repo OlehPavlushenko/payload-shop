@@ -13,6 +13,7 @@ import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 
 import { Stars } from './Stars'
+import { longDate } from '@/lib/dates'
 
 export type ReviewItem = {
   id: number
@@ -114,13 +115,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
                   <BadgeCheck className="size-4" /> Підтверджена покупка
                 </span>
               )}
-              <span className="ml-auto text-xs text-muted-foreground">
-                {new Date(r.createdAt).toLocaleDateString('uk-UA', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </span>
+              <span className="ml-auto text-xs text-muted-foreground">{longDate(r.createdAt)}</span>
             </div>
             <Stars value={r.rating} />
             <p className="text-[15px] leading-relaxed whitespace-pre-line text-foreground">

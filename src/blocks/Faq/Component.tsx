@@ -53,7 +53,7 @@ export const FaqBlock = async ({
           <MessageCircle aria-hidden className="size-5" />
         </span>
         <div>
-          <p className="font-semibold text-heading">Консультант на зв&apos;язку</p>
+          <p className="font-semibold text-heading">Консультант на зв’язку</p>
           <p className="text-sm text-balance text-muted-foreground">
             Підберемо догляд чи програму під ваш запит
           </p>

@@ -277,6 +277,7 @@ export function SetSummary(props: {
       {/* One h-12 button in every state, so the panel keeps its height */}
       {done ? (
         <button
+          data-floating-avoid=""
           className="flex h-12 items-center justify-center gap-2 rounded-lg border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           onClick={openCartDrawer}
           type="button"
@@ -285,6 +286,7 @@ export function SetSummary(props: {
         </button>
       ) : (
         <button
+          data-floating-avoid=""
           className="h-12 rounded-(--btn-radius) bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:hover:bg-primary"
           disabled={ctaOff}
           onClick={props.onAdd}
