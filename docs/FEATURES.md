@@ -163,7 +163,10 @@
 - Emails (lib/emails.server): «прийнято» to the buyer (card: when paid), «відправлено» with the ТТН, «скасовано»
   (orderCancelledHook; not for an unpaid card order), a copy to the
   managers (notify.emails). SMTP_HOST/PORT/USER/PASS/FROM in .env; without them a test Ethereal inbox and a copy
-  in data/emails/*.html. TELEGRAM_BOT_TOKEN is set (@bioharmony_alerts_bot, shared with the BioHarmony API: both
+  in data/emails/*.html. `pnpm email:preview [order]` (scripts/email-preview.ts) renders «прийнято / відправлено /
+  скасовано» and the managers' copy for an order to data/emails/preview-*.html without sending (test addresses in
+  memory when the order or the shop has none). Footer: name · phone · e-mail · the site as links, each unbroken.
+  TELEGRAM_BOT_TOKEN is set (@bioharmony_alerts_bot, shared with the BioHarmony API: both
   read getUpdates when a manager connects).
 - SEO fixes (2026-12-16, agent seo-check): lib/seo staticPageMeta (canonical + OG url) on /bundle, /bundle/<slug>,
   /gift-card, /quiz (the last two in the sitemap when on); noindex meta on login / create-account / forgot-password /

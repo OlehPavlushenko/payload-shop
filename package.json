@@ -29,6 +29,7 @@
     "theme:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-loyalty-theme.ts",
     "import:all": "pnpm shopify:import && pnpm theme:import",
     "photos:apply": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/product-photos.ts",
+    "email:preview": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/email-preview.ts",
     "prune": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/prune.ts",
     "merchant:register": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/merchant-register.ts",
     "demo:together": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/demo-together.ts",

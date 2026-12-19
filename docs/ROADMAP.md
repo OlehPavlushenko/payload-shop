@@ -199,6 +199,9 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
   shop@bioharmony.com.ua → the owner's Gmail, SendPulse SMTP sender shop@ on the authenticated domain, live SMTP_FROM =
   «BioHarmony <shop@bioharmony.com.ua>» (was gmail); a test letter landed in the Gmail inbox. Left: the managers' e-mails
   in «Оформлення й доставка → Менеджерам», look at the «прийнято / відправлено» letters on a real order.
+  2026-12-19: the four order letters looked at (`pnpm email:preview`, phone 390 / 700 px): fine; fixed the buyer's phone
+  breaking mid-number and the bare «http://…» footer. Waits for the user: the managers' e-mails; the footer's contact
+  e-mail is the Gmail from «Підвал → Контакти» while letters come from shop@bioharmony.com.ua — switch it?
 - SMS (user 2026-12-14): the owner is checking the SendPulse package and the sender name «BioHarmony» himself; SMS stay
   on until then (each order writes «не надіслано» to the SMS log).
 Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,

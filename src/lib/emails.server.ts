@@ -54,7 +54,7 @@ function layout(s: Awaited<ReturnType<typeof shop>>, title: string, body: string
 ${body}
 </td></tr>
 <tr><td style="padding:18px 28px;background:#f8f7f3;color:${MUTED};font-size:12px;line-height:1.6">
-${esc(s.name)}${s.phone ? ` · ${esc(s.phone)}` : ''}${s.email ? ` · ${esc(s.email)}` : ''}<br>${esc(siteUrl())}
+${footerLine(s)}
 </td></tr></table></td></tr></table></body></html>`
 }
 
@@ -105,11 +105,30 @@ ${row('Доставка', order.delivery?.free ? 'Безкоштовно' : 'З�
 ${row('Разом', esc(formatUAH(order.amount ?? 0)), true)}</table>`
 }
 
+/** Kept on one line (a phone number, an address) */
+const nowrap = (html: string) => `<span style="white-space:nowrap">${html}</span>`
+
+/** The footer: name · phone · e-mail · the site as a link without «https://» (each piece unbroken) */
+function footerLine(s: { name: string; phone?: string | null; email?: string | null }) {
+  const site = siteUrl()
+  return [
+    esc(s.name),
+    s.phone
+      ? `<a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}" style="color:inherit;text-decoration:none">${esc(s.phone)}</a>`
+      : '',
+    s.email ? `<a href="mailto:${esc(s.email)}" style="color:inherit">${esc(s.email)}</a>` : '',
+    `<a href="${esc(site)}" style="color:inherit">${esc(site.replace(/^https?:\/\//, ''))}</a>`,
+  ]
+    .filter(Boolean)
+    .map(nowrap)
+    .join(' · ')
+}
+
 function infoBlock(order: Order) {
   const type = (order.payment?.type ?? 'cod') as PaymentType
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f7f3;border-radius:10px;margin:0 0 8px"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.6">
 <b>Доставка:</b> ${esc(order.delivery?.summary)}<br>
-<b>Отримувач:</b> ${esc(order.contact?.fullName)}, ${esc(order.contact?.phone)}<br>
+<b>Отримувач:</b> ${esc(order.contact?.fullName)}, ${nowrap(esc(order.contact?.phone))}<br>
 <b>Оплата:</b> ${esc(PAYMENTS[type]?.label)}
 </td></tr></table>`
 }
