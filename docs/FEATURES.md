@@ -579,6 +579,10 @@
   blocks (`legacy` in blockCatalog) hidden from the chooser; «Усі поля ↗» → #layout-row-N; the frame is refreshed once
   on its first «ready» (useThemeDraft — the first document showed another theme); phones start on «Телефон». The page
   form marks hidden sections «Сховано в конструкторі» (components/admin/BlockTitle). Pages list: PinnedHome above it.
+  2026-12-19 (stage C1): a click on a section in the preview opens its row (components/ThemePreview «pick»: hover
+  outline, click → «picked», links inside sections don't navigate; «select» outlines the open one); undo / redo
+  (usePageBuilder past / future, typing in one field = one step, Ctrl+Z / Ctrl+Shift+Z outside text fields, reset on
+  page change / discard); «+» on the line between rows inserts there (BlockChooser says where). Check: /admin/theme?tab=pages.
 
 - Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
   `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the

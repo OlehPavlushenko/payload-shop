@@ -1,16 +1,19 @@
 // The page builder's state: the chosen page and its doc (draft and published), loading it, saving drafts debounced,
-// publish / revert / save, reorder, hide, copy, delete and add sections, the open section and the preview address.
+// publish / revert / save, reorder, hide, copy, delete and add sections (at a chosen place), the open section and the
+// preview address, undo / redo (this page's changes since it was opened; typing in one field is one step; Ctrl+Z,
+// Ctrl+Shift+Z / Ctrl+Y outside text fields), and the frame's messages: a section clicked in the preview opens here,
+// the open one is outlined there (components/ThemePreview «pick» / «select»).
 // Drafts are saved as Payload autosaves (?autosave=true): the page's latest autosave version is updated in place, so
 // a builder session is one version, not one per click (the home page hit versions.maxPerDoc 50). «Скасувати зміни»
 // (after a confirm) restores the latest published version (REST POST /versions/:id) — the page is published again,
 // no new draft. A change that brings the sections back to the published ones (hide → show) drops the server draft the
 // same way, by itself, when nothing else in it differs (no stray drafts, the page form stops saying «Змінено»); a draft
 // that differs only outside the sections («Усі поля») keeps both buttons on (`pending`). Each restore adds one
-// published version (Payload's REST can't delete a version). Uses utilities/api (Payload REST), ./builderKit.
+// published version (Payload's REST can't delete a version). Uses utilities/api (Payload REST), ./builderKit, ./pageVersions.
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { api } from '@/utilities/api'
 
@@ -26,6 +29,7 @@ import {
   LOAD,
   docOf,
 } from './builderKit'
+import { onlySections, restorePublished } from './pageVersions'
 import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 export function usePageBuilder({
@@ -59,7 +63,13 @@ export function usePageBuilder({
     text: string
   } | null>(null)
   const [open, setOpen] = useState<string | null>(null)
-  const [choose, setChoose] = useState(false)
+  // The block chooser is open: where the new section goes (its index in the list)
+  const [choose, setChoose] = useState<number | null>(null)
+  // Undo / redo: earlier and undone states of this page's sections
+  const [past, setPast] = useState<Doc[]>([])
+  const [future, setFuture] = useState<Doc[]>([])
+  // The last change's kind (one field of one section): typing in it adds one undo step, not one per letter
+  const lastEdit = useRef<{ kind: string; at: number } | null>(null)
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null)
   const timer = useRef<number | null>(null)
   // Pages: the server holds a draft newer than the published version (state for the buttons, ref for the timers)
@@ -101,6 +111,8 @@ export function usePageBuilder({
         if (!on) return
         setDoc(docOf(rawFresh))
         setBase(docOf(rawLive))
+        setPast([])
+        setFuture([])
         // A draft on top of a published page (a never published page has nothing to go back to)
         const draft = isPage && rawFresh._status === 'draft' && rawLive._status === 'published'
         draftRef.current = draft
@@ -159,7 +171,8 @@ export function usePageBuilder({
     },
     [url, post, target],
   )
-  const change = (next: Doc) => {
+  // Apply a state of the sections: show it, then save it as the draft (pages) or mark it unsaved (landings)
+  const apply = (next: Doc) => {
     setDoc(next)
     if (!isPage) {
       setStatus({
@@ -173,6 +186,74 @@ export function usePageBuilder({
     timer.current = window.setTimeout(() => void saveDraft(next, same), 700)
   }
   useEffect(() => () => void (timer.current && window.clearTimeout(timer.current)), [])
+  // A change by the owner: the state before it becomes an undo step (unless it continues typing in the same field)
+  const change = (next: Doc, kind?: string) => {
+    const now = Date.now()
+    const same = kind && lastEdit.current?.kind === kind && now - lastEdit.current.at < 1500
+    if (doc && !same) setPast((p) => [...p.slice(-49), doc])
+    setFuture([])
+    lastEdit.current = kind ? { kind, at: now } : null
+    apply(next)
+  }
+  const undo = () => {
+    const prev = past.at(-1)
+    if (!doc || !prev) return
+    setPast(past.slice(0, -1))
+    setFuture([doc, ...future])
+    lastEdit.current = null
+    apply(prev)
+  }
+  const redo = () => {
+    const [next, ...rest] = future
+    if (!doc || !next) return
+    setFuture(rest)
+    setPast([...past, doc])
+    lastEdit.current = null
+    apply(next)
+  }
+  // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y — not inside a text field (it has its own undo of the letters)
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+    const el = e.target as HTMLElement | null
+    if (el?.closest('input, textarea, select, [contenteditable="true"]')) return
+    const k = e.key.toLowerCase()
+    if (k === 'z' && !e.shiftKey) undo()
+    else if ((k === 'z' && e.shiftKey) || k === 'y') redo()
+    else return
+    e.preventDefault()
+  })
+  useEffect(() => {
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // The frame: sections become clickable once it is ready; a click there opens the section here
+  const onFrame = useEffectEvent((e: MessageEvent) => {
+    if (e.origin !== location.origin) return
+    const m = e.data as { type?: string; id?: unknown }
+    if (m?.type === 'theme-preview-ready') {
+      post({ type: 'theme-preview-pick' })
+      if (open) post({ type: 'theme-preview-select', id: open })
+    } else if (m?.type === 'theme-preview-picked' && typeof m.id === 'string') {
+      const id = m.id
+      setChoose(null)
+      setOpen(id)
+      // The row in view once it has opened
+      window.requestAnimationFrame(() =>
+        document
+          .querySelector(`[data-row="${CSS.escape(id)}"]`)
+          ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+      )
+    }
+  })
+  useEffect(() => {
+    window.addEventListener('message', onFrame)
+    return () => window.removeEventListener('message', onFrame)
+  }, [])
+  // The open section is outlined in the frame (closing it drops the outline)
+  useEffect(() => {
+    post({ type: 'theme-preview-select', id: open })
+  }, [open, post])
 
   const publish = async () => {
     if (!doc) return
@@ -228,6 +309,8 @@ export function usePageBuilder({
       }
     }
     setDoc(base)
+    setPast([])
+    setFuture([])
     setStatus(null)
   }
 
@@ -273,25 +356,35 @@ export function usePageBuilder({
     change({ ...doc, layout: next })
     setOpen(copy.id)
   }
+  /** Open the block chooser for a new section at this place (default: after the open one, else at the end) */
+  const chooseAt = (i?: number) => {
+    const after = open ? layout.findIndex((x) => x.id === open) + 1 : 0
+    setChoose(i ?? (after || layout.length))
+  }
   const add = (type: string) => {
-    if (!doc) return
+    if (!doc || choose === null) return
     const b: Block = { id: newId(), blockType: type }
-    // After the opened section, else at the end (before the landing's own footer blocks is the owner's call)
-    const i = open ? layout.findIndex((x) => x.id === open) + 1 : layout.length
     const next = [...layout]
-    next.splice(i || layout.length, 0, b)
+    next.splice(Math.min(choose, layout.length), 0, b)
     change({ ...doc, layout: next })
-    setChoose(false)
+    setChoose(null)
     setOpen(b.id)
   }
   const setField = (id: string, name: string, v: unknown) =>
-    doc && change({ ...doc, layout: layout.map((b) => (b.id === id ? { ...b, [name]: v } : b)) })
+    doc &&
+    change(
+      { ...doc, layout: layout.map((b) => (b.id === id ? { ...b, [name]: v } : b)) },
+      `${id}:${name}`,
+    )
 
   return {
     add,
     at,
+    canRedo: future.length > 0,
+    canUndo: past.length > 0,
     catalog,
     choose,
+    chooseAt,
     dirty,
     discard,
     doc,
@@ -304,6 +397,7 @@ export function usePageBuilder({
     open,
     pending,
     publish,
+    redo,
     reload,
     remove,
     setAt,
@@ -315,63 +409,8 @@ export function usePageBuilder({
     status,
     target,
     toggle,
+    undo,
   }
 }
 
 type Raw = { layout?: unknown; hiddenSections?: unknown; _status?: string | null }
-
-/** Keys sorted at every level, so two copies of a doc compare by content */
-const stable = (v: unknown): unknown =>
-  Array.isArray(v)
-    ? v.map(stable)
-    : v && typeof v === 'object'
-      ? Object.fromEntries(
-          Object.keys(v)
-            .sort()
-            .map((k) => [k, stable((v as Record<string, unknown>)[k])]),
-        )
-      : v
-
-const SECTIONS_AND_META = new Set(['layout', 'hiddenSections', 'updatedAt', 'createdAt', '_status'])
-
-/** Whether the page's draft differs from its published version only in the sections (layout, hidden ones) */
-async function onlySections(url: string) {
-  try {
-    const [draft, live] = await Promise.all(
-      ['true', 'false'].map((d) =>
-        api<Record<string, unknown>>(`${url}?depth=0&draft=${d}`, undefined, LOAD),
-      ),
-    )
-    const rest = (d: Record<string, unknown>) =>
-      JSON.stringify(
-        stable(Object.fromEntries(Object.entries(d).filter(([k]) => !SECTIONS_AND_META.has(k)))),
-      )
-    return rest(draft) === rest(live)
-  } catch {
-    return false
-  }
-}
-
-/**
- * The page back to its latest published version: Payload's restore of that version (the page is published again and
- * the draft is gone). A page never published has nothing to go back to: the message says so.
- */
-async function restorePublished(id: number) {
-  const q = new URLSearchParams({
-    'where[parent][equals]': String(id),
-    'where[version._status][equals]': 'published',
-    sort: '-updatedAt',
-    limit: '1',
-    depth: '0',
-  })
-  const { docs } = await api<{ docs: { id: number | string }[] }>(
-    `/api/pages/versions?${q}`,
-    undefined,
-    LOAD,
-  )
-  if (!docs[0]) throw new Error('Сторінку ще не публікували — немає до чого повертатися')
-  await api(`/api/pages/versions/${docs[0].id}?depth=0`, undefined, {
-    method: 'POST',
-    fallback: 'Не вдалося повернути опубліковану версію',
-  })
-}

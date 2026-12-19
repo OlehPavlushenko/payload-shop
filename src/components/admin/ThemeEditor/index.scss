@@ -454,7 +454,7 @@
       margin: 0;
       padding: 0;
       display: grid;
-      gap: 6px;
+      gap: 10px;
     }
   }
   &__loading {
@@ -462,7 +462,101 @@
     border-radius: 10px;
     background: var(--theme-elevation-50);
   }
+  // The page choice and undo / redo beside it
+  &__pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: end;
+    .theme-editor__field {
+      margin: 0;
+    }
+    // Phones and tablets: a 40 px row, fingers hit the buttons
+    @media (max-width: 768px) {
+      .theme-editor__field select,
+      .page-builder__history button {
+        height: 40px;
+      }
+      .page-builder__history button {
+        width: 40px;
+      }
+    }
+    + .theme-editor__hint {
+      margin-top: 8px;
+    }
+  }
+  &__history {
+    display: flex;
+    gap: 4px;
+    button {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: 8px;
+      background: var(--theme-elevation-0);
+      color: var(--theme-text);
+      cursor: pointer;
+      &:hover:not(:disabled) {
+        border-color: var(--theme-elevation-500);
+      }
+      &:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+    }
+  }
+  // «+» on the line between two rows: a thin strip over the gap, the line and the circle show on hover / focus
+  &__insert {
+    position: absolute;
+    z-index: 1;
+    // Exactly the 10 px gap above the row: a tap on the row's edge opens the row, not the chooser
+    top: -11px;
+    left: 0;
+    right: 0;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 0;
+    &::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      right: 8px;
+      border-top: 2px solid var(--theme-success-500, #4a8a42);
+    }
+    span {
+      position: absolute;
+      top: -5px;
+      pointer-events: none;
+      left: 50%;
+      translate: -50% 0;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--theme-success-500, #4a8a42);
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
+    }
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+    // No hover on touch screens: there «+ Додати секцію» (after the open section) does the job
+    @media (hover: none) {
+      display: none;
+    }
+  }
   &__row {
+    position: relative;
+    scroll-margin-top: 12px;
     border: 1px solid var(--theme-elevation-150);
     border-radius: 10px;
     background: var(--theme-elevation-0);
@@ -634,6 +728,12 @@
     align-items: center;
     padding: 14px 18px;
     border-bottom: 1px solid var(--theme-elevation-100);
+    b small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--theme-elevation-500);
+    }
   }
   &__grid {
     flex: 1;

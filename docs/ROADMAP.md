@@ -176,6 +176,11 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions
   only on «Опублікувати»), width switch 360 / 768 / 1440, grouped block chooser with «+» between sections, section
   templates and copy between pages, one save model for landings.
+  - [x] C1 (2026-12-19): click a section in the preview → its row opens (links in the frame don't navigate); undo /
+    redo (↶ ↷, Ctrl+Z); «+» between rows.
+  - [ ] C2: real fields in the side panel — photos from Media, links, products, slides / cards arrays, rich text.
+  - [ ] C3: the preview refreshes only the changed section and loads light (no reels / chat / analytics in the frame).
+  - [ ] C4: grouped block chooser, section templates, copy a section to another page; one save model for landings.
 - Later: Payload 4 (beta now) migration, dashboard widgets, a Puck pilot only for a separate «Лендінги» collection.
 
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —

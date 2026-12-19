@@ -3,18 +3,20 @@
 // deleting it (the doc's `hiddenSections`, utilities/visibleSections), «Дублювати» copies it (the usual start of an A/B
 // test), «Видалити», a click opens the section's simple fields in place (lib/admin/sections.server blockCatalog: texts,
 // numbers, switches, choices) and scrolls the preview to it; «Усі поля» opens the full editor in a new tab;
-// «+ Додати секцію» picks a block from pictures (the template's twin blocks are not offered, a block without a
-// picture gets a neutral sketch). A section of an A/B test is marked «A/B · варіант B» (data.ab).
+// «+ Додати секцію» (at the end / after the open one, or «+» on the line between two rows) picks a block from pictures
+// (the template's twin blocks are not offered, a block without a picture gets a neutral sketch). A click on a section
+// in the preview opens its row here; ↶ ↷ undo / redo the changes. A section of an A/B test is marked «A/B · варіант B».
 // Pages have drafts: every change is saved as a draft (REST PATCH ?draft=true, debounced) and the preview — the page
 // in Next draft mode (/next/preview) — refreshes in place (components/ThemePreview «refresh»); «Опублікувати» makes it
 // live, «Скасувати зміни» puts the published version back. Category landings have no drafts: «Зберегти» saves them
 // and the preview shows the result after it. Uses the Payload REST API; styles in ./index.scss (.page-builder).
-// Parts: usePageBuilder (state and actions), builderKit (shapes, helpers, Field).
+// Parts: usePageBuilder (state and actions), builderKit (shapes, helpers, Field), BlockChooser.
 'use client'
 
 import React from 'react'
 
 import { type BuilderData, titleOf, Field } from './builderKit'
+import { BlockChooser } from './BlockChooser'
 import { usePageBuilder } from './usePageBuilder'
 import { askConfirm } from '@/components/admin/ui/askConfirm'
 
@@ -34,8 +36,11 @@ export function PageBuilder({
   const {
     add,
     at,
+    canRedo,
+    canUndo,
     catalog,
     choose,
+    chooseAt,
     dirty,
     pending,
     discard,
@@ -48,6 +53,7 @@ export function PageBuilder({
     move,
     open,
     publish,
+    redo,
     reload,
     remove,
     setAt,
@@ -59,6 +65,7 @@ export function PageBuilder({
     status,
     target,
     toggle,
+    undo,
   } = usePageBuilder({ data, preview, post })
 
   if (!target) return <p className="page-builder__empty">Немає сторінок із секціями.</p>
@@ -66,37 +73,86 @@ export function PageBuilder({
   return (
     <div className="page-builder">
       <div className="page-builder__top">
-        <label className="theme-editor__field">
-          <span>Сторінка</span>
-          <select
-            onChange={async (e) => {
-              const next = Number(e.target.value)
-              if (
-                dirty &&
-                !isPage &&
-                !(await askConfirm({
-                  title: 'Перейти без збереження?',
-                  text: 'Зміни лендингу не збережено — вони пропадуть.',
-                  ok: 'Перейти',
-                  danger: true,
-                }))
-              )
-                return
-              setOpen(null)
-              setStatus(null)
-              setAt(next)
-            }}
-            value={at}
-          >
-            {data.targets.map((t, i) => (
-              <option key={`${t.kind}:${t.id}`} value={i}>
-                {t.kind === 'categories' ? `Лендинг: ${t.label}` : t.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="page-builder__pick">
+          <label className="theme-editor__field">
+            <span>Сторінка</span>
+            <select
+              onChange={async (e) => {
+                const next = Number(e.target.value)
+                if (
+                  dirty &&
+                  !isPage &&
+                  !(await askConfirm({
+                    title: 'Перейти без збереження?',
+                    text: 'Зміни лендингу не збережено — вони пропадуть.',
+                    ok: 'Перейти',
+                    danger: true,
+                  }))
+                )
+                  return
+                setOpen(null)
+                setStatus(null)
+                setAt(next)
+              }}
+              value={at}
+            >
+              {data.targets.map((t, i) => (
+                <option key={`${t.kind}:${t.id}`} value={i}>
+                  {t.kind === 'categories' ? `Лендинг: ${t.label}` : t.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="page-builder__history">
+            <button
+              aria-label="Скасувати останню дію"
+              disabled={!canUndo}
+              onClick={undo}
+              title="Скасувати останню дію (Ctrl+Z)"
+              type="button"
+            >
+              <svg
+                aria-hidden
+                fill="none"
+                height="18"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              </svg>
+            </button>
+            <button
+              aria-label="Повернути дію"
+              disabled={!canRedo}
+              onClick={redo}
+              title="Повернути дію (Ctrl+Shift+Z)"
+              type="button"
+            >
+              <svg
+                aria-hidden
+                fill="none"
+                height="18"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                width="18"
+              >
+                <path d="m15 14 5-5-5-5" />
+                <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+              </svg>
+            </button>
+          </span>
+        </div>
         <p className="theme-editor__hint">
-          Перетягніть, щоб змінити порядок; око — сховати; клік — швидкі поля.
+          Клік по секції в перегляді або в списку — її поля; перетягніть, щоб змінити порядок; око —
+          сховати.
           {isPage ? ' Зміни йдуть у чернетку, покупці побачать їх після «Опублікувати».' : ''}
         </p>
       </div>
@@ -116,6 +172,7 @@ export function PageBuilder({
                 return (
                   <li
                     className={`page-builder__row${hidden ? ' is-hidden' : ''}${isOpen ? ' is-open' : ''}${drag?.over === i && drag.from !== i ? ' is-over' : ''}`}
+                    data-row={b.id}
                     draggable
                     key={b.id}
                     onDragEnd={() => setDrag(null)}
@@ -133,6 +190,18 @@ export function PageBuilder({
                       setDrag(null)
                     }}
                   >
+                    {i > 0 && (
+                      // On the line between two rows: a new section goes exactly here
+                      <button
+                        aria-label="Додати секцію сюди"
+                        className="page-builder__insert"
+                        onClick={() => chooseAt(i)}
+                        title="Додати секцію сюди"
+                        type="button"
+                      >
+                        <span>+</span>
+                      </button>
+                    )}
                     <div className="page-builder__head">
                       <span aria-hidden className="page-builder__grip" title="Перетягніть">
                         ⋮⋮
@@ -263,7 +332,7 @@ export function PageBuilder({
             <p className="page-builder__none">Секцій ще немає — додайте першу.</p>
           )}
           {doc && (
-            <button className="page-builder__add" onClick={() => setChoose(true)} type="button">
+            <button className="page-builder__add" onClick={() => chooseAt()} type="button">
               + Додати секцію{open ? ' після відкритої' : ''}
             </button>
           )}
@@ -278,50 +347,17 @@ export function PageBuilder({
           )}
         </div>
 
-        {choose && (
-          <div aria-label="Нова секція" className="page-builder__chooser" role="dialog">
-            <div className="page-builder__chooser-head">
-              <b>Нова секція</b>
-              <button className="theme-editor__link" onClick={() => setChoose(false)} type="button">
-                Закрити
-              </button>
-            </div>
-            <div className="page-builder__grid">
-              {catalog
-                .filter((c) => !c.legacy)
-                .map((c) => (
-                  <button key={c.slug} onClick={() => add(c.slug)} type="button">
-                    <span className={`page-builder__pic${c.image ? '' : ' is-blank'}`}>
-                      {c.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- small static previews in the admin
-                        <img alt="" src={c.image} />
-                      ) : (
-                        // No picture yet: a neutral «section» sketch instead of an empty grey box
-                        <svg aria-hidden height="28" viewBox="0 0 24 24" width="28">
-                          <rect
-                            fill="none"
-                            height="16"
-                            rx="2"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            width="18"
-                            x="3"
-                            y="4"
-                          />
-                          <path
-                            d="M6 9h12M6 13h8M6 17h5"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeWidth="1.5"
-                          />
-                        </svg>
-                      )}
-                    </span>
-                    <span>{c.label}</span>
-                  </button>
-                ))}
-            </div>
-          </div>
+        {choose !== null && (
+          <BlockChooser
+            catalog={catalog}
+            onClose={() => setChoose(null)}
+            onPick={add}
+            place={
+              choose >= layout.length
+                ? 'у кінці сторінки'
+                : `перед «${titleOf(layout[choose]) || info(layout[choose].blockType)?.label || layout[choose].blockType}»`
+            }
+          />
         )}
       </div>
 
