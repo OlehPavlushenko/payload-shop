@@ -333,6 +333,14 @@
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@<version>.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
+- Orders filters + «Мої вигляди» (2026-12-19): «Доставка / Оплата / Звідки / Період» (collections/Orders/listQuery
+  ORDER_FILTERS, readOrderFilters / filterWhere — only known values; «Прямий захід» = no channel too; periods by
+  calendar days from Kyiv midnight, lib/dates kyivDay / kyivMidnight), also in the CSV export; the shared filters row
+  components/admin/ui/ListFilters (+ ui/listFilters.scss; products' ProductFilters wraps it); saved views ui/SavedViews
+  (per person in Payload preferences saved-views-orders / -products, read with the page by lib/admin/savedViews.server,
+  ≤ 12, a used name asks «Замінити?», name via ui/askConfirm askText; the query from checked values, lib/admin/viewQuery).
+  Tests: tests/int/orderFilters, tests/smoke/saved-views.admin. Check: Замовлення → «Оплата: Накладений платіж» →
+  «+ Зберегти вигляд» → «Усі» → click the chip.
 - Media folders (2026-12-18): Payload `folders` (payload.config: one kind of folder, read staff / change content;
   «Папка», «Назва папки»; uk texts «Редагувати: {{label}}», «{{label}} «…» буде видалено», folder move toasts;
   folderFieldsInUkrainian after buildConfig: the field label Payload hard-codes as «Folder» + Media's «Папка» Cell),

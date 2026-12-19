@@ -2,7 +2,8 @@
 // default list view; server component): tabs with counts — Усі, В наявності, Закінчуються, Немає в наявності,
 // Чернетки, Без фото — a search by name or SKU (a variant's too; the list follows the typing, SearchBox) in one row with the tabs, 50 products a page
 // (admin/Pager), «Бренд» / «Категорія» filters and «Порядок» under the tabs (ProductFilters, ?brand= / ?cat= /
-// ?sort=, by name by default — lib/products/sorts — so a price change never moves rows), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
+// ?sort=, by name by default — lib/products/sorts — so a price change never moves rows) and «Мої вигляди»
+// (ui/SavedViews: the tab, search, filters and order saved under a name), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
 // sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price, old
 // price and stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» asks for the name first (NewProduct).
 // Tabs, search and rows: lib/products/adminList.server. Every staff role sees the list; editing needs the «content»
@@ -24,6 +25,9 @@ import {
 import { findProductSort } from '@/lib/products/sorts'
 import { LOW_STOCK } from '@/lib/stock'
 import { Pager } from '@/components/admin/Pager'
+import { SavedViews } from '@/components/admin/ui/SavedViews'
+import { loadSavedViews } from '@/lib/admin/savedViews.server'
+import { viewQuery } from '@/lib/admin/viewQuery'
 
 import { NewProduct } from './NewProduct'
 import { ProductFilters } from './ProductFilters'
@@ -35,6 +39,8 @@ import './index.scss'
 
 const PER_PAGE = 50
 const BASE = '/admin/collections/products'
+/** What a saved view of this list keeps (lib/admin/viewQuery) */
+const VIEW_KEYS = ['tab', 'q', 'brand', 'cat', 'sort'] as const
 
 export async function ProductsList(props: ListViewServerProps) {
   const { payload, searchParams } = props
@@ -58,10 +64,11 @@ export async function ProductsList(props: ListViewServerProps) {
   const category = Number(firstParam(searchParams?.cat)) || null
   const order = findProductSort(firstParam(searchParams?.sort))
 
-  const [{ where, stock }, filters, deleted] = await Promise.all([
+  const [{ where, stock }, filters, deleted, views] = await Promise.all([
     productListQuery(payload, q, { brand, category }),
     productFilters(payload),
     trashCount(payload),
+    loadSavedViews(payload, props.user, 'products'),
   ])
   const [counts, result] = await Promise.all([
     Promise.all(
@@ -196,6 +203,34 @@ export async function ProductsList(props: ListViewServerProps) {
         categories={filters.categories}
         category={category}
         sort={order.key}
+      />
+      <SavedViews
+        current={{
+          // From the checked values only (an unknown ?brand= or ?sort= is not a view)
+          query: viewQuery(
+            {
+              tab: tab.key,
+              q,
+              brand: brand ? String(brand) : '',
+              cat: category ? String(category) : '',
+              sort: order.key,
+            },
+            VIEW_KEYS,
+          ),
+          name:
+            [
+              tab.key !== 'all' && tab.label,
+              q && `«${q}»`,
+              filters.brands.find((b) => b.id === brand)?.label,
+              filters.categories.find((c) => c.id === category)?.label,
+              order.key && order.label,
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'Усі товари',
+        }}
+        initial={views}
+        list="products"
+        path={BASE}
       />
 
       <ProductsTable canEdit={canEdit} empty={empty} rows={rows} />

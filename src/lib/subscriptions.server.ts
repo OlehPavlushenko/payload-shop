@@ -19,7 +19,7 @@ import type { CollectionAfterChangeHook, Payload, PayloadRequest } from 'payload
 import { can } from '@/access/roles'
 import type { Media, Order, Product, Subscription } from '@/payload-types'
 
-import { kyivDay } from './analytics.server'
+import { kyivDay } from '@/lib/dates'
 import { fail, jsonBody, routeId } from './api.server'
 import { formatUAH } from './currency'
 import { featureOn } from './features'

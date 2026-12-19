@@ -1,5 +1,5 @@
 // The orders list as a CSV for Excel (components/admin/OrdersList «Експорт в Excel»):
-//   GET  /api/orders/export.csv?tab=&q= → the list's tab and search, one row per order
+//   GET  /api/orders/export.csv?tab=&q=&carrier=&pay=&channel=&period= → the list's tab, search and filters, one row per order
 // Uses the Payload Local API and ../listQuery.
 import { KYIV_TZ } from '@/lib/dates'
 import { discountRows } from '@/lib/discounts/orderLines'
@@ -10,11 +10,11 @@ import { fail } from '@/lib/api.server'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { PAYMENTS, paymentLabel, stageLabel, type PaymentType } from '@/lib/checkout/options'
 
-import { findTab, orderWhere } from '../listQuery'
+import { findTab, orderWhere, readOrderFilters } from '../listQuery'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 
 /**
- * GET /api/orders/export.csv?tab=&q= → the orders list's tab and search as a CSV for Excel: «;» between columns and
+ * GET /api/orders/export.csv?tab=&q=&… → the orders list's tab, search and filters as a CSV for Excel: «;» between columns and
  * a UTF-8 BOM (so Ukrainian Excel opens it right), one row per order with the manager's columns.
  */
 const exportCsv: Endpoint = {
@@ -25,7 +25,11 @@ const exportCsv: Endpoint = {
     const sp = new URL(req.url ?? '', 'http://x').searchParams
     const { docs } = await req.payload.find({
       collection: 'orders',
-      where: orderWhere(findTab(sp.get('tab')), (sp.get('q') ?? '').trim().slice(0, 80)),
+      where: orderWhere(
+        findTab(sp.get('tab')),
+        (sp.get('q') ?? '').trim().slice(0, 80),
+        readOrderFilters((k) => sp.get(k)),
+      ),
       sort: '-createdAt',
       pagination: false,
       depth: 0,

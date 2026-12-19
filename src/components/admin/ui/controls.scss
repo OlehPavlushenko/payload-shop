@@ -283,6 +283,16 @@ $radius: 14px;
 }
 
 // ── The cancel window (native <dialog>, like «Незавершені» → Подзвонити) ──
+// askText's one field: its label above, the field the box's width
+.op-dialog__field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--theme-elevation-600);
+  .op-input {
+    width: 100%;
+  }
+}
 // Dark: a border, or the box melts into the dimmed page
 [data-theme='dark'] .op-dialog {
   border: 1px solid var(--theme-elevation-150);

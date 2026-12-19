@@ -20,7 +20,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
-import { kyivDay, kyivMidnight } from '@/lib/analytics.server'
+import { kyivDay, kyivMidnight } from '@/lib/dates'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Media } from '@/payload-types'
 

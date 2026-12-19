@@ -92,7 +92,7 @@ disagree, the rule wins and the old code is fixed when you touch it.
 | Endpoint error / body / id | `fail`, `jsonBody`, `int`, `str`, `ids`, `routeId` — `@/lib/api.server` |
 | Signed link / token (HMAC of PAYLOAD_SECRET) | `hmac(data, enc)`, `secretHash(purpose)`, `shopSecret()` — `@/lib/sign.server` (throw without the secret) |
 | Money for people | `formatUAH` (`@/lib/currency`), admin `uahWhole / uahExact` (`@/lib/admin/format`) |
-| Kyiv day / time | `KYIV_TZ` — `@/lib/dates`; `kyivDay` (`@/lib/analytics.server`), `kyivTime` (`@/lib/admin/format`) |
+| Kyiv day / time | `KYIV_TZ` — `@/lib/dates`; `kyivDay` / `kyivMidnight` (`@/lib/dates`), `kyivTime` (`@/lib/admin/format`) |
 | Phone | `digits`, `phone380`, `formatPhone` — `@/lib/phone` |
 | Ukrainian plural | `pluralUk(n, [one, few, many])` — `@/lib/plural` |
 | Raw SQLite | `sqliteOf(payload)` (null off SQLite), `drizzleOf`, `isSqlite` — `@/lib/db/sqlite.server` |

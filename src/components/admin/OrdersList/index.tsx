@@ -1,10 +1,11 @@
 // The orders list in the admin, a manager's work table like Shopify's and the BioHarmony dashboard's
 // (replaces the collection's default list view; server component): tabs by stage with counts — Усі, Нові,
 // Підтверджені, Відправлені, Отримані, Скасовані, plus Не оплачені and Без ТТН — a search by number, name, phone,
-// email or ТТН (one row with the tabs), 25 orders a page, each row with the buyer and phone, where they came from, delivery with the ТТН
+// email or ТТН (one row with the tabs), filters «Доставка / Оплата / Звідки / Період» under them (ui/ListFilters) and
+// «Мої вигляди» (ui/SavedViews: the tab, search and filters saved under a name), 25 orders a page, each row with the buyer and phone, where they came from, delivery with the ТТН
 // and where the parcel is (Nova Poshta, kept 10 minutes), payment and its status, the sum and the stage. Rows
 // are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF); «+ Нове замовлення» opens ../NewOrder (a phone / messenger order); «Експорт в Excel» downloads
-// the tab and search as a CSV (collections/Orders/endpoints). Tabs and search: collections/Orders/listQuery. Uses the Payload Local
+// the tab, search and filters as a CSV (collections/Orders/endpoints). Tabs, search, filters: collections/Orders/listQuery. Uses the Payload Local
 // API, lib/checkout (options, novaposhta.server), lib/attribution; styles in ./index.scss. Only the orders job (access/roles).
 import type { ListViewServerProps } from 'payload'
 import Link from 'next/link'
@@ -16,8 +17,19 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import { trackParcels } from '@/lib/checkout/novaposhta.server'
 import { CARRIERS, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
 
-import { findTab, ORDER_TABS, orderWhere, type OrderTab } from '@/collections/Orders/listQuery'
+import {
+  findTab,
+  ORDER_FILTERS,
+  ORDER_TABS,
+  orderWhere,
+  readOrderFilters,
+  type OrderTab,
+} from '@/collections/Orders/listQuery'
 import { Pager } from '@/components/admin/Pager'
+import { ListFilters } from '@/components/admin/ui/ListFilters'
+import { SavedViews } from '@/components/admin/ui/SavedViews'
+import { loadSavedViews } from '@/lib/admin/savedViews.server'
+import { viewQuery } from '@/lib/admin/viewQuery'
 
 import { OrdersTable, type Row } from './OrdersTable'
 import './index.scss'
@@ -26,6 +38,9 @@ import { cityShort, firstParam } from '@/lib/admin/format'
 const PER_PAGE = 25
 
 const one = firstParam
+
+/** What a saved view of this list keeps (lib/admin/viewQuery) */
+const VIEW_KEYS = ['tab', 'q', ...ORDER_FILTERS.map((f) => f.key)] as const
 
 export async function OrdersList(props: ListViewServerProps) {
   const { payload, searchParams } = props
@@ -44,10 +59,12 @@ export async function OrdersList(props: ListViewServerProps) {
   const TABS = ORDER_TABS.filter((t) => !t.extra || t.key === tab.key)
   const q = (one(searchParams?.q) ?? '').trim().slice(0, 80)
   const page = Math.max(1, Number(one(searchParams?.page)) || 1)
+  const filters = readOrderFilters((k) => one(searchParams?.[k]))
+  const filtered = Object.keys(filters).length > 0
 
-  const where = (t: OrderTab) => orderWhere(t, q)
+  const where = (t: OrderTab) => orderWhere(t, q, filters)
 
-  const [counts, result] = await Promise.all([
+  const [counts, result, views] = await Promise.all([
     Promise.all(
       TABS.map((t) =>
         payload.count({ collection: 'orders', where: where(t), overrideAccess: true }),
@@ -62,6 +79,7 @@ export async function OrdersList(props: ListViewServerProps) {
       depth: 0,
       overrideAccess: true,
     }),
+    loadSavedViews(payload, props.user, 'orders'),
   ])
 
   const tracks = await trackParcels(
@@ -95,7 +113,7 @@ export async function OrdersList(props: ListViewServerProps) {
 
   const link = (changes: Record<string, string | number | null>) => {
     const p = new URLSearchParams()
-    const next = { tab: tab.key, q, page: 1, ...changes }
+    const next = { tab: tab.key, q, ...filters, page: 1, ...changes }
     for (const [k, v] of Object.entries(next))
       if (v && !(k === 'tab' && v === 'all') && !(k === 'page' && v === 1)) p.set(k, String(v))
     const s = p.toString()
@@ -112,7 +130,7 @@ export async function OrdersList(props: ListViewServerProps) {
         <div className="op-row">
           <a
             className="op-btn"
-            href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q })}`}
+            href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q, ...filters })}`}
           >
             Експорт в Excel ({result.totalDocs})
           </a>
@@ -143,6 +161,9 @@ export async function OrdersList(props: ListViewServerProps) {
           role="search"
         >
           {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}
+          {Object.entries(filters).map(([k, v]) => (
+            <input key={k} name={k} type="hidden" value={v} />
+          ))}
           <svg
             aria-hidden
             fill="none"
@@ -170,19 +191,51 @@ export async function OrdersList(props: ListViewServerProps) {
         </form>
       </div>
 
+      <ListFilters
+        filters={ORDER_FILTERS.map((f) => ({
+          key: f.key,
+          label: f.label,
+          all: f.all,
+          value: filters[f.key] ?? '',
+          choices: f.choices,
+        }))}
+      />
+      <SavedViews
+        current={{
+          // From the checked values only (an unknown ?carrier= is not a view)
+          query: viewQuery({ tab: tab.key, q, ...filters }, VIEW_KEYS),
+          name:
+            [
+              tab.key !== 'all' && tab.label,
+              q && `«${q}»`,
+              ...ORDER_FILTERS.map((f) => f.choices.find((c) => c.value === filters[f.key])?.label),
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'Усі замовлення',
+        }}
+        initial={views}
+        list="orders"
+        path="/admin/collections/orders"
+      />
+
       <OrdersTable
         empty={
-          q
+          filtered && !q
             ? {
-                title: `Нічого не знайшли за «${q}»`,
-                text: 'Перевірте номер чи телефон або шукайте в «Усі».',
+                title: 'За цими фільтрами — нічого',
+                text: 'Змініть фільтр або натисніть «Скинути фільтри».',
               }
-            : tab.key === 'all'
+            : q
               ? {
-                  title: 'Замовлень ще немає',
-                  text: 'Щойно хтось оформить замовлення на сайті, воно зʼявиться тут.',
+                  title: `Нічого не знайшли за «${q}»`,
+                  text: 'Перевірте номер чи телефон або шукайте в «Усі».',
                 }
-              : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
+              : tab.key === 'all'
+                ? {
+                    title: 'Замовлень ще немає',
+                    text: 'Щойно хтось оформить замовлення на сайті, воно зʼявиться тут.',
+                  }
+                : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
         }
         rows={rows}
       />

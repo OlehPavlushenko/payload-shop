@@ -30,7 +30,7 @@ import {
   type AbStatus,
   type AbVerdict,
 } from '@/lib/ab'
-import { kyivDay } from '@/lib/analytics.server'
+import { kyivDay } from '@/lib/dates'
 import { categoryPath } from '@/lib/categoryPath'
 import { featureOn } from '@/lib/features'
 import type { AbTest, Category, Page } from '@/payload-types'
