@@ -341,6 +341,12 @@
   ≤ 12, a used name asks «Замінити?», name via ui/askConfirm askText; the query from checked values, lib/admin/viewQuery).
   Tests: tests/int/orderFilters, tests/smoke/saved-views.admin. Check: Замовлення → «Оплата: Накладений платіж» →
   «+ Зберегти вигляд» → «Усі» → click the chip.
+- One save bar (2026-12-19): any edit form with unsaved changes shows a bottom bar «Незбережені зміни» with
+  «Скасувати» (askConfirm → reload via useLeaveQuietly) and the header's own save buttons (clicks #action-save-draft /
+  #action-save); hidden while a drawer / dialog is open; not in orders and not in autosaved drafts (products, pages,
+  posts: they save themselves, the bar would flash) — plugins/saveBar adds components/admin/SaveBar to every collection's
+  edit.beforeDocumentControls and every global; the room under the fields is on .document-fields__main, so the sticky
+  sidebar stays). Check: a category → change «Назва» → the bar → «Скасувати».
 - Media folders (2026-12-18): Payload `folders` (payload.config: one kind of folder, read staff / change content;
   «Папка», «Назва папки»; uk texts «Редагувати: {{label}}», «{{label}} «…» буде видалено», folder move toasts;
   folderFieldsInUkrainian after buildConfig: the field label Payload hard-codes as «Folder» + Media's «Папка» Cell),

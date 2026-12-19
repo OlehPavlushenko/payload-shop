@@ -1,0 +1,107 @@
+// The save bar (./index.tsx): a card floating at the bottom centre of the screen, the text on the left and the
+// buttons on the right (on a phone the buttons take the full row under the text), light and dark, over the form;
+// <html class="has-save-bar"> adds room under the fields so the last one is never under it (under the main column on
+// a wide screen, so the sticky sidebar keeps its place; under the stacked fields below 1024 px); with the menu open
+// the bar centres on the work area, not the window. Buttons:
+// ../ui/controls.scss (.op-btn).
+@import '../ui/controls.scss';
+
+.save-bar {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 16px;
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  box-shadow:
+    0 10px 30px rgb(20 30 20 / 0.16),
+    0 2px 6px rgb(20 30 20 / 0.08);
+  animation: save-bar-in 0.16s ease-out;
+}
+[data-theme='dark'] .save-bar {
+  border-color: var(--theme-elevation-250);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+}
+.save-bar__text {
+  font-weight: 600;
+  font-size: 14px;
+  // a dot in the accent: something waits to be saved
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--theme-warning-500, #d9a400);
+    vertical-align: 1px;
+  }
+}
+.save-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  .op-btn {
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}
+html.has-save-bar .document-fields__main {
+  padding-bottom: 96px;
+}
+html:has(.template-default--nav-open) .save-bar {
+  left: calc(50% + var(--nav-width, 275px) / 2);
+  width: min(760px, calc(100vw - var(--nav-width, 275px) - 48px));
+}
+@media (max-width: 1024px) {
+  html.has-save-bar .document-fields__main {
+    padding-bottom: 0;
+  }
+  html.has-save-bar .document-fields {
+    padding-bottom: 96px;
+  }
+  // the menu covers the page here, so the bar keeps the window centre
+  html:has(.template-default--nav-open) .save-bar {
+    left: 50%;
+    width: min(760px, calc(100vw - 24px));
+  }
+}
+@keyframes save-bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (max-width: 640px) {
+  .save-bar {
+    bottom: 10px;
+    padding: 10px 12px;
+  }
+  // the buttons share the row in equal parts
+  .save-bar__actions {
+    flex: 1 1 100%;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    .op-btn {
+      width: 100%;
+    }
+  }
+  html.has-save-bar .document-fields {
+    padding-bottom: 150px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-bar {
+    animation: none;
+  }
+}

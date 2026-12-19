@@ -158,8 +158,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
-  one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule) — left: one save bar;
-  Done: phone pass of orders (one-row tabs, bulk bar at the bottom, order cards order; 2026-12-18), B1, B3, B2 (steps 1–22), menu «Вигляд сайту» (Конструктор сторінок · Тема ·
+  one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule).
+  Done: one save bar (2026-12-19), phone pass of orders (one-row tabs, bulk bar at the bottom, order cards order; 2026-12-18), B1, B3, B2 (steps 1–22), menu «Вигляд сайту» (Конструктор сторінок · Тема ·
   Шапка й меню · Підвал · Пошук на сайті; 2026-12-18), order «Хронологія» (who / when for stage, payment, ТТН, note;
   WayForPay, refunds, calls, SMS; 2026-12-18).
   - [x] Media folders (2026-12-18): «Усі медіа / За папкою», folders made by content staff, a photo moved from
