@@ -3,7 +3,8 @@
 // each change as one row (collection 'orders', docId = the order, product = null so no product history shows it).
 // No row on creation (the order's own date says it). Server paths that save without req name who did it:
 // staffSource(req) for the order panel and the bulk actions, the fixed SOURCES for the automatic ones.
-import type { PayloadRequest } from 'payload'
+// forgetOrderHistory: a deleted order takes its rows along (they keep the buyer's name, phone and note for a year).
+import type { CollectionAfterDeleteHook, PayloadRequest } from 'payload'
 
 import { CANCEL_REASONS, ORDER_STAGES, PAYMENT_STATUSES } from '@/lib/checkout/options'
 import { type ChangeSource, trackChanges } from '@/lib/changeLog.server'
@@ -30,6 +31,16 @@ export const orderHistory = trackChanges({
     { path: 'managerNote', label: 'Нотатка менеджера' },
   ],
 })
+
+/** afterDelete on orders: the order's «Хронологія» rows go with it — no buyer's name / phone left in change-log. */
+export const forgetOrderHistory: CollectionAfterDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'change-log',
+    where: { and: [{ collection: { equals: 'orders' } }, { docId: { equals: Number(id) } }] },
+    overrideAccess: true,
+    req,
+  })
+}
 
 /** The staff member behind an action of the order panel / the orders list (their saves don't pass req). */
 export function staffSource(req: PayloadRequest): ChangeSource {

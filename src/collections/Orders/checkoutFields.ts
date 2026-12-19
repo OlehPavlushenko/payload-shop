@@ -28,7 +28,7 @@ import { reviewReceivedHook } from '@/lib/reviewAsk.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
 import { revalidateTag } from '@/lib/revalidate'
-import { orderHistory } from '@/lib/orders/orderHistory.server'
+import { forgetOrderHistory, orderHistory } from '@/lib/orders/orderHistory.server'
 
 import { orderEndpoints } from './endpoints'
 
@@ -837,6 +837,8 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
         subscriptionOrderHook as never,
         refreshSocialProof as never,
       ],
+      // the order's «Хронологія» rows hold the buyer's name / phone / note: deleted with it
+      afterDelete: [...(c.hooks?.afterDelete ?? []), forgetOrderHistory as never],
     },
     fields: [panel, ...fields, giftField, ...sidebar],
   }
