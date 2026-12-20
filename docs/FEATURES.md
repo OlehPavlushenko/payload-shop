@@ -647,6 +647,11 @@
   normal update (stageRules, hooks); refused / returned → one Telegram alert; each step = a line in managerNote (also the
   alert's dedupe). Latin names → Cyrillic for the waybill (lib/checkout/npName). Tests: tests/int/npAutoStatus, npName.
 
+- Delivery price on the method pills (2026-12-20): checkout «Спосіб доставки» shows under each name «≈ 75 ₴» (Nova
+  Poshta, once a city is chosen: components/checkout/useDeliveryEstimate useDeliveryEstimates asks GET /next/delivery
+  ?list=price for all three methods), «Безкоштовно» (branch / postomat when the order ships free) or «за тарифом»; the
+  line is always there (no jump). Check: /checkout, pick «Київ», the pills' second line.
+
 ## The first plan (history) (user's words: "только главное", check it works and how it looks; all local)
 
 1. **Ukrainian shop basics.**

@@ -1,5 +1,6 @@
 // Step 2 of the checkout, «Доставка»: carrier cards (logo, name, days), the method pills (branch / postomat /
-// courier, the ones a carrier doesn't offer greyed), the city (from the carrier's directory through ./Lookup, or
+// courier, the ones a carrier doesn't offer greyed; under each name its price — «≈ 75 ₴» from Nova Poshta once a city
+// is chosen, «Безкоштовно» when the order ships free, else «за тарифом»; the line is always there, so nothing jumps), the city (from the carrier's directory through ./Lookup, or
 // typed) with quick city buttons, then the branch / postomat (directory), Ukrposhta's index or the courier's street,
 // house and flat. Switching carriers looks the same city up in the new carrier's directory (GET /next/delivery).
 // A city name without its directory id (restored after a reload, or a quick-city lookup that failed) is looked up
@@ -18,6 +19,7 @@ import { cn } from '@/utilities/cn'
 
 import { Lookup, type Suggestion } from './Lookup'
 import { Field, Step } from './ui'
+import type { DeliveryEstimates } from './useDeliveryEstimate'
 import type { CheckoutFormState } from './useCheckoutForm'
 
 /** «м. Київ, Київська обл.» → «Київ» (to look the same city up in another carrier's directory). */
@@ -31,9 +33,26 @@ type Props = {
   state: Pick<CheckoutFormState, 'form' | 'setForm' | 'set' | 'patch' | 'errors'>
   carriers: Carrier[]
   quickCities: string[]
+  /** Nova Poshta's price per method for the chosen city (./useDeliveryEstimate), or null. */
+  prices?: DeliveryEstimates | null
+  /** The order ships free to a branch / postomat (a goal or a code); a courier is still paid to the carrier. */
+  freeShipping?: boolean
 }
 
-export function DeliveryStep({ state, carriers, quickCities }: Props) {
+/** The price line under a method's name. */
+const priceLine = (m: Method, prices: DeliveryEstimates | null | undefined, free: boolean) => {
+  if (free && m !== 'courier') return 'Безкоштовно'
+  const cost = prices?.[m]?.cost
+  return cost ? `≈ ${cost} ₴` : 'за тарифом'
+}
+
+export function DeliveryStep({
+  state,
+  carriers,
+  quickCities,
+  prices,
+  freeShipping = false,
+}: Props) {
   const { form, setForm, set, patch, errors } = state
 
   // Branches chosen before, by carrier | method | city
@@ -201,7 +220,7 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
           return (
             <label
               className={cn(
-                'relative rounded-full px-1 py-2 text-center text-sm whitespace-nowrap transition-colors sm:px-4 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
+                'relative flex flex-col items-center rounded-full px-1 py-1.5 text-center text-sm whitespace-nowrap transition-colors sm:px-5 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
                 form.method === m
                   ? 'bg-card font-semibold text-heading shadow-[0_1px_4px_rgb(0_0_0/0.1)]'
                   : 'text-foreground',
@@ -211,6 +230,8 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
               title={offered ? undefined : `${carrier.label}: недоступно`}
             >
               <input
+                aria-describedby={`co-method-${m}`}
+                aria-label={METHODS[m]}
                 checked={form.method === m}
                 className="sr-only"
                 disabled={!offered}
@@ -220,6 +241,17 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
                 value={m}
               />
               {METHODS[m]}
+              <span
+                id={`co-method-${m}`}
+                className={cn(
+                  'text-[11px] tabular-nums sm:text-xs',
+                  freeShipping && m !== 'courier' && offered
+                    ? 'font-medium text-primary'
+                    : 'font-normal text-muted-foreground',
+                )}
+              >
+                {offered ? priceLine(m, form.carrier === 'np' ? prices : null, freeShipping) : '—'}
+              </span>
             </label>
           )
         })}

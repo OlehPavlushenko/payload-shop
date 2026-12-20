@@ -48,7 +48,7 @@ import { SummaryColumn } from './SummaryColumn'
 import { CheckRow, EmptyCart, Field, Step, useStickyFit } from './ui'
 import { useCheckoutDraft } from './useCheckoutDraft'
 import { useCheckoutForm } from './useCheckoutForm'
-import { useDeliveryEstimate } from './useDeliveryEstimate'
+import { useDeliveryEstimates } from './useDeliveryEstimate'
 import { emailSuggestion } from '@/lib/emailTypos'
 
 export type CheckoutSettingsProps = {
@@ -179,8 +179,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const money = useMoney(total)
   // «Можливо, gmail.com?» under the e-mail field
   const emailFix = emailSuggestion(form.email)
-  // What Nova Poshta will charge at the post office (shown, not added to the shop's total)
-  const estimate = useDeliveryEstimate(form, money.toPay)
+  // What Nova Poshta will charge at the post office, per method (on the method pills) and for the chosen one (the
+  // summary, the payment hint); shown, not added to the shop's total
+  const estimates = useDeliveryEstimates(form, money.toPay)
+  const estimate = estimates?.[form.method] ?? null
   // Cash on delivery for this buyer and sum (the shop's «захист від відмов»): a prepayment, or not offered — then the
   // choice moves to the first other payment way
   const cod = useCodGuard(form.phone, money.toPay, () => {
@@ -416,6 +418,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
 
             <DeliveryStep
               carriers={settings.carriers}
+              freeShipping={!!p?.freeShipping}
+              prices={estimates}
               quickCities={settings.quickCities}
               state={formState}
             />

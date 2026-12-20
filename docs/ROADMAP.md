@@ -52,8 +52,8 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      new-order.admin). Step 3 done (2026-12-16, live e8ffcc3). Tailwind canonical classes everywhere.
      ✓ Filter UX pass (user: «все пригает скакає»), 3 rounds of measuring live vs new: no scroll jump, the column
      still under the cursor (results hold their height while the pointer is in it), chosen filters lead the quick
-     row (no extra row), stable quick chips, price chart keeps its place. Open: /search (no quick chips) still adds
-     a 56 px row of chosen filters; the phone count «3 тов…» truncates; REMARKS_PUBLIC tab overlaps cards at 402
+     row (no extra row), stable quick chips, price chart keeps its place. Open:
+     REMARKS_PUBLIC tab overlaps cards at 402
      (demo only, off at launch).
   4. Server: ✓ 2026-12-16 endpoints out of 15 config files into <X>.endpoints.ts (AbTests, Categories, ChatKnowledge,
      ChatThreads, CheckoutDrafts, Remarks, Subscribers, Subscriptions, Suppliers; globals AdTracking, AiSettings,
@@ -80,8 +80,8 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   real case it showed is fixed: Nova Poshta «success» with an empty list → a readable error (tests/int/npWaybill).
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
-- [ ] Left from the checkout review: delivery price on the method tabs (needs an estimate per method: 3 requests, a
-  second line in each pill) and an Ukrposhta estimate; default payment = COD? (the user decides).
+- [ ] Left from the checkout review: ✓ 2026-12-20 delivery price on the method pills (Nova Poshta «≈ N ₴» per method,
+  «Безкоштовно», «за тарифом»); an Ukrposhta estimate; default payment = COD? (the user decides).
 - [x] Visual QA list re-checked and fixed 2026-12-19 (visual-qa twice): grid titles keep 2 lines (prices in a row on
   one line); phones show «N товарів» on its own line; checkout buttons sentence case; dates «3 грудня 2026» (lib/dates
   longDate) and ’; one «Шукати» style; login / contact gaps; one focus ring in the filter search; the chat steps aside
