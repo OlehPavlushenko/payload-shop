@@ -267,8 +267,11 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     Tablets take the desktop hero picture (from 640 px) and the story row is data-floating-avoid — both were done.
     Lighthouse phone 2026-12-20 (live): home 92 (LCP 2.6 s); product 69 cold → 88 warm (LCP 5.9 → 2.2 s: its first photo
     at w=750 — the width a 412 px 1.75× phone takes — wasn't warmed; warm.mjs now also asks 96 / 256 / 750 / 1200);
-    /shop 75–79 (LCP 4.2 s simulated: the page renders per request ~450 ms + 1.2 s of JS start-up; no quick win, see the
-    catalogue cache note).
+    /shop 75–79 (LCP 4.2 s simulated). Measured 2026-12-20 (phone, CPU ×4, live): scripts 736 ms on /shop vs 696 ms on a
+    search with no results — the 24 cards cost ~50 ms, so a server-rendered card isn't worth it; the first cards' photos
+    are preloaded and load in ~70 ms. The rest is the shell shared by every page (React 265 ms, module start 160 ms,
+    browser work, many small parts — no single big piece) and the per-request render (~450 ms in the test): the lever
+    left is the catalogue cache (postponed: a route swap remounts the filters).
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
