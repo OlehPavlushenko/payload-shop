@@ -13,7 +13,7 @@ import { useDocumentInfo } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { CANCEL_REASONS, SUB_STATUS, intervalLabel, type CancelReason } from '@/lib/subscriptions'
-import type { SubView } from '@/lib/subscriptions.server'
+import type { SubView } from '@/lib/subscriptionView.server'
 
 import '../ui/controls.scss'
 import './index.scss'

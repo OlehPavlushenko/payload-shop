@@ -292,7 +292,7 @@
 - Subscriptions (2026-12-09, app «subscriptions», off by default; docs/subscriptions.md): v1 = the buyer confirms each
   delivery. Choice in the browser (lib/subscriptions setSub, localStorage bh-subscribe) → `subscribe` in /next/cart/price
   and /next/checkout (+ subscribeConsent) → «Підписка» built-in discount (engine `subscription`) → placeOrder returns
-  `subscribed` → lib/subscriptions.server startSubscriptions. Buyer page /subscription/<id>.<hmac> (POST /next/subscription),
+  `subscribed` → lib/subscriptionStart.server startSubscriptions. Buyer page /subscription/<id>.<hmac> (POST /next/subscription),
   renewals = placeOrder with the 5th param `renewal` (orders.subscription {ref, seq}, channel «subscription»); job
   subscriptionsDaily (10:00) sends reminders; admin /admin/subscriptions + SubscriptionPanel (/api/subscriptions/:id/manage).
   Buy box = components/product/PurchaseOptions (switch + one tiles row: volume tiers ↔ plans, lib/subscriptions subPlans:

@@ -1,11 +1,11 @@
 // The subscriptions an order started or belongs to, as plain SubInfo for lib/orders/composition (the «Підписка»
 // group: how often, its state, the next delivery, the link to manage it). Found by subscriptions.originOrder (the
-// order that started it) and orders.subscription.ref (a renewal). Uses the Payload Local API, lib/subscriptions.server subPath.
+// order that started it) and orders.subscription.ref (a renewal). Uses the Payload Local API, lib/subscriptionKit.server subPath.
 import type { Payload, Where } from 'payload'
 
 import type { SubInfo } from '@/lib/orders/composition'
 import type { SubStatus } from '@/lib/subscriptions'
-import { subPath } from '@/lib/subscriptions.server'
+import { subPath } from '@/lib/subscriptionKit.server'
 import type { Order } from '@/payload-types'
 
 const idOf = (v: unknown) =>

@@ -1,5 +1,5 @@
 // /account/subscriptions «Мої підписки» (app «subscriptions»): the buyer's subscriptions (by account or its e-mail,
-// lib/subscriptions.server buyerSubscriptions) — what comes, how often, the next date, the state — each opening its
+// lib/subscriptionView.server buyerSubscriptions) — what comes, how often, the next date, the state — each opening its
 // page /subscription/<key> to confirm, skip, move, pause or cancel. Not signed in → /login. Payload Local API.
 import configPromise from '@payload-config'
 import { ChevronRight, Repeat } from 'lucide-react'
@@ -14,7 +14,8 @@ import { AccountHeading } from '@/components/account/AccountHeading'
 import { EmptyState } from '@/components/account/EmptyState'
 import { featureOn } from '@/lib/features'
 import { SUB_STATUS, intervalLabel } from '@/lib/subscriptions'
-import { buyerSubscriptions, dayUk, subPath } from '@/lib/subscriptions.server'
+import { buyerSubscriptions } from '@/lib/subscriptionView.server'
+import { dayUk, subPath } from '@/lib/subscriptionKit.server'
 import { cn } from '@/utilities/cn'
 
 export const metadata: Metadata = { title: 'Мої підписки' }

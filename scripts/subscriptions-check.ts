@@ -1,11 +1,12 @@
-// Checks the subscriptions' nightly job (lib/subscriptions.server subscriptionsDaily) on a COPY of a database that has
+// Checks the subscriptions' nightly job (lib/subscriptionRemind.server subscriptionsDaily) on a COPY of a database that has
 // subscriptions (e.g. data/smoke/smoke.db after `pnpm test:smoke`): moves the first active one to «in 2 days» →
 // expects a reminder; then to «3 days ago» → expects «Потрібен дзвінок» (or a skip, by the setting). Prints the
 // timeline. Run: DATABASE_URL=file:./data/smoke/smoke.db OUTBOUND_OFF=1 PAYLOAD_PUSH=false pnpm payload run scripts/subscriptions-check.ts
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { kyivDay, subscriptionsDaily } from '@/lib/subscriptions.server'
+import { kyivDay } from '@/lib/subscriptionKit.server'
+import { subscriptionsDaily } from '@/lib/subscriptionRemind.server'
 
 if (!/data\/(smoke|scale)/.test(process.env.DATABASE_URL ?? ''))
   throw new Error('Run it on data/smoke or data/scale only')

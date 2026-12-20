@@ -1,5 +1,5 @@
 // «Підписки» (app «subscriptions», docs/subscriptions.md): a buyer's regular delivery of some products every N days.
-// Started by the checkout (lib/subscriptions.server startSubscriptions), run by lib/subscriptions.server: a reminder
+// Started by the checkout (lib/subscriptionStart.server startSubscriptions), run by lib/subscriptions.server: a reminder
 // before each date, the buyer confirms on /subscription/<key> (a signed link) and the delivery becomes an ordinary
 // order (orders.subscription), or skips / moves / pauses / cancels. What the order form held is kept in `form` so a
 // delivery is placed the same way (address, payment). Never created through the API; the managers (job «orders») see

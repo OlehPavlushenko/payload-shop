@@ -1,6 +1,6 @@
 // /subscription/<id>.<sig>: the buyer's subscription page (app «subscriptions»), opened from a reminder (Telegram,
-// e-mail, SMS) or «Мої підписки» — the signed key opens it without signing in (lib/subscriptions.server subByKey).
-// Not indexed. Breadcrumbs back to the cabinet (components/blog/Breadcrumbs). Renders components/subscription/SubscriptionManage with lib/subscriptions.server subView.
+// e-mail, SMS) or «Мої підписки» — the signed key opens it without signing in (lib/subscriptionKit.server subByKey).
+// Not indexed. Breadcrumbs back to the cabinet (components/blog/Breadcrumbs). Renders components/subscription/SubscriptionManage with lib/subscriptionView.server subView.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -9,7 +9,8 @@ import { getPayload } from 'payload'
 import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { SubscriptionManage } from '@/components/subscription/SubscriptionManage'
 import { featureOn } from '@/lib/features'
-import { subByKey, subView } from '@/lib/subscriptions.server'
+import { subByKey } from '@/lib/subscriptionKit.server'
+import { subView } from '@/lib/subscriptionView.server'
 
 export const dynamic = 'force-dynamic'
 

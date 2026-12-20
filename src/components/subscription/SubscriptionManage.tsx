@@ -35,7 +35,7 @@ import {
   intervalShort,
   type CancelReason,
 } from '@/lib/subscriptions'
-import type { SubView } from '@/lib/subscriptions.server'
+import type { SubView } from '@/lib/subscriptionView.server'
 import { cn } from '@/utilities/cn'
 
 const dayUk = (iso: string | null) =>

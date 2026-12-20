@@ -264,7 +264,7 @@ export const orderTelegramHook: CollectionAfterChangeHook<Order> = ({
   return doc
 }
 
-/** A message to a buyer's chat with link buttons (subscription reminders, lib/subscriptions.server). Never throws;
+/** A message to a buyer's chat with link buttons (subscription reminders, lib/subscriptionRemind.server). Never throws;
  * true when Telegram took it. Links that aren't public https become text lines (Telegram refuses them as buttons). */
 export async function tellBuyer(
   chat: string | number,

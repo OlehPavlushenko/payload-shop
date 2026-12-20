@@ -12,7 +12,9 @@ import { originOf } from '@/lib/checkout/origin'
 import { thankYouPath } from '@/lib/checkout/orderPay.server'
 import { featureGate } from '@/lib/features'
 import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
-import { act, subByKey, subView, type Action } from '@/lib/subscriptions.server'
+import { act, type Action } from '@/lib/subscriptions.server'
+import { subByKey } from '@/lib/subscriptionKit.server'
+import { subView } from '@/lib/subscriptionView.server'
 
 const ACTIONS = new Set([
   'confirm',

@@ -68,7 +68,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      (`pnpm test:discounts`) had drifted since whole-hryvnia percents (8 of 30 red, kopeck rounding only) → updated,
      now in CI and /check. ✓ discounts/engine 789 → 334 (evaluate, priceCart; the one entry point) + engineTypes,
      engineMath (allocate, whole percents, classes), propose (one product discount), explain (code texts, goals, hints,
-     badges); bodies moved unchanged. Next: subscriptions.server 1056, CheckoutSettings 1139.
+     badges); bodies moved unchanged. ✓ subscriptions.server 1056 → 376 (actions, renew, manage endpoint) +
+     subscriptionKit (days, signed link, timeline), subscriptionStart (start, orders hook), subscriptionView (box, page
+     view), subscriptionRemind (reminders, nightly job); tests/int/subscriptions (13) first. Next: CheckoutSettings 1139.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**

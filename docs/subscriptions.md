@@ -10,8 +10,10 @@ at the end.
 
 ## Built (v1, 2026-12-09)
 
-- Code: lib/subscriptions (rules, intervals, the browser's choice), lib/subscriptions.server (start, signed link,
-  actions, reminders, the nightly job subscriptionsDaily, the orders hook), collections/Subscriptions,
+- Code: lib/subscriptions (rules, intervals, the browser's choice), lib/subscriptions.server (actions, the admin's
+  manage endpoint), subscriptionStart.server (start, the orders hook), subscriptionKit.server (signed link, days),
+  subscriptionRemind.server (reminders, the nightly job subscriptionsDaily), subscriptionView.server (box, page view),
+  collections/Subscriptions,
   components/product/SubscribeChoice, components/subscription (cart line, the buyer's page), app/(app)/subscription,
   /account/subscriptions, components/admin/Subscriptions + SubscriptionPanel, «Підписка» as a built-in discount in
   lib/discounts (engine `subscription`, product class, priority over a tie).

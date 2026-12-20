@@ -344,7 +344,7 @@ export default buildConfig({
         retries: 0,
         schedule: [{ cron: '0 10 * * *', queue: 'nightly' }],
         handler: async ({ req }) => {
-          const { subscriptionsDaily } = await import('@/lib/subscriptions.server')
+          const { subscriptionsDaily } = await import('@/lib/subscriptionRemind.server')
           const done = await subscriptionsDaily(req.payload)
           req.payload.logger.info(`[subscriptions] ${JSON.stringify(done)}`)
           return { output: {} }

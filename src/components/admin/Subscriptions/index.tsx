@@ -13,7 +13,7 @@ import { AdminPage } from '@/components/admin/ui/AdminPage'
 import { firstParam } from '@/lib/admin/format'
 import { featureOn } from '@/lib/features'
 import { CANCEL_REASONS, SUB_STATUS, intervalLabel, type CancelReason } from '@/lib/subscriptions'
-import { dayUk, daysUntil, kyivDay } from '@/lib/subscriptions.server'
+import { dayUk, daysUntil, kyivDay } from '@/lib/subscriptionKit.server'
 import type { Subscription } from '@/payload-types'
 
 import '../OrdersList/index.scss'

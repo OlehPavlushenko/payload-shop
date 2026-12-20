@@ -8,7 +8,7 @@
 // - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails);
 // - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes;
 // - orderRefunded: to the buyer — «Ми повернули кошти»: what, how much and how (card, certificate, bonuses).
-// - buyerLetter: a short letter with a button (subscription reminders, lib/subscriptions.server).
+// - buyerLetter: a short letter with a button (subscription reminders, lib/subscriptionRemind.server).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
 // OUTBOUND_OFF=1 (smoke tests): nothing is sent, the would-be letter is only logged (notify.server outboundOff).
 import { orderComposition, subSummary, type CompLine } from '@/lib/orders/composition'
@@ -391,7 +391,7 @@ export async function orderRefunded(
   )
 }
 
-/** A short letter to a buyer (subscription reminders, lib/subscriptions.server): a title, paragraphs (HTML, already
+/** A short letter to a buyer (subscription reminders, lib/subscriptionRemind.server): a title, paragraphs (HTML, already
  * escaped by the caller), an optional button. */
 export async function buyerLetter(
   payload: Payload,

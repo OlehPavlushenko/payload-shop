@@ -7,7 +7,7 @@
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
 // App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta from the server (lib/ads/server).
 // App «abTests»: the A/B tests the buyer saw (cookie bh-abx) go on the order (orders.ab).
-// Subscribed lines (body.subscribe + subscribeConsent) start subscriptions (lib/subscriptions.server).
+// Subscribed lines (body.subscribe + subscribeConsent) start subscriptions (lib/subscriptionStart.server).
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
 // Nothing left to pay (bonuses / a gift certificate covered it) → straight to the thank-you page.
 // Limits (in memory, per server process): 30 attempts per IP in 10 minutes (wrong promo / certificate codes included),
@@ -90,9 +90,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       if (!r.ok)
         return { status: r.status, body: { ok: false, message: r.message, errors: r.errors } }
       let { order } = r
-      // «Підписка»: the subscribed lines become subscriptions (lib/subscriptions.server)
+      // «Підписка»: the subscribed lines become subscriptions (lib/subscriptionStart.server)
       if (r.subscribed?.length && featureOn('subscriptions')) {
-        const { startSubscriptions } = await import('@/lib/subscriptions.server')
+        const { startSubscriptions } = await import('@/lib/subscriptionStart.server')
         const { cleanForm } = await import('@/lib/checkout/orderCreate.server')
         await startSubscriptions(payload, order, r.subscribed, cleanForm(body.form), ip)
         order = await payload.findByID({
