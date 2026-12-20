@@ -82,7 +82,7 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
 - [ ] Left from the checkout review: ✓ 2026-12-20 delivery price on the method pills (Nova Poshta «≈ N ₴» per method,
-  «Безкоштовно», «за тарифом»); an Ukrposhta estimate; default payment = COD? (the user decides).
+  «Безкоштовно», «за тарифом») (Ukrposhta estimate → «є клієнт»; default payment stays the card, decided 2026-12-20).
 - [x] Visual QA list re-checked and fixed 2026-12-19 (visual-qa twice): grid titles keep 2 lines (prices in a row on
   one line); phones show «N товарів» on its own line; checkout buttons sentence case; dates «3 грудня 2026» (lib/dates
   longDate) and ’; one «Шукати» style; login / contact gaps; one focus ring in the filter search; the chat steps aside
@@ -226,8 +226,10 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
   «BioHarmony <shop@bioharmony.com.ua>» (was gmail); a test letter landed in the Gmail inbox. Left: the managers' e-mails
   in «Оформлення й доставка → Менеджерам», look at the «прийнято / відправлено» letters on a real order.
   2026-12-19: the four order letters looked at (`pnpm email:preview`, phone 390 / 700 px): fine; fixed the buyer's phone
-  breaking mid-number and the bare «http://…» footer. Waits for the user: the managers' e-mails; the footer's contact
-  e-mail is the Gmail from «Підвал → Контакти» while letters come from shop@bioharmony.com.ua — switch it?
+  breaking mid-number and the bare «http://…» footer. Decided 2026-12-20 (user: «на своє усмотрение»): managers' e-mails stay empty on the demo
+  (Telegram alerts; moved to «є клієнт»); the footer contact e-mail → shop@bioharmony.com.ua and the about-us figure label
+  «поріг безкоштовної доставки» (a live content edit — waits for the user's OK to write the live DB). Default payment stays
+  the card (a prepayment saves two-way shipping on refusals; COD is one click).
 - SMS (user 2026-12-14): the owner is checking the SendPulse package and the sender name «BioHarmony» himself; SMS stay
   on until then (each order writes «не надіслано» to the SMS log).
 Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
@@ -524,6 +526,11 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
 ## Only when the user says «є клієнт» (deliberately last)
 
 Do NOT start these before the user names a real client. Then go through them in order:
+
+- [ ] **Ukrposhta delivery price at the checkout** (moved here 2026-12-20): their price API needs the client's Ukrposhta
+  contract and business-cabinet token; then «≈ N ₴» on the Ukrposhta pills like Nova Poshta (useDeliveryEstimates).
+- [ ] **Managers' e-mails** («Оформлення й доставка → Менеджерам»): decided 2026-12-20 (user: «на своє усмотрение»)
+  — empty on the demo, Telegram already alerts the managers; the client adds their own (each gets a confirmation letter).
 
 - [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
