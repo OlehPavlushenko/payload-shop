@@ -16,7 +16,8 @@
 // - Under it: the SEO text (the category's own + «Спільні блоки» texts, lib/sharedContent.server) collapsed with
 //   «Читати далі», and «Варто знати» on a green band — the category's own questions with the shared FAQ before /
 //   after them (FAQPage JSON-LD); a shop with no shared blocks yet shows the theme's questions on plain pages.
-// Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search.
+// Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search; the cards'
+// query is lib/catalog/cards.server, the FAQ / SEO text lib/catalog/faqText.server.
 import { menuThumbs } from '@/lib/menuThumbs.server'
 import configPromise from '@payload-config'
 import Link from 'next/link'
@@ -50,13 +51,8 @@ import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Category } from '@/payload-types'
-import {
-  FALLBACK_FAQ,
-  mergeFaq,
-  sharedForCategory,
-  type TextPiece,
-} from '@/lib/sharedContent.server'
-import { cardPopulate } from '@/components/SearchPanel/query'
+import { categoryFaqText } from '@/lib/catalog/faqText.server'
+import { catalogCards } from '@/lib/catalog/cards.server'
 
 const PER_PAGE = 24
 const CARD_SIZES =
@@ -158,73 +154,15 @@ export async function CatalogView({
     ],
   }
 
-  const cardSelect = {
-    title: true,
-    slug: true,
-    gallery: true,
-    categories: true,
-    priceInUAH: true,
-    compareAtPriceInUAH: true,
-    enableVariants: true,
-    inventory: true,
-    ratingAvg: true,
-    ratingCount: true,
-    createdAt: true,
-    isNew: true,
-  } as const
-  // «Найвідповідніші» in a category with its own order (Categories.productOrder): those products first, in that
-  // order, then the rest in the catalogue's order
-  const manual =
-    !sort.value && category?.productOrder?.length
-      ? category.productOrder.map((p) => (typeof p === 'object' ? p.id : p))
-      : null
-  // The id goes the same way as the sort, so SQLite reads the sort's index (its rows end with the id) in one pass
-  const tieBreak = sort.sort.startsWith('-') ? '-id' : 'id'
-  let products: { docs: Awaited<ReturnType<typeof findCards>>; totalDocs: number }
-  async function findCards(ids: number[]) {
-    const { docs } = await payload.find({
-      collection: 'products',
-      draft: false,
-      overrideAccess: false,
-      depth: 1,
-      pagination: false,
-      where: { id: { in: ids } },
-      select: cardSelect,
-      populate: cardPopulate,
-    })
-    return ids
-      .map((id) => docs.find((d) => d.id === id))
-      .filter((d): d is NonNullable<typeof d> => !!d)
-  }
-  if (manual) {
-    const { docs: all } = await payload.find({
-      collection: 'products',
-      draft: false,
-      overrideAccess: false,
-      depth: 0,
-      pagination: false,
-      where,
-      sort: [sort.sort, tieBreak],
-      select: { title: true },
-    })
-    const rank = new Map(manual.map((id, i) => [id, i]))
-    const ids = all.map((d) => d.id).sort((x, y) => (rank.get(x) ?? 1e6) - (rank.get(y) ?? 1e6))
-    products = { docs: await findCards(ids.slice(0, perPage * page)), totalDocs: ids.length }
-  } else {
-    const r = await payload.find({
-      collection: 'products',
-      draft: false,
-      overrideAccess: false,
-      depth: 1,
-      limit: perPage * page,
-      page: 1,
-      sort: [sort.sort, tieBreak],
-      where,
-      select: cardSelect,
-      populate: cardPopulate,
-    })
-    products = { docs: r.docs, totalDocs: r.totalDocs }
-  }
+  const products = await catalogCards(payload, {
+    where,
+    sort: sort.sort,
+    manual:
+      !sort.value && category?.productOrder?.length
+        ? category.productOrder.map((p) => (typeof p === 'object' ? p.id : p))
+        : null,
+    limit: perPage * page,
+  })
 
   const title = category?.title ?? (q ? `Пошук: «${q}»` : 'Усі товари')
   const linkWith = (changes: Record<string, string | null>) => {
@@ -249,28 +187,8 @@ export async function CatalogView({
   const phoneFrom = perPage * (page - 1) + Math.ceil(perPage / 2)
   const phoneLater = Math.max(0, shown - phoneFrom)
   const ownLayout = layout.length > 0
-  // Own FAQ / SEO text + «Спільні блоки» for this category (before / after the own ones); a shop without any
-  // shared blocks yet keeps the theme's FAQ on plain category pages
-  const shared = category ? await sharedForCategory(category) : null
-  const ownFaq = category?.faq ?? []
-  const faq = shared ? mergeFaq(ownFaq, shared) : []
-  if (shared && !shared.any && !faq.length && !ownLayout) faq.push(...FALLBACK_FAQ)
-  const texts: TextPiece[] = [
-    ...(shared?.textBefore ?? []),
-    ...(category?.seoText ? [{ id: 'own', text: category.seoText }] : []),
-    ...(shared?.textAfter ?? []),
-  ]
-  const faqJsonLd = faq.length
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: faq.map((q) => ({
-          '@type': 'Question',
-          name: q.question,
-          acceptedAnswer: { '@type': 'Answer', text: q.answer },
-        })),
-      }
-    : null
+  // Own FAQ / SEO text + «Спільні блоки» for this category (lib/catalog/faqText.server)
+  const { faq, texts, faqJsonLd } = await categoryFaqText(category, ownLayout)
 
   // A landing: the first block is the offer hero (its heading is the h1; the header keeps the breadcrumbs only)
   const hero = above[0]?.blockType === 'offerHero' ? above[0] : null
