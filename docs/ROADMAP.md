@@ -70,7 +70,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      engineMath (allocate, whole percents, classes), propose (one product discount), explain (code texts, goals, hints,
      badges); bodies moved unchanged. ✓ subscriptions.server 1056 → 376 (actions, renew, manage endpoint) +
      subscriptionKit (days, signed link, timeline), subscriptionStart (start, orders hook), subscriptionView (box, page
-     view), subscriptionRemind (reminders, nightly job); tests/int/subscriptions (13) first. Next: CheckoutSettings 1139.
+     view), subscriptionRemind (reminders, nightly job); tests/int/subscriptions (13) first. ✓ CheckoutSettings 1139 →
+     60 + a file per tab in globals/checkoutSettings (the config dumped before / after: byte-identical, no schema change).
+     Step 5 done; left from the list: «Later» below.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
