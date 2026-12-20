@@ -28,7 +28,7 @@ import Link from 'next/link'
 import React, { useRef, useState } from 'react'
 
 import { closeCartDrawer } from './cartDrawer'
-import { CartLine, GiftLine, type LineProps } from './CartModal'
+import { CartLine, GiftLine, type LineProps } from './CartLine'
 import { RemovedRow, useRemovedLines } from './RemovedLine'
 import { lineImage, lineOptions } from './lines'
 

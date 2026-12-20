@@ -282,6 +282,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     property made every element restyle (registered non-inherited in globals.css: closing the cart 104 → 72 ms); the
     just-added line scrolled before the first frame (now after it: open right after «У кошик» 392 → 328 ms). Left: a
     lighter own drawer instead of Radix Dialog would take ~100 ms more off opening — not worth the risk now.
+    CartModal 467 → 297 lines: one line, the gift line and the hint moved to Cart/CartLine (same markup, smoke 51/51).
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand

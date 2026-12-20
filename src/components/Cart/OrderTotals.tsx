@@ -17,7 +17,8 @@ import { formatUAH } from '@/lib/currency'
 import { useFreeShipping } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 
-import { CartHints, FreeShipping } from './CartModal'
+import { CartHints } from './CartLine'
+import { FreeShipping } from './CartModal'
 import type { Goal } from './GoalsBar'
 
 export function CartGoals({
