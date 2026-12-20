@@ -75,7 +75,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      Step 5 done; left from the list: «Later» below.
   ✓ 2026-12-20 typed lint no-floating-promises in `pnpm lint` (CI, /check; ESLINT_TYPED=1, ~50 s): 22 places, all in
   browser code (none on the server / money path) → `void`, a failed e-mail confirmation no longer cached.
-  Later: noUncheckedIndexedAccess in src/lib.
+  ✗ noUncheckedIndexedAccess (decided 2026-12-20): 221 places in src/lib (706 in all), nearly all parallel arrays
+  of one length (lines[i] / values[i]) — `!` everywhere would be noise, and TS can't turn it on for one folder. The
+  real case it showed is fixed: Nova Poshta «success» with an empty list → a readable error (tests/int/npWaybill).
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
 - [ ] Left from the checkout review: delivery price on the method tabs (needs an estimate per method: 3 requests, a

@@ -181,6 +181,8 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
       Email: '',
     },
   )
+  // «success» with an empty list happens: a readable line for the manager instead of «reading 'Ref'»
+  if (!person) throw new Error('Нова Пошта не зберегла отримувача. Спробуйте ще раз за хвилину.')
   const contact = person.ContactPerson?.data?.[0]?.Ref
   const sum = amountUAH(order)
   const lines = (order.lines ?? []) as Line[]
@@ -222,6 +224,10 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
         }
       : {}),
   })
+  if (!doc?.IntDocNumber)
+    throw new Error(
+      'Нова Пошта не повернула номер ТТН. Перевірте кабінет Нової Пошти й спробуйте ще раз.',
+    )
   return {
     number: String(doc.IntDocNumber),
     ref: String(doc.Ref),
