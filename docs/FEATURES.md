@@ -197,6 +197,9 @@
   guaranteeLink} → ShopSettings useCourse (the guarantee line under «У кошик»).
 - Category product order: Categories.productOrder (sortable in the admin; filled from the export by
   scripts/lib/collection-order.ts at the end of shopify:import); CatalogView uses it for «Найвідповідніші».
+- «Швидкий перегляд» (the card's eye on desktop, «Обрати варіант» for products with variants): components/ProductCard
+  QuickView (the window), useQuickView (loads the product and variants in stock, starts on the card's colour, choice,
+  quantity, «У кошик»), quickViewKit (pure). Check: smoke quickview.spec (eye → «Більше» → «У кошик» → drawer at 2).
 - Reviews: collection Reviews (pending → approved, reply, verified by an order with the email), POST /next/reviews
   (lib/reviews.server, 5/hour per IP, Telegram alert); products.ratingAvg/ratingCount recounted by hooks;
   components/reviews (Stars, ProductReviews #reviews, ReviewForm); stars on ProductCard and under the product title.

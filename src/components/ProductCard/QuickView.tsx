@@ -8,96 +8,25 @@
 // with the delivery date (product/DeliveryEstimate), a quantity stepper beside «У кошик» (adds that many and announces
 // like the card's «+») and «Детальніше про товар» to the page.
 // Loads the product and its variants from the REST API when opened; a skeleton holds the window's size meanwhile.
-// Native <dialog> via components/Promo/PopupDialog. Uses the ecommerce plugin's useCart, PriceTag, Stars.
+// Native <dialog> via components/Promo/PopupDialog. Uses PriceTag, Stars; the state and loading are ./useQuickView,
+// the pure pieces ./quickViewKit.
 'use client'
 
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { toast } from '@/lib/toast'
+import React from 'react'
 
-import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PopupDialog } from '@/components/Promo/PopupDialog'
+import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
 import { PriceTag } from '@/components/product/PriceTag'
+import { photoFor as photoOf } from '@/components/product/variantPhotos'
 import { Stars } from '@/components/reviews/Stars'
-import { tiersFor } from '@/lib/quantityBreaks'
-import type { Category, Media, Product, Variant, VariantOption } from '@/payload-types'
-import { useShopVolume, useVariantDisplay } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
-import { isColourType, swatchBackground } from '@/lib/swatch'
-import { optionPhotos, photoFor as photoOf } from '@/components/product/variantPhotos'
+import { closeOnLink } from '@/utilities/closeOnLink'
 import { Check, Minus, Plus } from 'lucide-react'
 
-import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
-import { FEATURE_OPTIONS } from '@/lib/productFilters'
-import { closeOnLink } from '@/utilities/closeOnLink'
-
-type Loaded = { product: Product; variants: Variant[] }
-type Opt = VariantOption & { swatch?: string | null }
-type Group = { id: number; name: string; label: string; colour: boolean; options: Opt[] }
-const optOf = (o: unknown): Opt | null => (o && typeof o === 'object' ? (o as Opt) : null)
-const typeOf = (o: Opt) =>
-  typeof o.variantType === 'object' && o.variantType ? o.variantType : null
-const swatchOf = (o: Opt) => swatchBackground(o.swatch, o.label)
-const optionIds = (v: Variant) =>
-  (v.options ?? []).map((o) => optOf(o)?.id).filter((x): x is number => !!x)
-
-// The variant types of these variants with their options, in the order they first appear
-function groupsOf(
-  variants: Variant[],
-  gallery: Product['gallery'] | undefined,
-  swatchFor: (name?: string | null) => string,
-): Group[] {
-  const photos = optionPhotos(gallery)
-  const groups = new Map<number, Group>()
-  for (const v of variants)
-    for (const raw of v.options ?? []) {
-      const o = optOf(raw)
-      const t = o && typeOf(o)
-      if (!o || !t) continue
-      const g = groups.get(t.id) ?? {
-        id: t.id,
-        name: t.name,
-        label: t.label,
-        colour: false,
-        options: [],
-      }
-      if (!g.options.some((x) => x.id === o.id)) g.options.push(o)
-      groups.set(t.id, g)
-    }
-  // Options in the admin's order (as on the product page)
-  return [...groups.values()].map((g) => ({
-    ...g,
-    options: [...g.options].sort((a, b) => a.id - b.id),
-    colour:
-      isColourType(g.label) &&
-      g.options.every(
-        (o) => (swatchFor(g.name) === 'photo' && photoOf(photos, o.id)) || swatchOf(o),
-      ),
-  }))
-}
-
-// The visible text of a Lexical rich text (its text nodes, paragraphs joined by spaces)
-function plainText(node: unknown): string {
-  const n = node as { text?: string; children?: unknown[]; root?: unknown } | null
-  if (!n) return ''
-  if (n.root) return plainText(n.root)
-  if (typeof n.text === 'string') return n.text
-  return (n.children ?? []).map(plainText).join(' ').replace(/\s+/g, ' ').trim()
-}
-// Specs a buyer weighs first (amount, course); the rest only to fill up to 3
-const SPEC_LATER = /країна|термін|склад|виробник/i
-const featureLabel = (v: string) => FEATURE_OPTIONS.find((o) => o.value === v)?.label ?? v
-
-const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
-const optionLabel = (v: Variant) =>
-  (v.options ?? [])
-    .map((o) => (typeof o === 'object' ? (o as VariantOption).label : ''))
-    .filter(Boolean)
-    .join(' · ') ||
-  v.title ||
-  ''
+import { featureLabel, swatchOf } from './quickViewKit'
+import { useQuickView } from './useQuickView'
 
 export function QuickView({
   productId,
@@ -108,157 +37,35 @@ export function QuickView({
   open: boolean
   onClose: () => void
 }) {
-  const titleId = useId()
-  const [data, setData] = useState<Loaded | null>(null)
-  // The chosen option per variant type
-  const [chosen, setChosen] = useState<Record<number, number>>({})
-  const track = useRef<HTMLDivElement>(null)
-  const [slide, setSlide] = useState(0)
-  const [qty, setQty] = useState(1)
-  const { addItem, isLoading, cart } = useCart()
-  const volume = useShopVolume()
-
-  useEffect(() => {
-    if (!open || data) return
-    let live = true
-    Promise.all([
-      fetch(`/api/products/${productId}?depth=1`).then((r) => r.json()),
-      fetch(
-        `/api/variants?where[product][equals]=${productId}&where[inventory][greater_than]=0&depth=2&limit=50&sort=id`,
-      ).then((r) => r.json()),
-    ])
-      .then(([product, v]) => {
-        if (!live) return
-        const variants = (v?.docs ?? []) as Variant[]
-        setData({ product, variants })
-        // Start where the card does: the colour of the product's first photo (the card shows it), the cheapest
-        // size of it; else the cheapest variant in stock (the list comes in the admin's order, oldest first)
-        const cover = (product?.gallery ?? []).find(
-          (g: { image?: unknown }) => g.image,
-        )?.variantOption
-        const coverId = typeof cover === 'object' ? cover?.id : cover
-        const cheapest = (list: Variant[]) =>
-          [...list].sort((a, b) => (a.priceInUAH ?? 0) - (b.priceInUAH ?? 0) || a.id - b.id)[0]
-        const first =
-          cheapest(coverId ? variants.filter((x) => optionIds(x).includes(coverId)) : []) ??
-          cheapest(variants)
-        if (first) {
-          const start: Record<number, number> = {}
-          for (const raw of first.options ?? []) {
-            const o = optOf(raw)
-            const t = o && typeOf(o)
-            if (o && t) start[t.id] = o.id
-          }
-          setChosen(start)
-        }
-      })
-      .catch(() => live && toast.error('Не вдалося завантажити товар'))
-    return () => {
-      live = false
-    }
-  }, [open, data, productId])
-
-  const p = data?.product
-  const images = (p?.gallery ?? []).map((g) => media(g.image)).filter((m): m is Media => !!m?.url)
-  const { swatchFor } = useVariantDisplay()
-  const groups = useMemo(
-    () => groupsOf(data?.variants ?? [], data?.product.gallery, swatchFor),
-    [data, swatchFor],
-  )
-  const photos = useMemo(() => optionPhotos(data?.product.gallery), [data])
-  const picked = Object.values(chosen)
-  // The product's brand (a brand category), shown above the title
-  const brand =
-    (p?.categories ?? []).find(
-      (c): c is Category =>
-        typeof c === 'object' && !!c && (c as Category).kind === 'brand' && !!(c as Category).slug,
-    ) ?? null
-  const variant =
-    data?.variants.find(
-      (v) => picked.length > 0 && picked.every((id) => optionIds(v).includes(id)),
-    ) ?? null
-  // Variants of this product in the cart (their option ids): a check on the options already there
-  const cartIds = (cart?.items ?? [])
-    .map((i) => (typeof i.variant === 'object' ? i.variant?.id : i.variant))
-    .map((id) => data?.variants.find((v) => v.id === id))
-    .filter((v): v is Variant => !!v)
-    .map(optionIds)
-  const inCartWith = (g: Group, o: Opt) =>
-    cartIds.some(
-      (ids) =>
-        ids.includes(o.id) &&
-        groups.every((x) => x.id === g.id || !chosen[x.id] || ids.includes(chosen[x.id])),
-    )
-  // A combination of this option with the other chosen ones is in stock
-  const available = (g: Group, o: Opt) =>
-    (data?.variants ?? []).some((v) => {
-      const ids = optionIds(v)
-      return (
-        ids.includes(o.id) &&
-        groups.every((x) => x.id === g.id || !chosen[x.id] || ids.includes(chosen[x.id]))
-      )
-    })
-  function choose(g: Group, o: Opt) {
-    const next = { ...chosen, [g.id]: o.id }
-    const exact = (data?.variants ?? []).some((v) =>
-      Object.values(next).every((id) => optionIds(v).includes(id)),
-    )
-    if (!exact) {
-      // Jump to a variant with this option that is in stock
-      const v = (data?.variants ?? []).find((x) => optionIds(x).includes(o.id))
-      if (v)
-        for (const raw of v.options ?? []) {
-          const op = optOf(raw)
-          const t = op && typeOf(op)
-          if (op && t) next[t.id] = op.id
-        }
-    }
-    setChosen(next)
-  }
-  // The photo of the chosen colour (a gallery photo tied to a chosen option)
-  const gallery = data?.product.gallery ?? []
-  const photoFor = gallery
-    .filter((g) => !!media(g.image)?.url)
-    .findIndex((g) => {
-      const id = typeof g.variantOption === 'object' ? g.variantOption?.id : g.variantOption
-      return !!id && picked.includes(id)
-    })
-  useEffect(() => {
-    const el = track.current
-    if (!el || photoFor < 0) return
-    el.scrollTo({ left: photoFor * el.clientWidth, behavior: 'smooth' })
-  }, [photoFor])
-  const price = variant?.priceInUAH ?? p?.priceInUAH
-  const compareAt = variant ? variant.compareAtPriceInUAH : p?.compareAtPriceInUAH
-  const tiers = p ? tiersFor(p, volume).tiers.filter((t) => t.percent > 0) : []
-  const about = p ? p.meta?.description || plainText(p.description) : ''
-  const specs = (p?.specs ?? [])
-    .filter((x) => x.name && x.value)
-    .sort((a, b) => Number(SPEC_LATER.test(a.name)) - Number(SPEC_LATER.test(b.name)))
-    .slice(0, 3)
-  const stock = variant ? (variant.inventory ?? 0) : (p?.inventory ?? 0)
-  const canBuy = !!p && (p.enableVariants ? !!variant : stock > 0)
-  const maxQty = Math.max(1, Math.min(stock || 1, 99))
-
-  async function add() {
-    if (!p) return
-    try {
-      await addItem({ product: p.id, variant: variant?.id ?? undefined }, qty)
-      setQty(1)
-      onClose()
-      announceCartAdd({
-        productId: p.id,
-        title: p.title,
-        image: images[0]?.url ?? null,
-        options: variant ? optionLabel(variant) : undefined,
-        price: price ?? 0,
-        quantity: qty,
-        categories: p.categories,
-      })
-    } catch {
-      toast.error('Не вдалося додати товар. Спробуйте ще раз.')
-    }
-  }
+  const {
+    titleId,
+    track,
+    slide,
+    setSlide,
+    qty,
+    setQty,
+    isLoading,
+    p,
+    images,
+    groups,
+    photos,
+    brand,
+    variant,
+    chosen,
+    inCartWith,
+    available,
+    choose,
+    price,
+    compareAt,
+    tiers,
+    about,
+    specs,
+    stock,
+    canBuy,
+    maxQty,
+    add,
+    swatchFor,
+  } = useQuickView({ productId, open, onClose })
 
   return (
     <PopupDialog className="w-[min(92vw,920px)]" labelledBy={titleId} onClose={onClose} open={open}>
