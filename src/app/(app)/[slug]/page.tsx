@@ -71,6 +71,9 @@ export default async function Page({ params }: Args) {
   }
 
   const { hero } = page
+  // Draft mode (the page builder's preview): each section can be swapped in place after an edit (RenderBlocks `rev`)
+  const { isEnabled: draft } = await draftMode()
+  const rev = draft ? page.updatedAt : undefined
   // Sections hidden in the theme editor's page builder are left out
   const layout = visibleSections(page.layout, page.hiddenSections)
   // Structured data: the shop itself on the home page, breadcrumbs on the others
@@ -97,7 +100,7 @@ export default async function Page({ params }: Args) {
             <PageHeaderBand heading={page.title} />
           </div>
         )}
-        <RenderBlocks blocks={layout} pageTitle={page.title} />
+        <RenderBlocks blocks={layout} pageTitle={page.title} rev={rev} />
       </article>
     )
   }
@@ -111,7 +114,7 @@ export default async function Page({ params }: Args) {
         <h1 className="sr-only">{page.meta?.title || process.env.SITE_NAME || page.title}</h1>
       )}
       <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} pageTitle={page.title} />
+      <RenderBlocks blocks={layout} pageTitle={page.title} rev={rev} />
     </article>
   )
 }

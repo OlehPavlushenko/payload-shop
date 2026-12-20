@@ -9,6 +9,8 @@
 // A/B tests (lib/ab.server getAb): a section only in A or only in B of a running test carries data-ab="<test>:<a|b>"
 // (B hidden by globals.css until the head script picks B); a B-only section of a test that isn't running is left out.
 // Every section carries data-block="<block id>" (the theme editor's page builder scrolls the preview to it).
+// `rev` (a page in draft mode: the draft's updatedAt) wraps each section in components/ThemePreview BuilderSlot, so the
+// page builder's preview can swap one edited section in place (components/ThemePreview/renderSection).
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { BrandsBlock } from '@/blocks/Brands/Component'
@@ -53,6 +55,7 @@ import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
 import { Reveal } from '@/components/Reveal'
+import { BuilderSlot } from '@/components/ThemePreview/sections'
 import { toKebabCase } from '@/utilities/toKebabCase'
 
 import { sectionBackgroundClass } from './shared/background'
@@ -139,7 +142,7 @@ function sectionClass(block: AnyBlock): string {
 }
 
 const PAIR = ['quizTeaser', 'bundleTeaser']
-const isPair = (a?: AnyBlock, b?: AnyBlock) =>
+export const isPair = (a?: AnyBlock, b?: AnyBlock) =>
   !!a &&
   !!b &&
   a.blockType !== b.blockType &&
@@ -150,8 +153,10 @@ export async function RenderBlocks(props: {
   blocks: AnyBlock[]
   /** The page's title: the page header block's h1 when its own heading is empty. */
   pageTitle?: string
+  /** A page in draft mode (the page builder's preview): its draft's updatedAt — each section becomes swappable. */
+  rev?: string
 }) {
-  const { pageTitle } = props
+  const { pageTitle, rev } = props
   const { marks } = await getAb()
   const abOf = (b?: AnyBlock) => (b?.id ? marks[b.id] : undefined)
   // Blocks of a feature that is off (lib/features) are left out, so a quiz teaser alone never pairs; so are B-only
@@ -164,79 +169,90 @@ export async function RenderBlocks(props: {
     return (
       <Fragment>
         {blocks.map((block, index) => {
-          const { blockName, blockType } = block
-
-          // Quiz + set builder side by side: the first of the two renders both, the second is skipped
-          const next = blocks[index + 1]
-          const prev = blocks[index - 1]
-          if (isPair(prev, block)) return null
-          if (isPair(block, next)) {
-            const Quiz = sectionComponents.quizTeaser
-            const Bundle = sectionComponents.bundleTeaser
-            const [quiz, bundle] = block.blockType === 'quizTeaser' ? [block, next] : [next, block]
-            return (
-              <Reveal
-                className="sec"
-                data-ab={abOf(block) ?? abOf(next)}
-                data-block={block.id ?? undefined}
-                data-section="quizBundle"
-                key={block.id ?? index}
-              >
-                <div className="container grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 [&:has(>:only-child)]:grid-cols-1">
-                  {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
-                  {/* @ts-ignore - each component takes its own block type */}
-                  <Quiz {...quiz} paired />
-                  {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
-                  {/* @ts-ignore - each component takes its own block type */}
-                  <Bundle {...bundle} paired />
-                </div>
-              </Reveal>
-            )
-          }
-
-          if (blockType && blockType in sectionComponents) {
-            const Section = sectionComponents[blockType as keyof typeof sectionComponents]
-            return (
-              <Reveal
-                className={sectionClass(block)}
-                data-ab={abOf(block)}
-                data-block={block.id ?? undefined}
-                data-section={blockType}
-                id={blockName ? toKebabCase(blockName) : undefined}
-                key={block.id ?? index}
-                off={blockType === 'stories'}
-              >
-                {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
-                {/* @ts-ignore - each component takes its own block type */}
-                <Section {...block} pageTitle={pageTitle} />
-              </Reveal>
-            )
-          }
-
-          if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType as keyof typeof blockComponents]
-
-            if (Block) {
-              return (
-                <div
-                  className="my-16"
-                  data-ab={abOf(block)}
-                  data-block={block.id ?? undefined}
-                  data-section={blockType}
-                  key={index}
-                >
-                  {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
-                  {/* @ts-ignore - weird type mismatch here */}
-                  <Block id={toKebabCase(blockName!)} {...block} />
-                </div>
-              )
-            }
-          }
-          return null
+          const section = renderOne(block, index)
+          return rev && block.id && section ? (
+            <BuilderSlot id={block.id} key={block.id} rev={rev}>
+              {section}
+            </BuilderSlot>
+          ) : (
+            section
+          )
         })}
       </Fragment>
     )
   }
 
   return null
+
+  function renderOne(block: AnyBlock, index: number) {
+    const { blockName, blockType } = block
+
+    // Quiz + set builder side by side: the first of the two renders both, the second is skipped
+    const next = blocks[index + 1]
+    const prev = blocks[index - 1]
+    if (isPair(prev, block)) return null
+    if (isPair(block, next)) {
+      const Quiz = sectionComponents.quizTeaser
+      const Bundle = sectionComponents.bundleTeaser
+      const [quiz, bundle] = block.blockType === 'quizTeaser' ? [block, next] : [next, block]
+      return (
+        <Reveal
+          className="sec"
+          data-ab={abOf(block) ?? abOf(next)}
+          data-block={block.id ?? undefined}
+          data-section="quizBundle"
+          key={block.id ?? index}
+        >
+          <div className="container grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 [&:has(>:only-child)]:grid-cols-1">
+            {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+            {/* @ts-ignore - each component takes its own block type */}
+            <Quiz {...quiz} paired />
+            {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+            {/* @ts-ignore - each component takes its own block type */}
+            <Bundle {...bundle} paired />
+          </div>
+        </Reveal>
+      )
+    }
+
+    if (blockType && blockType in sectionComponents) {
+      const Section = sectionComponents[blockType as keyof typeof sectionComponents]
+      return (
+        <Reveal
+          className={sectionClass(block)}
+          data-ab={abOf(block)}
+          data-block={block.id ?? undefined}
+          data-section={blockType}
+          id={blockName ? toKebabCase(blockName) : undefined}
+          key={block.id ?? index}
+          off={blockType === 'stories'}
+        >
+          {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+          {/* @ts-ignore - each component takes its own block type */}
+          <Section {...block} pageTitle={pageTitle} />
+        </Reveal>
+      )
+    }
+
+    if (blockType && blockType in blockComponents) {
+      const Block = blockComponents[blockType as keyof typeof blockComponents]
+
+      if (Block) {
+        return (
+          <div
+            className="my-16"
+            data-ab={abOf(block)}
+            data-block={block.id ?? undefined}
+            data-section={blockType}
+            key={index}
+          >
+            {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+            {/* @ts-ignore - weird type mismatch here */}
+            <Block id={toKebabCase(blockName!)} {...block} />
+          </div>
+        )
+      }
+    }
+    return null
+  }
 }

@@ -1,5 +1,5 @@
 // The page builder's pieces: its shapes (BuilderData, targets, A/B marks, a page doc), block ids and copies, a
-// section's title, save / load options for utilities/api, a doc from Payload's answer, and Field (one plain field of
+// section's title, the one changed section (oneChanged), save / load options for utilities/api, a doc from Payload's answer, and Field (one plain field of
 // a section: text, number, switch, choice; photos, links and lists are in ./builderFields).
 // Uses lib/admin/sections.server types.
 'use client'
@@ -33,6 +33,27 @@ export const newId = () =>
     b.toString(16).padStart(2, '0'),
   ).join('')
 export const snap = (d: Doc | null) => JSON.stringify(d)
+
+/** The one section whose fields changed between two states (same sections in the same order, same hidden ones), or
+ * null — then the preview renders the whole page again, else only that section (components/ThemePreview «section»). */
+export function oneChanged(a: Doc | null, b: Doc): string | null {
+  if (
+    !a ||
+    a.layout.length !== b.layout.length ||
+    JSON.stringify(a.hidden) !== JSON.stringify(b.hidden)
+  )
+    return null
+  let id: string | null = null
+  for (let i = 0; i < b.layout.length; i++) {
+    const x = a.layout[i]!
+    const y = b.layout[i]!
+    if (x.id !== y.id) return null
+    if (JSON.stringify(x) === JSON.stringify(y)) continue
+    if (id) return null
+    id = y.id
+  }
+  return id
+}
 
 /** A copy without the ids of its rows (arrays inside get new ones from Payload), with a new id of its own. */
 export function copyBlock(b: Block): Block {

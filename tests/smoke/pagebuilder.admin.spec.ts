@@ -1,7 +1,8 @@
 // Smoke — the page builder (/admin/theme → «Сторінки», components/admin/ThemeEditor/PageBuilder) on the smoke DB copy:
 // the home page's sections are listed, the preview frame shows the page's draft; hiding a section saves the draft and
 // the frame loses that section (data-block), the buyers' page keeps it until «Опублікувати»; publishing hides it there (the cached page is rebuilt
-// on the next visits), showing it again and publishing brings it back. Screenshot: data/smoke/shots/admin-pagebuilder.png.
+// on the next visits), showing it again and publishing brings it back; typing in one section's heading shows it in the frame (only that section
+// is rendered again), «Скасувати зміни» brings the page back. Screenshot: data/smoke/shots/admin-pagebuilder.png.
 import { SMOKE_ADMIN } from './env'
 import { expect, test } from './fixtures'
 
@@ -70,4 +71,29 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
     )
     .toBe(live)
   await buyer.close()
+
+  // Typing in one section's heading: the frame renders only that section again (ThemePreview «section»,
+  // ThemePreview/renderSection) and shows the new words; «Скасувати зміни» brings the published page back
+  let edited = false
+  const count = Math.min(await rows.count(), 8)
+  for (let i = 0; i < count && !edited; i++) {
+    const r = rows.nth(i)
+    if (/is-hidden/.test((await r.getAttribute('class')) ?? '')) continue
+    await r.locator('.page-builder__name').click()
+    const field = r.getByRole('textbox', { name: /^Заголовок/ }).first()
+    if (!(await field.isVisible().catch(() => false))) {
+      await r.locator('.page-builder__name').click()
+      continue
+    }
+    const word = `Смоук ${Date.now() % 100000}`
+    const started = Date.now()
+    await field.fill(word)
+    await expect(frame.getByText(word).first()).toBeVisible({ timeout: 15_000 })
+    console.log(`page builder: one section shown again in ${Date.now() - started} ms`)
+    edited = true
+  }
+  expect(edited).toBe(true)
+  await page.getByRole('button', { name: 'Скасувати зміни' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Скасувати зміни' }).click()
+  await expect(page.getByRole('button', { name: 'Опублікувати' })).toBeDisabled({ timeout: 15_000 })
 })

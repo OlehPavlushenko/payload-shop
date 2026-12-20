@@ -20,6 +20,7 @@ import {
   type Block,
   type Doc,
   newId,
+  oneChanged,
   snap,
   copyBlock,
   titleOf,
@@ -83,6 +84,9 @@ export function usePageBuilder({
   // The server holds a draft newer than the live page (state for the buttons, ref for the timers)
   const [hasDraft, setHasDraft] = useState(false)
   const draftRef = useRef(false)
+  // What the preview shows now (the last state it rendered): a draft that changes one section of it re-renders
+  // only that section there (oneChanged → «section»), anything else the whole page («refresh»)
+  const shown = useRef<Doc | null>(null)
   const markDraft = (v: boolean) => {
     draftRef.current = v
     setHasDraft(v)
@@ -111,6 +115,7 @@ export function usePageBuilder({
         if (!on) return
         setDoc(got.doc)
         setBase(got.base)
+        shown.current = got.doc
         setPast([])
         setFuture([])
         draftRef.current = got.hasDraft
@@ -174,6 +179,7 @@ export function usePageBuilder({
             if (!here()) return
             markDraft(false)
             setStatus(null)
+            shown.current = b
             post({ type: 'theme-preview-refresh' })
             return
           }
@@ -188,7 +194,13 @@ export function usePageBuilder({
         if (!here()) return
         markDraft(true)
         setStatus({ tone: 'dirty', text: 'Чернетку збережено — покупці її ще не бачать' })
-        post({ type: 'theme-preview-refresh' })
+        const one = t.kind === 'pages' ? oneChanged(shown.current, d) : null
+        shown.current = d
+        post(
+          one
+            ? { type: 'theme-preview-section', page: t.id, id: one }
+            : { type: 'theme-preview-refresh' },
+        )
       } catch (e) {
         if (here()) setStatus({ tone: 'error', text: (e as Error).message })
       }
@@ -252,6 +264,7 @@ export function usePageBuilder({
       await publishDoc(target, doc)
       setBase(doc)
       markDraft(false)
+      shown.current = doc
       setStatus({ tone: 'ok', text: 'Опубліковано — покупці вже бачать сторінку' })
       post({ type: 'theme-preview-refresh' })
     } catch (e) {
@@ -277,6 +290,7 @@ export function usePageBuilder({
       await flush()
       await dropDraft(target)
       markDraft(false)
+      shown.current = base
       post({ type: 'theme-preview-refresh' })
     } catch (e) {
       setStatus({ tone: 'error', text: (e as Error).message })

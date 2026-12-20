@@ -4,7 +4,8 @@
 // unsaved theme's CSS and layout attributes (lib/theme THEME_ATTRS on html) from the editor by postMessage and puts it in <style id="site-theme-preview">, switching the
 // saved <style id="site-theme"> off meanwhile. Tells the editor «ready» after every page load, so the CSS follows
 // navigation; hides the admin bar, the cookie banner and the promo popup there (the owner looks at the shop as a buyer). The page builder (ThemeEditor/PageBuilder)
-// also sends «refresh» (the draft was saved: render the page again, keeping the scroll), «pick» (sections — data-block=<id> —
+// also sends «refresh» (the draft was saved: render the page again, keeping the scroll), «section» (one section's
+// fields changed: render only it again — ./renderSection, ./sections), «pick» (sections — data-block=<id> —
 // get a hover outline and a click on one tells the builder «picked»: links inside a section don't navigate then),
 // «select» (mark the open section), «focus» (select it and scroll to it) and «slide» (the hero slider shows the open
 // slide). The chat button and the team's remarks tab are hidden there too. Elsewhere it does nothing. Renders nothing.
@@ -12,6 +13,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
 import { THEME_ATTRS } from '@/lib/themeAttrs'
+
+import { renderSection } from './renderSection'
+import { setFreshSection } from './sections'
 
 const KEY = 'bh-theme-preview'
 const PICKED = 'data-builder-picked'
@@ -75,10 +79,26 @@ export function ThemePreview() {
         css?: string
         id?: string | null
         index?: number | null
+        page?: number
         attrs?: Record<string, string | undefined>
       }
       if (data?.type === 'theme-preview-refresh') {
         router.refresh()
+        return
+      }
+      if (data?.type === 'theme-preview-section' && typeof data.id === 'string') {
+        // One section's field changed: only that section is rendered again (./renderSection, ./sections); anything
+        // it can't do alone (a pair, no access, an error) falls back to the whole page
+        const id = data.id
+        const picked = !!document.querySelector(`[data-block="${CSS.escape(id)}"][${PICKED}]`)
+        renderSection(Number(data.page), id)
+          .then((got) => {
+            if (!got) return router.refresh()
+            setFreshSection(id, got)
+            // The new copy is a new element: the open section's outline goes back on it
+            if (picked) requestAnimationFrame(() => select(id))
+          })
+          .catch(() => router.refresh())
         return
       }
       if (data?.type === 'theme-preview-pick') {

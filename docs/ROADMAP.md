@@ -208,7 +208,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     lists, hints, required marks. Left in «Усі поля»: rich text, conditional fields, filtered pickers (brands).
   - [x] C3 (2026-12-19): the frame loads light — no chat, popup, spin wheel, ad tags, visit / A/B counting, chat
     button or remarks tab (utilities/builderFrame); an open slide shows in the preview and holds (no autoplay).
-  - [ ] Later: refresh only the changed section (now the frame re-renders the page, ~1 s; needs a per-section render).
+  - [x] 2026-12-20 one edited section re-renders alone in the preview (server action ThemePreview/renderSection +
+    BuilderSlot): heading typed → shown 3.3 → 1.3 s; order / hide / add / landings still refresh the whole page.
   - [x] C4 (2026-12-19): the block chooser by groups with a search; «Готові секції» — a copy of a section from another
     page or landing (serves as templates and copying between pages); landings save like pages (a draft in
     Categories.builderDraft, the preview shows it, «Опублікувати»).
