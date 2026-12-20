@@ -235,9 +235,11 @@ no technical words, an example / preview where a setting changes the storefront;
 
 **Demo on a host (user 2026-12-10: «пока что запускаем как демо и без индексации»; later a friend gives WayForPay access
 and tests real orders in the admin)** — the shop stays a demo: test payments, the «Демо-магазин» notices, orders work for testers.
-- [ ] Old note (left for the record): /about-us on phones: «Більше ніж магазин» has no
-  top gap, a lone «від»; home 1440 «Фаворити клієнтів» big card with ~250 px of white; /faqs 1440 the chat button covers a
-  question «+» at the screen bottom; the footer columns on phones are folded, so the active link shows only when opened.
+- [x] Old note re-checked 2026-12-20 (visual-qa): about-us gap, «Фаворити клієнтів» card, /faqs chat over «+» and the
+  checkout scroll no longer reproduce; short words / prepositions now stick to the next word in section texts, page
+  headers, post excerpts, stats and filter tiles (utilities/tieNumbers). Left: the about-us figure «2 500 ₴» has the label
+  «безкоштовна доставка від» (ends in «від») — content, reword in the admin; the folded footer column on phones hides the
+  current page's link (breadcrumbs and the title already say where you are: left as is).
 - [ ] Left from the item above: ✓ 2026-12-20 the goals message leads with what is won («Подарунок ваш · ще 140 ₴ — і
   доставка 0 ₴», one line in the drawer); on a phone the move dialog → /checkout may paint once at the old scroll.
   Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles

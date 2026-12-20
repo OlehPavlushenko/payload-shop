@@ -12,6 +12,7 @@ import { Media } from '@/components/Media'
 import { postHeroPicture, postPicture } from '@/utilities/blog'
 import type { PostsListBlock as Props } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
+import { tieNumbers } from '@/utilities/tieNumbers'
 
 import { SectionHeading } from '../shared/SectionHeading'
 
@@ -72,7 +73,7 @@ export const PostsListBlock: React.FC<Props> = async ({
             </h3>
             {first.excerpt && (
               <p className="mt-3 line-clamp-2 max-w-[60ch] leading-relaxed text-muted-foreground">
-                {first.excerpt}
+                {tieNumbers(first.excerpt)}
               </p>
             )}
           </Link>
@@ -100,7 +101,7 @@ export const PostsListBlock: React.FC<Props> = async ({
                     </span>
                     {post.excerpt && (
                       <span className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground max-md:hidden">
-                        {post.excerpt}
+                        {tieNumbers(post.excerpt)}
                       </span>
                     )}
                   </span>
@@ -140,7 +141,7 @@ export const PostsListBlock: React.FC<Props> = async ({
               </h3>
               {post.excerpt && (
                 <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                  {post.excerpt}
+                  {tieNumbers(post.excerpt)}
                 </p>
               )}
             </Link>

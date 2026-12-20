@@ -31,6 +31,7 @@ import React from 'react'
 import { cn } from '@/utilities/cn'
 
 import { sizedImage } from '@/utilities/sizedImage'
+import { tieNumbers } from '@/utilities/tieNumbers'
 
 import type { Opt } from './FilterGroups'
 
@@ -134,9 +135,6 @@ export function SwatchOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => vo
   )
 }
 
-/** A one- or two-letter word («і», «й», «та») sticks to the next one, so it never hangs at a line's end. */
-const glueShort = (label: string) => label.replace(/(^|\s)(\p{L}{1,2})\s/gu, '$1$2\u00a0')
-
 export function TileOpt({
   o,
   onToggle,
@@ -191,7 +189,7 @@ export function TileOpt({
               {o.count}
             </span>
           </span>
-          <span className="line-clamp-2 w-full lg:min-h-[2lh]">{glueShort(o.label)}</span>
+          <span className="line-clamp-2 w-full lg:min-h-[2lh]">{tieNumbers(o.label)}</span>
         </>
       ) : (
         // No icon (a brand without a logo): the name as a wordmark, the count in the corner

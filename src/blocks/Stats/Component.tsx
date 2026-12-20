@@ -4,6 +4,7 @@ import React from 'react'
 
 import type { StatsBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { tieNumbers } from '@/utilities/tieNumbers'
 
 import { SectionIntro } from '../shared/SectionIntro'
 
@@ -30,7 +31,7 @@ export const StatsBlock: React.FC<Props> = ({ eyebrow, heading, text, items }) =
             <p className="font-heading text-[clamp(36px,24px+2.4vw,60px)] leading-[1.1] font-bold tracking-[-0.025em] text-heading">
               {s.value}
             </p>
-            <p className="text-sm font-semibold text-balance text-heading">{s.label}</p>
+            <p className="text-sm font-semibold text-balance text-heading">{tieNumbers(s.label)}</p>
             {s.note && <p className="text-xs text-muted-foreground">{s.note}</p>}
           </li>
         ))}

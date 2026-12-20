@@ -10,6 +10,7 @@ import { Media } from '@/components/Media'
 import type { Post } from '@/payload-types'
 import { blogUrl, postDate, postPicture, readingTime, toggleTag } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
+import { tieNumbers } from '@/utilities/tieNumbers'
 
 export type CardPost = Pick<
   Post,
@@ -106,7 +107,7 @@ export function ArticleCard({
                 : 'line-clamp-3',
             )}
           >
-            {post.excerpt}
+            {tieNumbers(post.excerpt)}
           </p>
         )}
         {showTags && tags.length > 0 && (

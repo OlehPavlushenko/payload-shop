@@ -74,7 +74,7 @@ export function CheckoutAddons({ inCart, className }: { inCart: number[]; classN
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <Link
-                      className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary"
+                      className="line-clamp-2 text-sm leading-snug font-medium text-pretty text-heading hover:text-primary"
                       href={`/products/${a.slug}`}
                     >
                       {a.title}

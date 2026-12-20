@@ -34,7 +34,7 @@ export function PageHeaderBand({ heading, text, crumbs = [], chips, children }: 
         </h1>
         {text && (
           <Paragraphs
-            className="max-w-160 space-y-3 text-lg leading-7 text-muted-foreground"
+            className="max-w-160 space-y-3 text-lg leading-7 text-pretty text-muted-foreground"
             text={text}
           />
         )}
