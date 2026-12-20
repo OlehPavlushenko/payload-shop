@@ -1,7 +1,8 @@
 // The cart's goals on one progress bar (the «tiered rewards» bar of modern carts): free delivery and the whole-cart
 // automatic discounts from a sum (a gift, a percent — the engine's `goals`, at most two) as round markers placed by
 // their sums; reached ones turn the accent colour. Above it the nearest goal: «Ще 888 ₴ до подарунка: Шейкер…», «Ще
-// 1 888 ₴ до безкоштовної доставки»; all reached — «Ваші: безкоштовна доставка й подарунок». Sums under the markers
+// 1 888 ₴ до безкоштовної доставки», led by what is already won, then shorter so it fits one line of the
+// drawer («Подарунок ваш · ще 400 ₴ — і доставка 0 ₴»); all reached — «Ваші: безкоштовна доставка й подарунок». Sums under the markers
 // when they don't crowd each other. Fixed heights: the drawer doesn't jump while the answer arrives or goals change.
 // Phones reserve two lines for the message (a long gift name wraps whole). Used by ./CartModal FreeShipping when the engine sends goals (drawer, «Додано в кошик», checkout). lucide icons,
 // lib/currency formatUAH.
@@ -18,6 +19,8 @@ type Milestone = { at: number; kind: 'ship' | 'gift' | 'discount'; title: string
 
 const ICON = { ship: Truck, gift: Gift, discount: Percent }
 const NAME = { ship: 'безкоштовна доставка', gift: 'подарунок', discount: 'знижка' }
+/** A reached goal, said before the next one. */
+const WON = { ship: 'Доставка безкоштовна', gift: 'Подарунок ваш', discount: 'Знижка ваша' }
 
 export function GoalsBar({
   subtotal,
@@ -47,6 +50,8 @@ export function GoalsBar({
   const max = Math.max(1, ...marks.map((m) => m.at))
   const fill = Math.min(100, (subtotal / max) * 100)
   const next = marks.find((m) => !m.reached)
+  // The highest goal already reached below the next one (said first, so reaching it doesn't look forgotten)
+  const won = next ? marks.filter((m) => m.reached && m.at <= next.at).at(-1) : undefined
   // Whole hryvnias, rounded up («ще 1 430 ₴», not «1 429,81 ₴»)
   const left = next ? Math.ceil(Math.max(0, next.at - subtotal) / 100) * 100 : 0
   const pos = (m: Milestone) => (m.at / max) * 100
@@ -69,13 +74,20 @@ export function GoalsBar({
             {/* One line from 640 px (a long gift name ends in «…», the whole line on hover); phones keep two lines */}
             <span
               className="text-pretty sm:min-w-0 sm:truncate sm:text-[13px]"
-              title={`Ще ${formatUAH(left)} ${next.kind === 'ship' ? 'до безкоштовної доставки' : next.kind === 'gift' ? `до подарунка: ${next.title}` : `до знижки «${next.title}»`}`}
+              title={`${won ? `${WON[won.kind]} · ` : ''}Ще ${formatUAH(left)} ${next.kind === 'ship' ? 'до безкоштовної доставки' : next.kind === 'gift' ? `до подарунка: ${next.title}` : `до знижки «${next.title}»`}`}
             >
-              Ще{' '}
+              {won && (
+                <span className="font-semibold whitespace-nowrap text-primary">
+                  {WON[won.kind]} ·{' '}
+                </span>
+              )}
+              {won ? 'ще' : 'Ще'}{' '}
               <b className="font-semibold whitespace-nowrap text-heading tabular-nums">
                 {formatUAH(left)}
               </b>{' '}
-              {next.kind === 'ship' ? (
+              {won && next.kind === 'ship' ? (
+                <span className="whitespace-nowrap">— і доставка 0 ₴</span>
+              ) : next.kind === 'ship' ? (
                 <span className="whitespace-nowrap">до безкоштовної доставки</span>
               ) : next.kind === 'gift' ? (
                 <>

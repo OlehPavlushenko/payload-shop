@@ -238,8 +238,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
 - [ ] Old note (left for the record): /about-us on phones: «Більше ніж магазин» has no
   top gap, a lone «від»; home 1440 «Фаворити клієнтів» big card with ~250 px of white; /faqs 1440 the chat button covers a
   question «+» at the screen bottom; the footer columns on phones are folded, so the active link shows only when opened.
-- [ ] Left from the item above: the goals message could say «Подарунок ваш · ще N ₴ до
-  доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
+- [ ] Left from the item above: ✓ 2026-12-20 the goals message leads with what is won («Подарунок ваш · ще 140 ₴ — і
+  доставка 0 ₴», one line in the drawer); on a phone the move dialog → /checkout may paint once at the old scroll.
   Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles
   (visual-qa 2026-12-12). 2026-12-13: titles take two lines there (prices on one line); the strip itself stays (moving the
   carousel down only moves the hole). The red order button vs a terracotta accent was the smoke DB theme; live is green.
