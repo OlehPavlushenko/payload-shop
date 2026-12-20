@@ -285,6 +285,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     CartModal 467 → 297 lines: one line, the gift line and the hint moved to Cart/CartLine (same markup, smoke 51/51).
     QuickView 535 → 342 + useQuickView (loading, choice, add) + quickViewKit (pure); new smoke quickview.spec (52/52).
     MobileMenuPanel 473 → 294 + Header/MenuParts (row picture, cabinet card, help); menu HTML byte-equal (smoke 52/52).
+    CartSets 445 → 207 + Cart/CartSetCard (set card, partial-set hint); bundle smoke checks the card (52/52).
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
