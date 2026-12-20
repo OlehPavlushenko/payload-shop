@@ -48,7 +48,7 @@ export function useSearchData(query: string, active: boolean) {
   useEffect(() => {
     if (!active || start) return
     let alive = true
-    loadStart().then((d) => alive && d && setStart(d))
+    void loadStart().then((d) => alive && d && setStart(d))
     return () => {
       alive = false
     }

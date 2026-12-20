@@ -57,7 +57,7 @@ const GoogleCategoryField: NumberFieldClientComponent = ({ field, path, readOnly
   useEffect(() => {
     if (!value || known?.id === value) return
     let live = true
-    pathOf(value).then(
+    void pathOf(value).then(
       (p) => live && setKnown({ id: value, path: p ?? `Невідомий номер ${value}` }),
     )
     return () => {
@@ -68,7 +68,7 @@ const GoogleCategoryField: NumberFieldClientComponent = ({ field, path, readOnly
   useEffect(() => {
     if (value || !parentId || parentInfo?.parent === parentId) return
     let live = true
-    inherited(parentId).then((found) => live && setParentInfo({ parent: parentId, found }))
+    void inherited(parentId).then((found) => live && setParentInfo({ parent: parentId, found }))
     return () => {
       live = false
     }

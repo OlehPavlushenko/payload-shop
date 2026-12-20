@@ -73,7 +73,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      view), subscriptionRemind (reminders, nightly job); tests/int/subscriptions (13) first. ✓ CheckoutSettings 1139 →
      60 + a file per tab in globals/checkoutSettings (the config dumped before / after: byte-identical, no schema change).
      Step 5 done; left from the list: «Later» below.
-  Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
+  ✓ 2026-12-20 typed lint no-floating-promises in `pnpm lint` (CI, /check; ESLINT_TYPED=1, ~50 s): 22 places, all in
+  browser code (none on the server / money path) → `void`, a failed e-mail confirmation no longer cached.
+  Later: noUncheckedIndexedAccess in src/lib.
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
 - [ ] Left from the checkout review: delivery price on the method tabs (needs an estimate per method: 3 requests, a

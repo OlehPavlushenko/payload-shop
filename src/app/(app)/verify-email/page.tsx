@@ -24,7 +24,8 @@ function confirm(token: string): Promise<Result> {
   // Kept while it runs too: two renders at once share one confirmation
   const r = confirmOnce(token)
   recent.set(token, { at: Date.now(), r })
-  r.then((x) => !x.ok && recent.delete(token))
+  // A failed confirmation is not kept (the next try asks again)
+  void r.then((x) => !x.ok && recent.delete(token)).catch(() => recent.delete(token))
   return r
 }
 

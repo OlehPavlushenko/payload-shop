@@ -20,7 +20,7 @@ export function useStats(days: number) {
       )
       cache.set(days, p)
       // Fresh numbers on the next page open
-      p.finally(() => setTimeout(() => cache.delete(days), 30000))
+      void p.catch(() => null).finally(() => setTimeout(() => cache.delete(days), 30000))
     }
     cache
       .get(days)!

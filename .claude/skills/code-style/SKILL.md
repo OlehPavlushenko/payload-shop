@@ -114,6 +114,8 @@ disagree, the rule wins and the old code is fixed when you touch it.
 
 - `pnpm lint` must be 0 errors (CI build stops on red). Pre-commit (simple-git-hooks + lint-staged): prettier --write
   + eslint on staged files. Don't skip hooks.
+- A promise is awaited, returned, or marked `void` (fire-and-forget on purpose, the function catches its own errors):
+  `pnpm lint` checks it with the typed rule no-floating-promises (ESLINT_TYPED=1; the edit hook / pre-commit skip it).
 - Prettier: single quotes, no semicolons, width 100 (no plugins). Format-only commits go into
   `.git-blame-ignore-revs`.
 - New lint rule on old code: turn it on as error with `eslint --suppress-rule <rule>` (old places frozen in

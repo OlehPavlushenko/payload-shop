@@ -531,9 +531,9 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
                     disabled={!!busy}
                     onClick={() => {
                       setOffered(true)
-                      if (reason === 'tooMuch' && rarer) run('interval', { days: rarer })
-                      else if (reason === 'break') run('pause', { months: 2 })
-                      else run('skip')
+                      if (reason === 'tooMuch' && rarer) void run('interval', { days: rarer })
+                      else if (reason === 'break') void run('pause', { months: 2 })
+                      else void run('skip')
                     }}
                     size="sm"
                   >

@@ -21,7 +21,7 @@ export function askCounts(url: string): Promise<Counts | null> {
       .catch(() => null)
     if (asked.size > 60) asked.clear()
     asked.set(url, p)
-    p.then((c) => c === null && asked.delete(url))
+    void p.then((c) => c === null && asked.delete(url))
   }
   return p
 }
@@ -44,7 +44,7 @@ export function useCounts(data: FiltersData, s: Sel): Counts {
     if (!url) return
     let on = true
     const t = setTimeout(() => {
-      askCounts(url).then((c) => {
+      void askCounts(url).then((c) => {
         if (on && c) setGot({ url, counts: c })
       })
     }, 120)

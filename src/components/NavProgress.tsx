@@ -84,7 +84,7 @@ export function NavProgress() {
       const res = realFetch.call(this, input, init)
       if (rsc) {
         inFlight++
-        res
+        void res
           .then((r) => r.clone().arrayBuffer())
           .catch(() => null)
           .then(() => inFlight--)
@@ -93,7 +93,7 @@ export function NavProgress() {
       start()
       const urlAtStart = location.pathname + location.search
       // A refresh keeps the URL: finish once the whole answer is in (a navigation finishes earlier, on the URL change)
-      res
+      void res
         .then((r) => r.clone().arrayBuffer())
         .catch(() => null)
         .then(() =>

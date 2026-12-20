@@ -164,7 +164,7 @@ export function useRemarkList(pathname: string) {
   // remark with the closed ones shown too (the initial state above)
   useEffect(() => {
     let live = true
-    remarksOf(pathname).then((docs) => live && docs && setList(docs))
+    void remarksOf(pathname).then((docs) => live && docs && setList(docs))
     return () => {
       live = false
     }

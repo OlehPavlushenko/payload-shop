@@ -61,7 +61,7 @@ export function useCompareAtPrices(productIDs: number[], variantIDs: number[]) {
   useEffect(() => {
     if (!productIDs.length && !variantIDs.length) return
     let live = true
-    Promise.all([
+    void Promise.all([
       productIDs.length
         ? get<Product>(`/api/products?${query({ id: productIDs }, ['compareAtPriceInUAH'])}`)
         : [],
@@ -93,7 +93,7 @@ export function useRecommended(inCartIDs: number[], active: boolean, limit = 10)
   useEffect(() => {
     if (!active) return
     let live = true
-    ;(async () => {
+    void (async () => {
       const [cartDocs, hits, upsell] = await Promise.all([
         inCartIDs.length
           ? get<Product>(`/api/products?${query({ id: inCartIDs }, ['relatedProducts'])}`)

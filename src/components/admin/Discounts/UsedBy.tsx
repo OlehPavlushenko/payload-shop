@@ -17,7 +17,7 @@ function useUsers() {
       .then((r) => (r.ok ? r.json() : {}))
       .catch(() => ({}))
     let live = true
-    shared.then((m) => live && setMap(m))
+    void shared.then((m) => live && setMap(m))
     return () => {
       live = false
     }

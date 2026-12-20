@@ -41,11 +41,11 @@ export function EditItemQuantityButton({ type, item }: { item: CartItem; type: '
       disabled={disabled || isLoading}
       onClick={() => {
         if (!item.id) return
-        if (type === 'plus') incrementItem(item.id)
+        if (type === 'plus') void incrementItem(item.id)
         else {
           const id = item.id
           if (item.quantity <= 1) void removeWithUndo(item, cart?.items, () => decrementItem(id))
-          else decrementItem(id)
+          else void decrementItem(id)
         }
       }}
       type="button"

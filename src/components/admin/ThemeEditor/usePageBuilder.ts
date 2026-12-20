@@ -103,7 +103,7 @@ export function usePageBuilder({
   useEffect(() => {
     if (!target) return
     let on = true
-    ;(async () => {
+    void (async () => {
       try {
         // The previous page's last draft save first (coming back to it reads what was saved)
         await saving.current

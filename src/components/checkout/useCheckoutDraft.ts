@@ -80,7 +80,7 @@ export function useCheckoutDraft({
   useEffect(() => {
     const ref = resumeRef
     if (!ref) return
-    ;(async () => {
+    void (async () => {
       try {
         const d = await (
           await fetch(`/next/checkout/resume?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })
@@ -110,7 +110,7 @@ export function useCheckoutDraft({
   useEffect(() => {
     const ref = reorderRef
     if (!ref) return
-    ;(async () => {
+    void (async () => {
       try {
         const d = await (
           await fetch(`/next/reorder?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })

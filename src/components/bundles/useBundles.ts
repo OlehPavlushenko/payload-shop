@@ -41,7 +41,7 @@ export function useBundleClaims() {
   useEffect(() => {
     if (!claims.length) return
     let alive = true
-    loadDefs().then((d) => alive && setDefs(d))
+    void loadDefs().then((d) => alive && setDefs(d))
     return () => {
       alive = false
     }
