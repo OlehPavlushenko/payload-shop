@@ -393,6 +393,12 @@ Prom portal categories.
 - [ ] **Catalogue / category pages** stay rendered per request (~150 ms of CPU: their filters are in the address). If a
   big shop needs more: cache the unfiltered page (no query) separately, or a second process with the rate limits and
   the stock queue moved to the database.
+  Measured 2026-12-20: live /shop, /catalog, /brands answer in 0.16–0.25 s (cached product page / home 0.08 s);
+  SQL is under 1 ms a statement — the time is rendering a ~360 KB page (24 cards, filters, the compact product list).
+  A cached copy of the unfiltered page via a proxy rewrite to a separate ISR route would remount the page on the
+  first filter click (another route segment: filter state, the tuned «nothing jumps» behaviour). Not now: 0.2 s is
+  fine and 1 core holds; when a shop needs it, first try a lighter page (fewer bytes per card / filter list) or
+  Next cache components (prerendered shell + the filtered part streamed).
 - [x] **Search with typos** (2026-12-09): lib/search/fuzzy.server — an empty match retries with the shop's own words
   (1–2 letters off, the start of a word, the wrong keyboard layout both ways); «Показуємо результати для «…»» in the
   header panel, the /search heading. ~100 ms at 10 000 products.
