@@ -1,5 +1,5 @@
 // The checkout page, laid out like BioHarmony's bh-checkout (loyalty-theme/sections/bh-checkout.liquid): a soft
-// page with white step cards — 1 «Контактні дані» (here), 2 «Доставка» (./DeliveryStep), 3 «Оплата» (./PaymentStep).
+// page with white step cards — 1 «Контактні дані» (./ContactStep), 2 «Доставка» (./DeliveryStep), 3 «Оплата» (./PaymentStep).
 // Desktop: one sticky card on the right (./SummaryColumn: lines, goals, add-ons, codes, totals, the offer checkbox and
 // the confirm button). Phones and tablets (below 1024 px): the order on top as a collapsible bar with photos and the
 // sum (./MobileOrderBar: the lines when opened), the steps, then «Підсумок» at the end (the same card without lines:
@@ -11,25 +11,22 @@
 // (useCheckoutDraft: autosave, the resume link). Uses the ecommerce plugin's useCart, Cart/lines (useCartLines,
 // discountRowsOf, pricingItems), Discount/useCartPricing (the discounts engine through POST /next/cart/price, with
 // the buyer's email / phone once typed for «first order» discounts), ./MoneyFields useMoney, useAuth,
-// lib/checkout/options, ./ui, ui/input and formatUAH. Subscribed lines (subscription/useSubs, app «subscriptions») go with
+// lib/checkout/options and ./ui. Subscribed lines (subscription/useSubs, app «subscriptions») go with
 // the order as `subscribe`, with the consent ticked in ./SummaryColumn.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Info, Loader2 } from 'lucide-react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { discountRowsOf, lineOptions, pricingItems, useCartLines } from '@/components/Cart/lines'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
 import { useSubs } from '@/components/subscription/useSubs'
-import { Input } from '@/components/ui/input'
 import { track } from '@/lib/analytics'
 import { adEvent } from '@/lib/ads/browser'
 import { readAttribution } from '@/lib/attribution'
 import { clearClaims } from '@/lib/bundles'
-import { formatPhone } from '@/lib/phone'
 import { type Carrier, type CheckoutForm, type PaymentType } from '@/lib/checkout/options'
 import { postToPayment } from '@/lib/checkout/postToPayment'
 import { saveDiscountCode } from '@/lib/discount'
@@ -38,6 +35,7 @@ import type { Cart } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
 import { useMediaQuery } from '@/utilities/useBrowser'
 
+import { ContactStep } from './ContactStep'
 import { DeliveryStep } from './DeliveryStep'
 import { MobileOrderBar } from './MobileOrderBar'
 import { MobilePayBar } from './MobilePayBar'
@@ -45,11 +43,10 @@ import { useMoney } from './MoneyFields'
 import { PaymentStep } from './PaymentStep'
 import { useCodGuard } from './useCodGuard'
 import { SummaryColumn } from './SummaryColumn'
-import { CheckRow, EmptyCart, Field, Step, useStickyFit } from './ui'
+import { EmptyCart, useStickyFit } from './ui'
 import { useCheckoutDraft } from './useCheckoutDraft'
 import { useCheckoutForm } from './useCheckoutForm'
 import { useDeliveryEstimates } from './useDeliveryEstimate'
-import { emailSuggestion } from '@/lib/emailTypos'
 
 export type CheckoutSettingsProps = {
   notice?: string | null
@@ -91,7 +88,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     payments: settings.payments,
     user,
   })
-  const { form, setForm, set, setErrors, errors, check, restored } = formState
+  const { form, setForm, set, setErrors, check, restored } = formState
   // The engine's prices (as the order will count them); the contacts once they look complete
   // «Підписка»: the lines the buyer subscribes to (lib/subscriptions; the consent box shows while there are any)
   const subs = subsFor(useSubs(), pricingItems(lines))
@@ -177,8 +174,6 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const rows = discountRowsOf(p, bundleGroups, volume)
   // Bonuses and a gift certificate pay part of it (./MoneyFields; the server recounts)
   const money = useMoney(total)
-  // «Можливо, gmail.com?» under the e-mail field
-  const emailFix = emailSuggestion(form.email)
   // What Nova Poshta will charge at the post office, per method (on the method pills) and for the chosen one (the
   // summary, the payment hint); shown, not added to the shop's total
   const estimates = useDeliveryEstimates(form, money.toPay)
@@ -310,112 +305,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
             noValidate
             onSubmit={submit}
           >
-            {/* 1. Contacts */}
-            <Step n={1} title="Контактні дані">
-              {user ? (
-                <p className="text-sm text-muted-foreground">
-                  Ви увійшли як <b className="text-heading">{user.email}</b>. Замовлення з’явиться у
-                  вашому{' '}
-                  <Link className="text-primary underline underline-offset-2" href="/orders">
-                    кабінеті
-                  </Link>
-                  .
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Вже купували у нас?{' '}
-                  <Link
-                    className="text-primary underline underline-offset-2"
-                    href="/login?redirect=/checkout"
-                  >
-                    Увійдіть
-                  </Link>{' '}
-                  — замовлення збережеться в кабінеті.
-                </p>
-              )}
-              <div className="grid gap-4 md:grid-cols-2">
-                <Field error={errors.fullName} id="co-fullName" label="Ім’я та прізвище *">
-                  <Input
-                    aria-invalid={!!errors.fullName || undefined}
-                    autoComplete="name"
-                    className="h-12 bg-card"
-                    id="co-fullName"
-                    onChange={(e) => set('fullName', e.target.value)}
-                    placeholder="Олена Коваленко"
-                    value={form.fullName}
-                  />
-                </Field>
-                <Field error={errors.phone} id="co-phone" label="Телефон *">
-                  <Input
-                    aria-invalid={!!errors.phone || undefined}
-                    autoComplete="tel"
-                    className="h-12 bg-card tabular-nums"
-                    id="co-phone"
-                    inputMode="tel"
-                    onBlur={() => form.phone && set('phone', formatPhone(form.phone))}
-                    onChange={(e) => set('phone', e.target.value)}
-                    placeholder="Наприклад, 067 123 45 67"
-                    type="tel"
-                    value={form.phone}
-                  />
-                </Field>
-                <Field
-                  error={errors.email}
-                  hint={
-                    emailFix ? (
-                      <>
-                        <span className="min-w-0 truncate">
-                          Можливо, <b className="font-medium text-heading">{emailFix}</b>?
-                        </span>
-                        <button
-                          className="inline-flex min-h-8 items-center font-medium text-primary underline underline-offset-2"
-                          onClick={() => set('email', emailFix)}
-                          type="button"
-                        >
-                          Виправити
-                        </button>
-                      </>
-                    ) : (
-                      // The same line holds «Можливо, …?» later: nothing below moves when it appears
-                      'Сюди прийде підтвердження й номер ТТН'
-                    )
-                  }
-                  id="co-email"
-                  label="Email (необов’язково)"
-                >
-                  <Input
-                    aria-invalid={!!errors.email || undefined}
-                    autoComplete="email"
-                    className="h-12 bg-card"
-                    id="co-email"
-                    onChange={(e) => set('email', e.target.value)}
-                    placeholder="name@gmail.com"
-                    type="email"
-                    value={form.email}
-                  />
-                </Field>
-              </div>
-              <div className="flex flex-col gap-2">
-                <CheckRow checked={form.dontCall} onChange={(v) => set('dontCall', v)}>
-                  Не телефонуйте мені для підтвердження
-                </CheckRow>
-                <CheckRow checked={form.subscribe} onChange={(v) => set('subscribe', v)}>
-                  Хочу отримувати знижки й новини на email
-                </CheckRow>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Збережемо введені дані, щоб допомогти, якщо оформлення не вдасться завершити.
-              </p>
-              <input
-                aria-hidden
-                autoComplete="off"
-                className="absolute -left-[9999px] size-px opacity-0"
-                name="company"
-                ref={honeypot}
-                tabIndex={-1}
-              />
-            </Step>
-
+            <ContactStep honeypot={honeypot} state={formState} user={user} />
             <DeliveryStep
               carriers={settings.carriers}
               freeShipping={!!p?.freeShipping}
