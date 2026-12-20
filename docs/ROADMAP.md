@@ -228,7 +228,7 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
   2026-12-19: the four order letters looked at (`pnpm email:preview`, phone 390 / 700 px): fine; fixed the buyer's phone
   breaking mid-number and the bare «http://…» footer. Decided 2026-12-20 (user: «на своє усмотрение»): managers' e-mails stay empty on the demo
   (Telegram alerts; moved to «є клієнт»); the footer contact e-mail → shop@bioharmony.com.ua and the about-us figure label
-  «поріг безкоштовної доставки» (a live content edit — waits for the user's OK to write the live DB). Default payment stays
+  «поріг безкоштовної доставки» (done on live 2026-12-20 with the user's OK). Default payment stays
   the card (a prepayment saves two-way shipping on refusals; COD is one click).
 - SMS (user 2026-12-14): the owner is checking the SendPulse package and the sender name «BioHarmony» himself; SMS stay
   on until then (each order writes «не надіслано» to the SMS log).
