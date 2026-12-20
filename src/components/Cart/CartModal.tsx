@@ -400,7 +400,11 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
       setFresh(true)
       window.clearTimeout(off)
       off = window.setTimeout(() => setFresh(false), 4000)
-      el.parentElement?.scrollIntoView({ block: 'nearest' })
+      // After the drawer is painted: scrolling now would make the browser lay the page out once more before the
+      // first frame (the tap felt slower)
+      requestAnimationFrame(() =>
+        setTimeout(() => el.parentElement?.scrollIntoView({ block: 'nearest' })),
+      )
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       el.animate(
         [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],

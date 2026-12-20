@@ -149,6 +149,16 @@ export const isPair = (a?: AnyBlock, b?: AnyBlock) =>
   PAIR.includes(a.blockType) &&
   PAIR.includes(b.blockType)
 
+/** The blocks that are drawn, in order: those of a feature that is off (lib/features) are left out, so a quiz
+ *  teaser alone never pairs; so are B-only sections of an A/B test that isn't running. Pairs are formed after this
+ *  (renderSection uses it too, to see the same neighbours). */
+export async function shownBlocks(list: AnyBlock[] | undefined) {
+  const { marks } = await getAb()
+  return (list ?? []).filter(
+    (b) => blockOn(b.blockType) && (b.id ? marks[b.id] : undefined) !== 'hide',
+  )
+}
+
 export async function RenderBlocks(props: {
   blocks: AnyBlock[]
   /** The page's title: the page header block's h1 when its own heading is empty. */
@@ -159,9 +169,7 @@ export async function RenderBlocks(props: {
   const { pageTitle, rev } = props
   const { marks } = await getAb()
   const abOf = (b?: AnyBlock) => (b?.id ? marks[b.id] : undefined)
-  // Blocks of a feature that is off (lib/features) are left out, so a quiz teaser alone never pairs; so are B-only
-  // sections of an A/B test that isn't running
-  const blocks = props.blocks?.filter((b) => blockOn(b.blockType) && abOf(b) !== 'hide')
+  const blocks = await shownBlocks(props.blocks)
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 

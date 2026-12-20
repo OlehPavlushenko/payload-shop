@@ -615,6 +615,8 @@
   updatedAt wraps each section in draft mode; a later full refresh takes over by itself). Anything else (order, hide,
   add, landings, a quiz + set pair) refreshes the whole page. Heading typed → shown: 3.3 s → 1.3 s (smoke
   pagebuilder.admin, 0.7 s of it the save debounce).
+  The smoke test checks a POST with next-action and no RSC refresh; the open hero slide is sent again after a swap;
+  renderSection sees the same neighbours as the page (RenderBlocks shownBlocks).
 
 - Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
   `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the

@@ -3,6 +3,8 @@
 // the frame loses that section (data-block), the buyers' page keeps it until «Опублікувати»; publishing hides it there (the cached page is rebuilt
 // on the next visits), showing it again and publishing brings it back; typing in one section's heading shows it in the frame (only that section
 // is rendered again), «Скасувати зміни» brings the page back. Screenshot: data/smoke/shots/admin-pagebuilder.png.
+import type { Request } from '@playwright/test'
+
 import { SMOKE_ADMIN } from './env'
 import { expect, test } from './fixtures'
 
@@ -86,9 +88,23 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
       continue
     }
     const word = `Смоук ${Date.now() % 100000}`
+    // The one-section path is a server action (POST with next-action); a whole-page refresh would be an RSC GET
+    const seen = { action: 0, refresh: 0 }
+    const onRequest = (req: Request) => {
+      if (req.frame() === page.mainFrame()) return
+      const h = req.headers()
+      if (req.method() === 'POST' && h['next-action']) seen.action++
+      else if (req.isNavigationRequest()) seen.refresh++
+      else if (req.method() === 'GET' && h['rsc'] === '1' && !h['next-router-prefetch'])
+        seen.refresh++
+    }
+    page.on('request', onRequest)
     const started = Date.now()
     await field.fill(word)
     await expect(frame.getByText(word).first()).toBeVisible({ timeout: 15_000 })
+    page.off('request', onRequest)
+    expect(seen.action).toBeGreaterThan(0)
+    expect(seen.refresh).toBe(0)
     console.log(`page builder: one section shown again in ${Date.now() - started} ms`)
     edited = true
   }

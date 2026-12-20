@@ -41,7 +41,9 @@ disagree, the rule wins and the old code is fixed when you touch it.
   message, stale answers dropped). Pattern to copy: components/checkout/useCodGuard.ts (debounce, `live` flag, keep
   the old value until the new answer). Never a bare fetch in useEffect without a stale-answer guard.
 - Product pages are ISR: read ?variant / ?option via useProductParams, never useSearchParams() there.
-- Mutations: route handlers (`app/(app)/next/**/route.ts`) or Payload endpoints. No Server Actions.
+- Mutations: route handlers (`app/(app)/next/**/route.ts`) or Payload endpoints. No Server Actions. One exception,
+  on purpose: components/ThemePreview/renderSection (read-only, staff in draft mode) — only an action can return a
+  rendered server component to the page builder's preview.
 - Tailwind: classes in canonical form (`pnpm tw:canonical`; no class-sorting plugin: prettier-plugin-tailwindcss 0.6 cut the spaces in `${on ? ' is-x' : ''}` and broke classes, 2026-12-15), theme variables not
   hex, buttons `rounded-[var(--btn-radius)]`. Extract a component, not an @apply class. Admin: `op-*` classes
   (components/admin/ui), not inline `style={{}}` for new code.
@@ -140,7 +142,8 @@ before using an API you're unsure of; training data may be older. Where Vercel's
 - `client-swr-dedup`: no SWR — browser loading goes through `api()` / `useJson()` (`@/utilities/api`).
 - `server-after-nonblocking`: `after()` only for logs / analytics; e-mails, payments, receipts are awaited or jobs.
 - `async-dependencies` (better-all): no new dependency — `Promise.all` with the dependent call chained inside.
-- `server-auth-actions`: we don't use Server Actions (route handlers / Payload endpoints, §2).
+- `server-auth-actions`: we don't use Server Actions (route handlers / Payload endpoints, §2); the one read-only
+  exception (ThemePreview/renderSection) checks draft mode and the role itself.
 - `bundle-dynamic-imports`: server-side next/dynamic doesn't split client code with Turbopack — split in client files.
 - `server-cache-lru`: cross-request caches use Next tags (`revalidateTag(tag, 'max')` via `@/lib/revalidate`) so a
   save drops them; an in-memory Map only for data that can't go stale (e.g. NP tracking 10 min).

@@ -210,6 +210,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     button or remarks tab (utilities/builderFrame); an open slide shows in the preview and holds (no autoplay).
   - [x] 2026-12-20 one edited section re-renders alone in the preview (server action ThemePreview/renderSection +
     BuilderSlot): heading typed → shown 3.3 → 1.3 s; order / hide / add / landings still refresh the whole page.
+    Review fixes: a hero slider keeps the open slide after a swap; a quiz + set pair across a feature-off section is
+    seen as a pair; undo / redo moved to useUndoHistory; smoke checks the path by its requests.
   - [x] C4 (2026-12-19): the block chooser by groups with a search; «Готові секції» — a copy of a section from another
     page or landing (serves as templates and copying between pages); landings save like pages (a draft in
     Categories.builderDraft, the preview shows it, «Опублікувати»).
@@ -273,6 +275,13 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     are preloaded and load in ~70 ms. The rest is the shell shared by every page (React 265 ms, module start 160 ms,
     browser work, many small parts — no single big piece) and the per-request render (~450 ms in the test): the lever
     left is the catalogue cache (postponed: a route swap remounts the filters).
+    Taps measured 2026-12-20 (smoke build, phone 412, CPU ×4; INP «good» ≤ 200 ms): checkout typing p50 24 ms, menu
+    56–72, filter tile 88–112, card «+» / stepper 120–130 — fine. Opening the cart drawer ~290 ms and the filter sheet
+    ~300 ms: our components render in ~20–30 ms, the rest is the browser restyling / laying out the page under a Radix
+    modal (its pointer-events lock on body, ~30 ms of it) and painting the panel. Fixed: the scroll lock's body custom
+    property made every element restyle (registered non-inherited in globals.css: closing the cart 104 → 72 ms); the
+    just-added line scrolled before the first frame (now after it: open right after «У кошик» 392 → 328 ms). Left: a
+    lighter own drawer instead of Radix Dialog would take ~100 ms more off opening — not worth the risk now.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand

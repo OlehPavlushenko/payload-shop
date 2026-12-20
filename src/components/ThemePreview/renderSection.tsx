@@ -3,6 +3,8 @@
 // never block data from the browser — so linked products / categories are filled in as on the page; only in draft
 // mode and for staff who edit content (access/roles «content»). null → the frame refreshes the whole page (no such
 // section, a quiz + set pair that renders as one, not allowed). Uses the Payload Local API and blocks/RenderBlocks.
+// The one Server Action of the project (code-style says no Server Actions): only an action can hand a rendered
+// server component to the browser; it reads, never writes, and checks draft mode + the role itself.
 'use server'
 
 import configPromise from '@payload-config'
@@ -11,7 +13,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { can } from '@/access/roles'
-import { isPair, RenderBlocks } from '@/blocks/RenderBlocks'
+import { isPair, RenderBlocks, shownBlocks } from '@/blocks/RenderBlocks'
 import { visibleSections } from '@/utilities/visibleSections'
 
 export async function renderSection(pageId: number, blockId: string) {
@@ -21,10 +23,21 @@ export async function renderSection(pageId: number, blockId: string) {
   const { user } = await payload.auth({ headers: await headers() })
   if (!can(user, 'content')) return null
   const page = await payload
-    .findByID({ collection: 'pages', id: pageId, depth: 2, draft: true, overrideAccess: true })
-    .catch(() => null)
+    .findByID({
+      collection: 'pages',
+      id: pageId,
+      depth: 2,
+      draft: true,
+      overrideAccess: true,
+      disableErrors: true,
+    })
+    .catch((err: unknown) => {
+      payload.logger.warn({ err, pageId }, 'page builder: a section could not be read')
+      return null
+    })
   if (!page) return null
-  const layout = visibleSections(page.layout, page.hiddenSections) ?? []
+  // The same neighbours as on the page (hidden, feature-off and B-only sections out), so a pair is seen as one
+  const layout = await shownBlocks(visibleSections(page.layout, page.hiddenSections) ?? [])
   const i = layout.findIndex((b) => b.id === blockId)
   const block = layout[i]
   if (!block || isPair(layout[i - 1], block) || isPair(block, layout[i + 1])) return null

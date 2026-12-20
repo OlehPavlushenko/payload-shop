@@ -57,6 +57,10 @@ export function ThemePreview() {
       return
     }
     const picking = () => !!document.getElementById('site-builder-pick')
+    // The slide open in the builder per section: a section swapped in anew starts at slide 1, so it is sent again
+    const slides = new Map<string, number | null>()
+    const showSlide = (id: string, index: number | null) =>
+      window.dispatchEvent(new CustomEvent('bh-builder-slide', { detail: { id, index } }))
     // A click on a section picks it; a link inside it would leave the page being edited — stopped
     const onClick = (e: MouseEvent) => {
       if (!picking()) return
@@ -90,13 +94,22 @@ export function ThemePreview() {
         // One section's field changed: only that section is rendered again (./renderSection, ./sections); anything
         // it can't do alone (a pair, no access, an error) falls back to the whole page
         const id = data.id
-        const picked = !!document.querySelector(`[data-block="${CSS.escape(id)}"][${PICKED}]`)
         renderSection(Number(data.page), id)
           .then((got) => {
             if (!got) return router.refresh()
+            // Looked at on the answer: the owner may have opened another section meanwhile
+            const picked = !!document.querySelector(`[data-block="${CSS.escape(id)}"][${PICKED}]`)
             setFreshSection(id, got)
-            // The new copy is a new element: the open section's outline goes back on it
-            if (picked) requestAnimationFrame(() => select(id))
+            // The new copy is a new element: the open section's outline and the open slide go back on it (two
+            // frames: the copy is mounted and its slider listens by then)
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                // (unless the owner has opened another section in these two frames)
+                if (picked && !document.querySelector(`[${PICKED}]`)) select(id)
+                const slide = slides.get(id)
+                if (slide != null) showSlide(id, slide)
+              }),
+            )
           })
           .catch(() => router.refresh())
         return
@@ -111,11 +124,9 @@ export function ThemePreview() {
       }
       if (data?.type === 'theme-preview-slide' && typeof data.id === 'string') {
         // The hero slider of that section shows the open slide (blocks/HeroSlider/useBuilderSlide)
-        window.dispatchEvent(
-          new CustomEvent('bh-builder-slide', {
-            detail: { id: data.id, index: typeof data.index === 'number' ? data.index : null },
-          }),
-        )
+        const index = typeof data.index === 'number' ? data.index : null
+        slides.set(data.id, index)
+        showSlide(data.id, index)
         return
       }
       if (data?.type === 'theme-preview-select') {

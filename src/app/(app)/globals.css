@@ -11,6 +11,15 @@
 @custom-variant xl (@media (width >= theme(--breakpoint-xl)));
 @custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
 
+/* Radix dialogs (cart, filters, menu) lock the scroll with react-remove-scroll-bar, which puts this custom property
+   on body; inherited, it made the browser restyle every element of the page on each open and close (about 80 ms on a
+   phone). Nothing here reads it, so it is registered as not inherited: only body is restyled. */
+@property --removed-body-scroll-bar-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer base {
   h1,
   h2,

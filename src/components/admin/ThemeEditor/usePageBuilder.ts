@@ -8,7 +8,8 @@
 // the preview (Next draft mode) shows it; «Опублікувати» makes it live; «Скасувати зміни» (after a confirm) drops it.
 // A change that brings the sections back to the live ones drops the draft by itself when nothing else differs in it
 // (no stray drafts; a page draft that differs only outside the sections — «Усі поля» — keeps both buttons on).
-// Uses ./builderKit, ./builderSave, ./useBuilderEvents (keys and the frame's messages), ui/askConfirm.
+// Uses ./builderKit, ./builderSave, ./useBuilderEvents (keys and the frame's messages), ./useUndoHistory,
+// ui/askConfirm.
 'use client'
 
 import { useSearchParams } from 'next/navigation'
@@ -35,6 +36,7 @@ import {
 import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 import { useBuilderEvents } from './useBuilderEvents'
+import { useUndoHistory } from './useUndoHistory'
 
 export function usePageBuilder({
   data,
@@ -69,11 +71,7 @@ export function usePageBuilder({
   const [open, setOpen] = useState<string | null>(null)
   // The block chooser is open: where the new section goes (its index in the list)
   const [choose, setChoose] = useState<number | null>(null)
-  // Undo / redo: earlier and undone states of this page's sections
-  const [past, setPast] = useState<Doc[]>([])
-  const [future, setFuture] = useState<Doc[]>([])
-  // The last change's kind (one field of one section): typing in it adds one undo step, not one per letter
-  const lastEdit = useRef<{ kind: string; at: number } | null>(null)
+  const history = useUndoHistory()
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null)
   const timer = useRef<number | null>(null)
   // Draft saves run one after another; the next one waits in `queued` until its timer (or a flush) starts it.
@@ -116,8 +114,7 @@ export function usePageBuilder({
         setDoc(got.doc)
         setBase(got.base)
         shown.current = got.doc
-        setPast([])
-        setFuture([])
+        history.clear()
         draftRef.current = got.hasDraft
         setHasDraft(got.hasDraft)
         setLoadedKey(key)
@@ -229,28 +226,16 @@ export function usePageBuilder({
   )
   // A change by the owner: the state before it becomes an undo step (unless it continues typing in the same field)
   const change = (next: Doc, kind?: string) => {
-    const now = Date.now()
-    const same = kind && lastEdit.current?.kind === kind && now - lastEdit.current.at < 1500
-    if (doc && !same) setPast((p) => [...p.slice(-49), doc])
-    setFuture([])
-    lastEdit.current = kind ? { kind, at: now } : null
+    history.record(doc, kind)
     apply(next)
   }
   const undo = () => {
-    const prev = past.at(-1)
-    if (!doc || !prev) return
-    setPast(past.slice(0, -1))
-    setFuture([doc, ...future])
-    lastEdit.current = null
-    apply(prev)
+    const prev = history.undo(doc)
+    if (prev) apply(prev)
   }
   const redo = () => {
-    const [next, ...rest] = future
-    if (!doc || !next) return
-    setFuture(rest)
-    setPast([...past, doc])
-    lastEdit.current = null
-    apply(next)
+    const next = history.redo(doc)
+    if (next) apply(next)
   }
   // Ctrl+Z / Ctrl+Shift+Z, the frame's «ready» / «picked», the open section outlined there
   useBuilderEvents({ undo, redo, open, setOpen, setChoose, post })
@@ -297,8 +282,7 @@ export function usePageBuilder({
       return
     }
     setDoc(base)
-    setPast([])
-    setFuture([])
+    history.clear()
     setStatus(null)
   }
 
@@ -386,8 +370,8 @@ export function usePageBuilder({
   return {
     add,
     at,
-    canRedo: future.length > 0,
-    canUndo: past.length > 0,
+    canRedo: history.canRedo,
+    canUndo: history.canUndo,
     catalog,
     choose,
     chooseAt,
