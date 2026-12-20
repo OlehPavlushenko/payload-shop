@@ -145,11 +145,13 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
           {/* Phones: the bar is full with «Фільтри» and the sort — the count gets its own line under it */}
           <p
             aria-live="polite"
-            className="hidden min-w-0 truncate text-sm whitespace-nowrap text-muted-foreground tabular-nums sm:block"
+            className="hidden min-w-0 truncate text-sm whitespace-nowrap text-muted-foreground tabular-nums sm:block lg:shrink-0"
           >
             {live} {pluralUk(live, noun)}
           </p>
           {filterable && top && <ResetFilters className="hidden lg:inline-flex" />}
+          {/* Desktops with the side column: the chosen filters stay in this line (a row of their own moved the grid) */}
+          {filterable && !top && <ActiveChips className="hidden lg:block" inline />}
           <div className="ml-auto flex items-center gap-3">
             <SortSelect />
             {showDensity && (
@@ -169,7 +171,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
           {live} {pluralUk(live, noun)}
         </p>
         <QuickChips className={top ? 'lg:hidden' : undefined} />
-        <ActiveChips />
+        <ActiveChips className={filterable && !top ? 'lg:hidden' : undefined} />
         <ul
           aria-busy={pending}
           className={cn(

@@ -134,6 +134,9 @@ export function SwatchOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => vo
   )
 }
 
+/** A one- or two-letter word («і», «й», «та») sticks to the next one, so it never hangs at a line's end. */
+const glueShort = (label: string) => label.replace(/(^|\s)(\p{L}{1,2})\s/gu, '$1$2\u00a0')
+
 export function TileOpt({
   o,
   onToggle,
@@ -174,18 +177,21 @@ export function TileOpt({
           />
         </>
       ) : Icon ? (
+        // The count in the corner like the brand tiles (beside the label it took the label's width and wrapped
+        // «Контроль ваги»); in the narrow desktop column the label keeps two lines' room, so every row of tiles is
+        // one height (the wide sheet fits every label on one line and needs no empty strip)
         <>
-          <Icon
-            aria-hidden
-            className={cn('size-4.5', o.chosen ? 'text-primary' : 'text-muted-foreground')}
-            strokeWidth={1.8}
-          />
-          <span className="flex w-full items-end justify-between gap-1">
-            <span>{o.label}</span>
+          <span className="flex w-full items-start justify-between gap-1">
+            <Icon
+              aria-hidden
+              className={cn('size-4.5', o.chosen ? 'text-primary' : 'text-muted-foreground')}
+              strokeWidth={1.8}
+            />
             <span className="text-[11px] font-normal text-muted-foreground tabular-nums">
               {o.count}
             </span>
           </span>
+          <span className="line-clamp-2 w-full lg:min-h-[2lh]">{glueShort(o.label)}</span>
         </>
       ) : (
         // No icon (a brand without a logo): the name as a wordmark, the count in the corner

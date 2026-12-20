@@ -87,8 +87,11 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   longDate) and ’; one «Шукати» style; login / contact gaps; one focus ring in the filter search; the chat steps aside
   over «Разом вигідніше», bundle tiles and panel (data-floating-avoid="box"); badge 11 px; no offer tiles on a sold-out
   product; «До / Від N ₴» chips; 40 px sheet ×; the big bento card (framed theme: the photo fills it, no white strip).
-  Left (minor): the 7th / 8th gallery thumb at 1440 has only a fade as a «more» hint; «Для чого» two-word labels wrap
-  in the 1440 sidebar. The list as it was:
+  Leftovers closed 2026-12-20 (visual-qa): gallery thumbs ↑ / ↓ buttons, a page of whole thumbs per click, the photos
+  fade (mask, no white box); «Для чого» tiles one height (count in the corner, 2-line room only in the sidebar, «і»
+  glued); search: chosen filters inline in the desktop bar, one sideways line (the bar stays 48 px, count not cut);
+  price chips «1 500 ₴»; `scrollbar-none` was undefined in 12 places (now a utility); NavProgress no longer sets state
+  inside Next's useInsertionEffect (console error at every filter pick). The list as it was:
   grid prices on one line (title line-clamp-2 + min-h); red CAPS checkout buttons vs green
   everywhere; /account/login empty strip; /contact form card gap; «Шукати» button colours; section heading sizes; date
   «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);

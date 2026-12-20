@@ -6,6 +6,7 @@
 import { X } from 'lucide-react'
 import React from 'react'
 
+import { hryvnias } from '@/lib/currency'
 import { typeOf, type ListGroup } from '@/lib/filters'
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS, type Option } from '@/lib/productFilters'
 import { cn } from '@/utilities/cn'
@@ -38,10 +39,10 @@ export function chipsOf(s: Sel, data: FiltersData): Chip[] {
             key: 'price',
             label:
               s.min != null && s.max != null
-                ? `${s.min}–${s.max} ₴`
+                ? `${hryvnias(s.min)}–${hryvnias(s.max)} ₴`
                 : s.min != null
-                  ? `Від ${s.min} ₴`
-                  : `До ${s.max} ₴`,
+                  ? `Від ${hryvnias(s.min)} ₴`
+                  : `До ${hryvnias(s.max!)} ₴`,
             next: { ...s, min: undefined, max: undefined },
           },
         ]

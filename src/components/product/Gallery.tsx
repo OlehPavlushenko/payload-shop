@@ -1,5 +1,6 @@
 // Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo — never taller than
-// the photo: with many photos it scrolls on its own (the chosen one kept in view, soft fades at the ends); phone: an
+// the photo: with many photos it scrolls on its own (the chosen one kept in view, the photos fading out and round ↑ / ↓
+// buttons at the ends that have more, a click moves whole thumbnails); phone: an
 // edge-to-edge swipeable slider with a «1 / 3» counter. The chosen variant (from the URL, or the default one —
 // useProductSelection) whose option has its own photo scrolls to it, so the photo matches «Колір: …» — from the
 // server HTML on (the carousel starts on that slide). Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
@@ -13,7 +14,7 @@ import type { Media, Product } from '@/payload-types'
 
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import { cn } from '@/utilities/cn'
-import { Play, Volume2, VolumeX } from 'lucide-react'
+import { ChevronDown, ChevronUp, Play, Volume2, VolumeX } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { holdProductReveal, paramsMatchAddress, useProductParams } from './ProductParams'
@@ -44,6 +45,13 @@ const videoOf = (item: { video?: unknown }) =>
   typeof item.video === 'object' && item.video && (item.video as Media).url
     ? (item.video as Media)
     : null
+
+/** A thumbnail and its gap (w-20 + gap-3): the column moves by whole thumbnails, one less than fits. */
+const THUMB_STEP = 92
+const pageOf = (height: number) => Math.max(1, Math.floor(height / THUMB_STEP) - 1) * THUMB_STEP
+/** The thumbnail column's edge fades: 48 px at an end with more photos, none at a reached end. */
+const fadeMask = (more: { up: boolean; down: boolean }) =>
+  `linear-gradient(to bottom, ${more.up ? 'transparent, #000 48px' : '#000, #000'}, ${more.down ? '#000 calc(100% - 48px), transparent' : '#000'})`
 
 export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => {
   const searchParams = useProductParams()
@@ -155,12 +163,14 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
         <div className="gallery-thumbs relative hidden w-20 shrink-0 lg:block">
           <ul
             aria-label="Фото товару"
-            className="absolute inset-0 flex flex-col gap-3 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
+            className="absolute inset-0 flex snap-y snap-mandatory flex-col gap-3 overflow-y-auto scrollbar-none"
             onScroll={measure}
             ref={thumbs}
+            // The photos themselves fade at an end with more (a painted strip showed as a white box on the cream page)
+            style={{ maskImage: fadeMask(more), WebkitMaskImage: fadeMask(more) }}
           >
             {items.map((item, i) => (
-              <li className="shrink-0" key={`${item.image.id}-${i}`}>
+              <li className="shrink-0 snap-start" key={`${item.image.id}-${i}`}>
                 <button
                   aria-current={i === current}
                   aria-label={`Фото ${i + 1} з ${items.length}`}
@@ -190,20 +200,40 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
               </li>
             ))}
           </ul>
-          <span
-            aria-hidden
-            className={cn(
-              'pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent transition-opacity',
-              more.up ? 'opacity-100' : 'opacity-0',
-            )}
-          />
-          <span
-            aria-hidden
-            className={cn(
-              'pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent transition-opacity',
-              more.down ? 'opacity-100' : 'opacity-0',
-            )}
-          />
+          {(['up', 'down'] as const).map((end) => {
+            const Icon = end === 'up' ? ChevronUp : ChevronDown
+            return (
+              <div
+                className={cn(
+                  'pointer-events-none absolute inset-x-0 flex justify-center transition-opacity',
+                  end === 'up' ? 'top-0' : 'bottom-0',
+                  more[end] ? 'opacity-100' : 'opacity-0',
+                )}
+                key={end}
+              >
+                {/* More photos that way: a page of whole thumbnails per click (the fade alone read as the end) */}
+                <button
+                  aria-label={end === 'up' ? 'Попередні фото' : 'Наступні фото'}
+                  className={cn(
+                    'grid size-8 place-items-center rounded-full border border-border bg-background text-heading shadow-sm outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    more[end] ? 'pointer-events-auto' : 'invisible',
+                  )}
+                  onClick={() => {
+                    const el = thumbs.current
+                    if (el)
+                      el.scrollBy({
+                        top: (end === 'up' ? -1 : 1) * pageOf(el.clientHeight),
+                        behavior: 'smooth',
+                      })
+                  }}
+                  tabIndex={-1}
+                  type="button"
+                >
+                  <Icon className="size-4" />
+                </button>
+              </div>
+            )
+          })}
         </div>
       )}
 

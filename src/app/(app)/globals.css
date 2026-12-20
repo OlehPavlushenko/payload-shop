@@ -420,6 +420,14 @@ textarea {
   }
 }
 
+/* Swipe strips with no visible scrollbar (chip rows, sliders, thumbnails): beats the thin bars above. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Layout variants of the theme (globals/SiteTheme headerLayout / cardStyle; lib/theme themeAttrs puts them on html).
    Unlayered, so they win over the utility classes of the same elements. */
 @media (min-width: 768px) {

@@ -116,13 +116,14 @@ export function NavProgress() {
         finish()
       }
     }
+    // Next calls these inside its useInsertionEffect, where a state update is an error: react a moment later
     history.pushState = function (...args) {
       push.apply(this, args)
-      changed()
+      queueMicrotask(changed)
     }
     history.replaceState = function (...args) {
       replace.apply(this, args)
-      changed()
+      queueMicrotask(changed)
     }
     window.addEventListener('popstate', changed)
 

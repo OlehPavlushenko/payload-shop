@@ -344,17 +344,44 @@ export function FilterButton() {
   )
 }
 
-/** The applied filters above the grid, every width (the desktop column keeps its groups still and shows no chips). */
-export function ActiveChips() {
+/** The applied filters above the grid (the desktop column keeps its groups still and shows no chips). `inline`: in
+ * the desktop top bar beside «N результатів» (the search page has no quick row, and a row of its own pushed the grid
+ * down 56 px at every pick) — one line that scrolls sideways and fades at the right, so many chips never grow the bar;
+ * otherwise a row of their own — phones, tablets, and desktops with the top filter bar. */
+export function ActiveChips({
+  inline = false,
+  className,
+}: {
+  inline?: boolean
+  className?: string
+}) {
   const ctx = useFilters()
   // With a quick row the chosen filters live in it (QuickChips): no second row
   const quick = useQuickChips(ctx?.live ?? EMPTY).length > 0
   if (!ctx || quick) return null
   const chips = chipsOf(ctx.live, ctx.data)
   if (!chips.length) return null
+  const list = (
+    <ChipList
+      chips={chips}
+      className={
+        inline
+          ? 'min-w-0 flex-nowrap overflow-x-auto pr-6 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]'
+          : undefined
+      }
+      onPick={ctx.go}
+      onReset={() => ctx.go({ ...EMPTY })}
+    />
+  )
+  if (inline)
+    return (
+      <div className={cn('min-w-0 flex-1', className)} data-filter-ui="">
+        {list}
+      </div>
+    )
   return (
-    <div className="mb-4" data-filter-ui="">
-      <ChipList chips={chips} onPick={ctx.go} onReset={() => ctx.go({ ...EMPTY })} />
+    <div className={cn('mb-4', className)} data-filter-ui="">
+      {list}
     </div>
   )
 }
