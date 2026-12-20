@@ -644,7 +644,8 @@
 
 - «Отримане» from Nova Poshta (2026-12-15): job npTrackingHourly (:05, payload.config) → lib/checkout/npAutoStatus.server
   npTrackingRun: shipped NP orders with a ТТН → trackParcels; received (codes 9 / 10 / 11 / 106) → «Отримане» via the
-  normal update (stageRules, hooks); refused / returned → one Telegram alert; each step = a line in managerNote (also the
+  normal update (stageRules, hooks); refused / returned → one Telegram alert; a waybill NP still has no parcel for (code 1) a day after NP's DateCreated → one
+  alert «Посилку ще не передано Новій Пошті»; each step = a line in managerNote (also the
   alert's dedupe). Latin names → Cyrillic for the waybill (lib/checkout/npName). Tests: tests/int/npAutoStatus, npName.
 
 - Delivery price on the method pills (2026-12-20): checkout «Спосіб доставки» shows under each name «≈ 75 ₴» (Nova

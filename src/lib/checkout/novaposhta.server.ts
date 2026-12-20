@@ -259,6 +259,13 @@ export type Track = {
   stage: 'new' | 'way' | 'ready' | 'good' | 'bad'
   until: string
   place: string
+  /** When the waybill was made (NP «DateCreated», read as UTC — hours off, fine for «a day later»), ms or 0. */
+  created: number
+}
+/** «18-05-2026 11:16:59» → ms (0 when NP sent nothing readable). */
+const npDate = (s?: string) => {
+  const m = /^(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/.exec(s ?? '')
+  return m ? Date.UTC(+m[3]!, +m[2]! - 1, +m[1]!, +m[4]!, +m[5]!) : 0
 }
 const STAGE = (code: unknown): Track['stage'] => {
   const c = Number(code)
@@ -288,6 +295,7 @@ export async function trackParcels(list: { ttn: string; phone?: string | null }[
     StatusCode?: string | number
     DateReturnCargo?: string
     WarehouseRecipient?: string
+    DateCreated?: string
   }>('TrackingDocument', 'getStatusDocuments', {
     Documents: todo
       .slice(0, 100)
@@ -299,6 +307,7 @@ export async function trackParcels(list: { ttn: string; phone?: string | null }[
       stage: STAGE(d.StatusCode),
       until: d.DateReturnCargo || '',
       place: d.WarehouseRecipient || '',
+      created: npDate(d.DateCreated),
     }
     tracks.set(d.Number, { at: Date.now(), value })
     out[d.Number] = value

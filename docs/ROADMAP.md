@@ -18,7 +18,8 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 
 **Nova Poshta statuses (user 2026-12-15: «де позначати, що відправив, чи воно саме оновить статус?»).**
 - [x] Hourly «Отримане» from NP tracking + Telegram alert on refusal / return (lib/checkout/npAutoStatus.server; user: «так»).
-- [ ] Maybe: mark orders on the list whose parcel NP still hasn't received a day after the ТТН (NP code 1).
+- [x] 2026-12-20 A parcel NP still hasn't received a day after the ТТН (code 1) → one Telegram alert + a note line
+  (hourly run; tests/int/npAutoStatus). Ukrposhta price estimate waits for a client with an Ukrposhta contract (API token).
 
 **Load test of the live shop (user 2026-12-16: «чи витримає 100 / 1000 відвідувачів? клієнту одразу 2 ядра?»).**
 - [x] Night 2026-12-17: 1 core holds ~15 requests / s with 0 errors (≈150–400 people browsing at once), stops at 50

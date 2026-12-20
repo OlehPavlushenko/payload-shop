@@ -1,8 +1,10 @@
 // lib/checkout/npAutoStatus.server — «Отримане» from Nova Poshta tracking: received → completed (once), refused → one
-// alert and a note (not repeated), an unpaid card order is never completed. NP, Telegram and Payload are stand-ins. Vitest.
+// alert and a note (not repeated), a parcel NP hasn't got a day after the waybill → one alert, an unpaid card order is never completed. NP, Telegram and Payload are stand-ins. Vitest.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const track = vi.hoisted(() => ({ map: {} as Record<string, { stage: string; status: string }> }))
+const track = vi.hoisted(() => ({
+  map: {} as Record<string, { stage: string; status: string; created?: number }>,
+}))
 const sent = vi.hoisted(() => ({ alerts: [] as string[] }))
 vi.mock('@/lib/checkout/novaposhta.server', () => ({ trackParcels: async () => track.map }))
 vi.mock('@/lib/checkout/drafts.server', () => ({ siteUrl: () => 'https://shop.test' }))
@@ -50,14 +52,30 @@ describe('npTrackingRun', () => {
       '333': { stage: 'way', status: 'Прямує до міста' },
     }
     const p = fakePayload(orders)
-    expect(await npTrackingRun(p)).toEqual({ checked: 3, received: 1, refused: 1 })
+    expect(await npTrackingRun(p)).toEqual({ checked: 3, received: 1, refused: 1, waiting: 0 })
     expect(orders[0]!.status).toBe('completed')
     expect(String(orders[0]!.managerNote)).toContain('«Отримане» автоматично')
     expect(orders[1]!.status).toBe('shipped')
     expect(orders[2]!.status).toBe('shipped')
     expect(sent.alerts).toHaveLength(1)
     // The next hour: the refusal is noted, no second alert
-    expect(await npTrackingRun(p)).toEqual({ checked: 2, received: 0, refused: 0 })
+    expect(await npTrackingRun(p)).toEqual({ checked: 2, received: 0, refused: 0, waiting: 0 })
+    expect(sent.alerts).toHaveLength(1)
+  })
+
+  it('alerts once when NP still has no parcel a day after the waybill', async () => {
+    const orders = [order(6, '666'), order(7, '777')]
+    track.map = {
+      '666': { stage: 'new', status: 'Створено', created: Date.now() - 30 * 3600_000 },
+      '777': { stage: 'new', status: 'Створено', created: Date.now() - 2 * 3600_000 },
+    }
+    const p = fakePayload(orders)
+    expect(await npTrackingRun(p)).toMatchObject({ waiting: 1 })
+    expect(sent.alerts).toEqual(['Посилку ще не передано Новій Пошті — №1006'])
+    expect(String(orders[0]!.managerNote)).toContain('ще не отримала посилку 666')
+    expect(orders[1]!.managerNote).toBeUndefined()
+    // The next hour: noted, no second alert
+    expect(await npTrackingRun(p)).toMatchObject({ waiting: 0 })
     expect(sent.alerts).toHaveLength(1)
   })
 
@@ -74,6 +92,7 @@ describe('npTrackingRun', () => {
       checked: 0,
       received: 0,
       refused: 0,
+      waiting: 0,
     })
   })
 })
