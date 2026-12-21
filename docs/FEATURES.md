@@ -200,6 +200,10 @@
 - «Швидкий перегляд» (the card's eye on desktop, «Обрати варіант» for products with variants): components/ProductCard
   QuickView (the window), useQuickView (loads the product and variants in stock, starts on the card's colour, choice,
   quantity, «У кошик»), quickViewKit (pure). Check: smoke quickview.spec (eye → «Більше» → «У кошик» → drawer at 2).
+- Comparison /compare (up to 4 products, «Лише відмінності», a compact row pinned under the header on desktops):
+  components/compare (store in localStorage, CompareButton / CompareCardToggle / CompareBar), app/(app)/compare
+  (page, CompareTable, CompareParts). Check: smoke compare.spec (desktop + phone: pick 2 → «Порівняти (2)» → table,
+  only differences, «×»).
 - Reviews: collection Reviews (pending → approved, reply, verified by an order with the email), POST /next/reviews
   (lib/reviews.server, 5/hour per IP, Telegram alert); products.ratingAvg/ratingCount recounted by hooks;
   components/reviews (Stars, ProductReviews #reviews, ReviewForm); stars on ProductCard and under the product title.

@@ -6,11 +6,12 @@
 // picked in the browser; an empty list gets a way back to the catalogue. Desktops: the top-left cell holds the
 // count and «Лише відмінності»; once the product cards scroll under the header, a compact row of the products
 // (photo, title, price) sticks under it, in the same columns, so a row far down still says whose value it is. Uses the ecommerce plugin's useCart,
-// components/compare/store, components/Cart (announceCartAdd), PriceTag, Stars.
+// components/compare/store, components/Cart (announceCartAdd) and ./CompareParts (the empty state, the switch, a
+// product's column head, the pinned row).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { ArrowRightLeft, Plus, X } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
@@ -18,25 +19,18 @@ import { toast } from '@/lib/toast'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { compareHref, getCompare, removeFromCompare, useCompare } from '@/components/compare/store'
-import { PriceTag } from '@/components/product/PriceTag'
-import { formatUAH } from '@/lib/currency'
-import { Stars } from '@/components/reviews/Stars'
 import { cn } from '@/utilities/cn'
-import { sizedImage } from '@/utilities/sizedImage'
 
-export type CompareColumn = {
-  id: number
-  slug: string
-  title: string
-  image: string | null
-  price: number
-  old: number | null
-  variants: boolean
-  inStock: boolean
-  rating: number
-  reviews: number
-}
-export type CompareRow = { group: string; label: string; values: string[] }
+import {
+  CompareEmpty,
+  type CompareColumn,
+  type CompareRow,
+  DiffSwitch,
+  PinnedRow,
+  ProductHead,
+} from './CompareParts'
+
+export type { CompareColumn, CompareRow } from './CompareParts'
 
 // The first column while the table scrolls sideways (phones): the page colour, also over the gutter on its left so
 // nothing shows through there; desktops don't scroll it, no background
@@ -95,28 +89,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
     if (items.length) router.replace(compareHref(items), { scroll: false })
   }, [columns.length, router])
 
-  if (!columns.length) {
-    return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-muted text-heading">
-          <ArrowRightLeft className="size-6" />
-        </span>
-        <h2 className="text-xl font-semibold text-heading">
-          {picked.length ? 'Відкриваємо…' : 'Тут поки порожньо'}
-        </h2>
-        <p className="text-muted-foreground">
-          Натисніть «Порівняти» на картці або сторінці товару — до 4 товарів, і вони зʼявляться тут
-          поруч.
-        </p>
-        <Link
-          className="inline-flex h-11 items-center rounded-(--btn-radius) bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover"
-          href="/shop"
-        >
-          До каталогу
-        </Link>
-      </div>
-    )
-  }
+  if (!columns.length) return <CompareEmpty opening={picked.length > 0} />
 
   const remove = (id: number) => {
     removeFromCompare(id)
@@ -152,30 +125,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
   const diffSwitch =
     // Only when some row is the same for all (otherwise it would hide nothing)
     columns.length > 1 && rows.some((r) => !differs(r)) ? (
-      <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-heading">
-        <input
-          checked={onlyDiff}
-          className="peer sr-only"
-          onChange={() => setOnlyDiff(!onlyDiff)}
-          role="switch"
-          type="checkbox"
-        />
-        <span
-          aria-hidden
-          className={cn(
-            'relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-            onlyDiff ? 'bg-primary' : 'bg-border',
-          )}
-        >
-          <span
-            className={cn(
-              'absolute top-0.75 left-0.75 size-4.5 rounded-full bg-background shadow transition-transform',
-              onlyDiff && 'translate-x-4',
-            )}
-          />
-        </span>
-        Лише відмінності
-      </label>
+      <DiffSwitch onlyDiff={onlyDiff} toggle={() => setOnlyDiff(!onlyDiff)} />
     ) : null
   const empty = (key: string, cls: string) =>
     Array.from({ length: free }, (_, i) => (
@@ -195,60 +145,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
       )}
 
       <div className="-mx-[clamp(1rem,4vw,3rem)] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-2 lg:mx-0 lg:overflow-visible lg:px-0">
-        {/* Desktops: the products in a compact row under the header once their cards have scrolled away (no height
-            of its own: nothing moves when it shows) */}
-        {wide && (
-          <div
-            aria-hidden={!pinned}
-            className="sticky z-20 h-0"
-            style={{ top: 'calc(var(--sticky-top, 16px) - 16px)' }}
-          >
-            <div
-              className={cn(
-                'grid border-b bg-background/95 shadow-[0_10px_24px_-18px_rgb(0_0_0/0.35)] backdrop-blur transition-[opacity,translate] duration-200',
-                pinned
-                  ? 'translate-y-0 opacity-100'
-                  : 'pointer-events-none -translate-y-2 opacity-0',
-              )}
-              inert={!pinned}
-              style={{ gridTemplateColumns: colsDesk }}
-            >
-              <div className="flex items-center py-2.5 pr-3 text-xs text-muted-foreground">
-                {columns.length} з 4
-              </div>
-              {columns.map((c) => (
-                <Link
-                  className="flex min-w-0 items-center gap-3 border-l px-4 py-2.5 hover:text-primary"
-                  href={`/products/${c.slug}`}
-                  key={c.id}
-                >
-                  {c.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      alt=""
-                      className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary object-cover xl:block"
-                      src={sizedImage(c.image, 128)}
-                    />
-                  ) : (
-                    <span className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary xl:block" />
-                  )}
-                  <span className="grid min-w-0">
-                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-heading">
-                      {c.title.replace(/(\d)-(?=\d)/g, '$1‑')}
-                    </span>
-                    <span className="text-sm text-heading tabular-nums">
-                      {c.variants ? 'від ' : ''}
-                      {formatUAH(c.price)}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-              {Array.from({ length: free }, (_, i) => (
-                <div className="border-l" key={`pin${i}`} />
-              ))}
-            </div>
-          </div>
-        )}
+        {wide && <PinnedRow cols={colsDesk} columns={columns} free={free} pinned={pinned} />}
         <div
           className="grid min-w-max lg:min-w-0"
           role="table"
@@ -264,77 +161,13 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
             )}
           </div>
           {columns.map((c) => (
-            <div
-              className="relative flex flex-col gap-2 border-l px-4 pb-5"
+            <ProductHead
+              adding={adding === c.id}
+              c={c}
               key={c.id}
-              role="columnheader"
-            >
-              <button
-                aria-label={`Прибрати: ${c.title}`}
-                className="absolute top-2 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-card text-muted-foreground shadow-sm hover:text-heading"
-                onClick={() => remove(c.id)}
-                type="button"
-              >
-                <X className="size-4" />
-              </button>
-              <Link
-                className="block aspect-square overflow-hidden rounded-lg bg-secondary"
-                href={`/products/${c.slug}`}
-              >
-                {c.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    alt={c.title}
-                    className="size-full object-cover"
-                    src={sizedImage(c.image, 384)}
-                  />
-                )}
-              </Link>
-              <Link
-                className="line-clamp-2 min-h-10 text-[15px] leading-5 font-semibold text-heading hover:text-primary"
-                href={`/products/${c.slug}`}
-              >
-                {c.title}
-              </Link>
-              <PriceTag
-                compareAt={c.old}
-                prefix={c.variants ? 'від' : undefined}
-                price={c.price}
-                size="md"
-              />
-              <span className="flex min-h-5 items-center gap-1.5 text-xs text-muted-foreground">
-                {c.reviews > 0 ? (
-                  <>
-                    <Stars size={13} value={c.rating} />{' '}
-                    {c.rating.toLocaleString('uk-UA', { maximumFractionDigits: 1 })} · {c.reviews}
-                  </>
-                ) : (
-                  'Ще без відгуків'
-                )}
-              </span>
-              {c.variants ? (
-                <Link
-                  className="inline-flex h-10 items-center justify-center rounded-(--btn-radius) border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary"
-                  href={`/products/${c.slug}`}
-                >
-                  Обрати варіант
-                </Link>
-              ) : (
-                <button
-                  className="relative inline-flex h-10 items-center justify-center rounded-(--btn-radius) bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
-                  disabled={!c.inStock || adding === c.id}
-                  onClick={() => add(c)}
-                  type="button"
-                >
-                  <span className={adding === c.id ? 'invisible' : undefined}>
-                    {c.inStock ? 'У кошик' : 'Немає в наявності'}
-                  </span>
-                  {adding === c.id && (
-                    <span className="absolute inset-0 grid place-items-center">Додаємо…</span>
-                  )}
-                </button>
-              )}
-            </div>
+              onAdd={() => add(c)}
+              onRemove={() => remove(c.id)}
+            />
           ))}
           {Array.from({ length: free }, (_, i) => (
             <div className="border-l px-4 pb-5 max-lg:hidden" key={`add${i}`}>
