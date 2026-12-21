@@ -38,3 +38,5 @@ paths:
 - Nova Poshta: names in Cyrillic (lib/checkout/npName), «Створити ТТН» sets «Відправлене»; no ТТН / «Відправлене» /
   «Отримане» before a card / bank / prepay order's money.
 - Every rule about money / stock / status gets a vitest in the same commit; checkout changes → /check with smoke.
+- Refactoring lib/discounts: run scripts/discounts-golden.ts (87 carts on a copy in data/smoke) before and after —
+  the two JSON files must be identical.
