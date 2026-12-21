@@ -5,18 +5,19 @@
 // and shown in place — the drop line is an inset shadow, so nothing moves while dragging. «Упорядкувати меню як у
 // дереві» rebuilds the dropdowns of menu items that keep their own list (POST /api/categories/tree/sync-menu); the
 // others follow the tree by themselves (lib/menuFromTree.server). Read-only without canEdit.
-// Uses @payloadcms/ui toast, lucide icons, the shared admin styles (ui/controls via OrdersList) and ./index.scss.
+// Row pieces and the «Бренди» / «Добірки» tabs are in ./Parts. Uses @payloadcms/ui toast, lucide icons, the shared
+// admin styles (ui/controls via OrdersList) and ./index.scss.
 'use client'
 
-import { pluralUk } from '@/lib/plural'
 import { toast } from '@payloadcms/ui'
-import { ArrowDown, ArrowUp, ExternalLink, GripVertical } from 'lucide-react'
+import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
 
 import type { CatNode } from '@/lib/categories/tree.server'
 import { api } from '@/utilities/api'
 import { askConfirm } from '@/components/admin/ui/askConfirm'
+import { BrandsTab, CollectionsTab, Count, EDIT, goods, MenuBadge, SiteLink, Thumb } from './Parts'
 
 export type Tab = 'catalog' | 'brands' | 'collections'
 
@@ -25,74 +26,13 @@ const TAB_LABEL: Record<Tab, string> = {
   brands: 'Бренди',
   collections: 'Добірки',
 }
-const EDIT = (id: number) => `/admin/collections/categories/${id}`
 const byOrder = (a: CatNode, b: CatNode) =>
   (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.title.localeCompare(b.title, 'uk')
-
-const goods = (n: number) => `${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}`
 
 const post = (path: string, body: object) =>
   api<{ ok: true; message?: string; [k: string]: unknown }>(`/api/categories/tree/${path}`, body, {
     fallback: 'Не вдалося зберегти',
   })
-
-function Thumb({ n, logo = false }: { n: CatNode; logo?: boolean }) {
-  return n.image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      alt=""
-      className={`cat-tree__thumb${logo ? ' is-logo' : ''}`}
-      loading="lazy"
-      src={n.image}
-    />
-  ) : (
-    <span aria-hidden className="cat-tree__thumb is-empty">
-      {n.title.slice(0, 1)}
-    </span>
-  )
-}
-
-function Count({ n }: { n: CatNode }) {
-  return (
-    <span
-      className="cat-tree__count"
-      title={
-        n.live !== n.products ? `${n.products - n.live} — чернетки, на сайті не видно` : undefined
-      }
-    >
-      {goods(n.products)}
-      {n.live !== n.products && <small> · на сайті {n.live}</small>}
-    </span>
-  )
-}
-
-function MenuBadge({ n }: { n: CatNode }) {
-  if (n.menu === 'top') return <span className="op-badge op-badge--good">У верхньому меню</span>
-  if (n.menu === 'sub') return <span className="op-badge op-badge--good">У меню</span>
-  return (
-    <span
-      className="op-badge op-badge--warn"
-      title="На сайті сторінка є, але в шапці посилання на неї немає"
-    >
-      Немає в меню
-    </span>
-  )
-}
-
-function SiteLink({ n }: { n: CatNode }) {
-  return (
-    <a
-      aria-label={`«${n.title}» на сайті`}
-      className="cat-tree__site"
-      href={n.href}
-      rel="noreferrer"
-      target="_blank"
-      title="Відкрити на сайті"
-    >
-      <ExternalLink aria-hidden size={15} />
-    </a>
-  )
-}
 
 type Over = { id: number; pos: 'before' | 'after' | 'into' } | null
 
@@ -430,65 +370,9 @@ export function TreeClient({
         </>
       )}
 
-      {tab === 'brands' && (
-        <>
-          <p className="cat-tree__note">
-            <span>
-              Бренд — сторінка /brands/… і пункт у фільтрі «Бренд». Логотип — поле «Зображення»
-              бренду.
-            </span>
-          </p>
-          <ul className="cat-tree__brands">
-            {brands.filter(hit).map((b) => (
-              <li key={b.id}>
-                <a className="cat-tree__brand" href={EDIT(b.id)}>
-                  <Thumb logo n={b} />
-                  <b>{b.title}</b>
-                  <Count n={b} />
-                </a>
-                <SiteLink n={b} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {tab === 'brands' && <BrandsTab brands={brands.filter(hit)} />}
 
-      {tab === 'collections' && (
-        <>
-          <p className="cat-tree__note">
-            <span>
-              Добірка — набір товарів поза меню: хіти, новинки, набори, лендинг. Її показують блоки
-              на сторінках («Список товарів», «Карусель») або посилання.
-            </span>
-          </p>
-          <div className="orders-list__card">
-            <ul className="cat-tree__kids is-flat">
-              {sets.filter(hit).map((c) => (
-                <li className="cat-tree__row" key={c.id}>
-                  <Thumb n={c} />
-                  <a className="cat-tree__title" href={EDIT(c.id)}>
-                    {c.title}
-                  </a>
-                  <span className="cat-tree__uses">
-                    {c.landing && <span className="op-badge op-badge--good">Власна сторінка</span>}
-                    {c.usedOn.map((t) => (
-                      <span className="op-badge op-badge--muted" key={t}>
-                        Блок: {t}
-                      </span>
-                    ))}
-                    {c.menu && <span className="op-badge op-badge--good">У меню</span>}
-                    {!c.landing && !c.usedOn.length && !c.menu && (
-                      <span className="op-badge op-badge--warn">Ніде не використовується</span>
-                    )}
-                  </span>
-                  <Count n={c} />
-                  <SiteLink n={c} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
-      )}
+      {tab === 'collections' && <CollectionsTab sets={sets.filter(hit)} />}
     </>
   )
 }
