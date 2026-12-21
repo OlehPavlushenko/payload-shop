@@ -288,6 +288,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     CartSets 445 → 207 + Cart/CartSetCard (set card, partial-set hint); bundle smoke checks the card (52/52).
     CatalogView 467 → 386 + lib/catalog/cards.server (the cards' query) + faqText.server; 20 catalogue pages byte-equal.
     CheckoutPage 477 → 367 + checkout/ContactStep (step 1); smoke tests written first on the old code: the POST body and «empty form not sent» (54/54).
+    filters/ProductFilters 412 → 251 + filters/QuickChips (the one-tap row and useQuickChips); 18 catalogue / search pages byte-equal (54/54).
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
