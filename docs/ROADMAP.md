@@ -300,6 +300,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     quiz/QuizClient 493 → 261 + QuizResult (answer chips, result, e-mail offer); quiz DOM (start, question, result; desktop + phone) identical; page-builder smoke counts home blocks once they stop streaming in (was flaky 11 vs 12), 58/58.
     blocks/Stories/StoriesClient 469 → 174 + Viewer (full-screen story, product chips); stories row + open viewer + next story DOM identical (desktop + phone), 58/58.
     blocks/HeroSlider/Component.client 465 → 330 + Parts (SlidePicture, the «slide» track, controls); hero DOM (first paint, next, dot 1; desktop + phone) identical, moved JSX identical, 58/58.
+    SearchPanel/PanelBody 453 → 206 + Parts (groups, highlight, product rows, chips, skeletons, category photos, «all results»); panel DOM (empty, query, typo, sentence, not found; desktop + phone) identical, 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
