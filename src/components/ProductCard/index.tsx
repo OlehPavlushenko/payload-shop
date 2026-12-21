@@ -134,7 +134,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
           aria-label={product.title}
           className={cn(
             'relative block aspect-square overflow-hidden rounded-lg bg-muted',
-            feature && 'sm:aspect-[16/10] md:aspect-auto md:min-h-[320px] md:flex-1',
+            feature && 'sm:aspect-16/10 md:aspect-auto md:min-h-80 md:flex-1',
           )}
           href={href}
         >
@@ -323,7 +323,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
                 {/* The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 rounded-[8px] bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-focus-visible/sw:translate-y-0 group-has-focus-visible/sw:opacity-100"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 rounded-tight bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-focus-visible/sw:translate-y-0 group-has-focus-visible/sw:opacity-100"
                 >
                   {sw.label}
                   <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-heading" />
@@ -385,7 +385,7 @@ function Tip({ text }: { text: string }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute top-1/2 right-full mr-2 hidden -translate-y-1/2 rounded-[8px] bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-opacity group-hover/add:opacity-100 group-focus-visible/add:opacity-100 [@media(hover:hover)]:block"
+      className="pointer-events-none absolute top-1/2 right-full mr-2 hidden -translate-y-1/2 rounded-tight bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-opacity group-hover/add:opacity-100 group-focus-visible/add:opacity-100 [@media(hover:hover)]:block"
     >
       {text}
     </span>

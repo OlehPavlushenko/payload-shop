@@ -257,7 +257,7 @@ export function BoughtTogether({
                       {r.variants && (
                         <select
                           aria-label={`Варіант: ${r.title}`}
-                          className="h-8 w-auto max-w-full rounded-[8px] border border-input bg-card px-2 text-base text-heading outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-8 sm:text-xs"
+                          className="h-8 w-auto max-w-full rounded-tight border border-input bg-card px-2 text-base text-heading outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-8 sm:text-xs"
                           onChange={(e) =>
                             setChosen((c) => ({ ...c, [r.product]: Number(e.target.value) }))
                           }

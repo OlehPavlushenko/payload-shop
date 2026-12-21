@@ -136,7 +136,7 @@ export function SetCard({
               <li className="flex items-center gap-3 py-2" key={`${r.index}-${r.line.product.id}`}>
                 <Link
                   aria-hidden
-                  className="relative size-10 shrink-0 overflow-hidden rounded-[8px] bg-secondary"
+                  className="relative size-10 shrink-0 overflow-hidden rounded-tight bg-secondary"
                   href={href}
                   tabIndex={-1}
                 >

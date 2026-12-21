@@ -288,6 +288,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Small parts (tooltips, cart thumbnails, steppers) keep 8 px whatever the theme's radius: rounded-tight */
+  --radius-tight: 8px;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

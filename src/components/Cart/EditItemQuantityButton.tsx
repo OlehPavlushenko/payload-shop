@@ -35,7 +35,7 @@ export function EditItemQuantityButton({ type, item }: { item: CartItem; type: '
     <button
       aria-label={type === 'plus' ? 'Збільшити кількість' : 'Зменшити кількість'}
       className={cn(
-        'relative flex h-full w-9 flex-none items-center justify-center rounded-[8px] after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[""] text-heading transition-colors outline-none',
+        'relative flex h-full w-9 flex-none items-center justify-center rounded-tight after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[""] text-heading transition-colors outline-none',
         'hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40',
       )}
       disabled={disabled || isLoading}
