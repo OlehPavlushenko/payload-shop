@@ -10,7 +10,10 @@ test('compare: pick two products, see them side by side, only differences, remov
   // desktops with a mouse)
   await page.goto('/shop')
   const links = page.getByRole('main').locator('article a[href^="/products/"]')
+  // evaluateAll does not wait: the cards first
+  await expect(links.first()).toBeVisible()
   const hrefs = [...new Set(await links.evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))]
+  expect(hrefs.length).toBeGreaterThanOrEqual(2)
   const titles: string[] = []
   for (const href of hrefs.slice(0, 2)) {
     await page.goto(href)
