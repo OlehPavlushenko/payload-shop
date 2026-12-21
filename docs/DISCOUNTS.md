@@ -30,7 +30,7 @@
 
 | Що | Де |
 |---|---|
-| Промокод на все замовлення: відсоток, фіксована сума або безкоштовна доставка. Мінімальна сума, дати, ліміт використань, «один раз на покупця» (телефон / email), «тільки для пошти» (особисті коди колеса) | `collections/Discounts.ts`, `lib/discount.ts`, `lib/discount.server.ts` |
+| Промокод на все замовлення: відсоток, фіксована сума або безкоштовна доставка. Мінімальна сума, дати, ліміт використань, «один раз на покупця» (телефон / email), «тільки для пошти» (особисті коди колеса) | `collections/Discounts/`, `lib/discount.ts`, `lib/discount.server.ts` |
 | «Більше — вигідніше»: автоматично, за кількість одного товару | `lib/quantityBreaks.ts` |
 | «Збери свій набір»: автоматично, за набір із конструктора | `lib/bundles*.ts` |
 | Стара ціна (розпродаж) | `compareAtPriceInUAH` |
@@ -439,7 +439,7 @@ Collagen Active 1 329 × 3 = 3 987,00:
 - рушій: `src/lib/discounts/engine.ts` (чиста функція), тести `pnpm test:discounts` (`tests/discounts`: П1–П11 до копійки, повернення, розкладка в чеку, 1 000 випадкових кошиків);
 - сервер: `lib/discounts/server.ts` (ціни з бази, кандидати, перевірки коду, вбудовані знижки), `lib/discounts/lineValues.ts` (збережена розкладка для повернень, чеків і підсумків);
 - вітрина: `POST /next/cart/price` → `components/Discount/useCartPricing` (кошик і оформлення), бейджі — `lib/discounts/promoBadges(.server)`;
-- адмінка: `collections/Discounts.ts` (шаблони, вкладки «Коди», «Перевірка», «Результати», версії), `collections/DiscountCodes.ts`, `lib/discounts/adminEndpoints.ts`, `components/admin/Discounts/*`;
+- адмінка: `collections/Discounts/` (index — колекція, template — шаблони й перевірка, fields — вкладка «Знижка»; вкладки «Коди», «Перевірка», «Результати», версії), `collections/DiscountCodes.ts`, `lib/discounts/adminEndpoints.ts`, `components/admin/Discounts/*`;
 - демо: `scripts/lib/demo-discounts.ts` (у `pnpm seed:demo`).
 
 Що відрізняється від тексту вище:

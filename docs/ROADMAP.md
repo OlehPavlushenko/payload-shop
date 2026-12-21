@@ -310,6 +310,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     lib/feeds.server 488 → 301 + feeds/writers (Google / Meta RSS, YML for Rozetka and Prom, Hotline); all 5 feeds byte-identical old vs new (fresh DB copy each), smoke 58/58.
     lib/suppliers/sync.server 483 → 175 + plan.server (matching, prices, held jumps, missing, new drafts) + kit (types, normalising, retailPrice); supplier test got whole-plan snapshots on the old code (incl. markup «.99», name match, variants, new drafts, no-price rows), identical, int 214/214, smoke 58/58.
     lib/reviewAsk.server 425 → 310 + reviewPage.server (signed link, «Отримане» hook, the order behind a link, the page data); re-exported; scripts/review-ask-check.ts 16/16 on the old and the new code, int 214/214, smoke 58/58.
+    collections/Discounts.ts 674 → Discounts/ index 191 + template (templateOf, is, checkFilled, followTemplate) + fields (the «Знижка» tab); generated types and DB schema identical, moved code verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
