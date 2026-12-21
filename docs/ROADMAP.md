@@ -297,6 +297,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     InfoVisual 718 → index 76 + ShopVisuals (delivery, payment, chat) + MakerVisuals (partner, factory, quality, sprout) + DataVisuals (range, brands) + kit; 6 info pages byte-equal (56/56).
     Chat/ChatWindow 553 → 369 + useChat (state, polling, start / send / rate); new smoke chat.spec written on the old code, chat DOM byte-equal (form, errors, thread; desktop + phone), 58/58.
     subscription/SubscriptionManage 605 → 324 + SubscriptionParts (next delivery, cancel flow; state stays in the page); subscription smoke extended on the old code (pause → resume → cancel with a reason), moved JSX identical, 58/58.
+    quiz/QuizClient 493 → 261 + QuizResult (answer chips, result, e-mail offer); quiz DOM (start, question, result; desktop + phone) identical; page-builder smoke counts home blocks once they stop streaming in (was flaky 11 vs 12), 58/58.
+    blocks/Stories/StoriesClient 469 → 174 + Viewer (full-screen story, product chips); stories row + open viewer + next story DOM identical (desktop + phone), 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
@@ -857,5 +859,3 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   so the common code still updates cleanly.
 - **Versions**: patch updates monthly (security), Payload minor versions after a week of others using them,
   majors (Payload 4, Next 17) planned as a project.
-
-    quiz/QuizClient 493 → 261 + QuizResult (answer chips, result, e-mail offer); quiz DOM (start, question, result; desktop + phone) identical; page-builder smoke counts home blocks once they stop streaming in (was flaky 11 vs 12), 58/58.
