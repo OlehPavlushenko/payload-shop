@@ -250,6 +250,8 @@
   chat.linkChatReplies; idempotent by chat:message) or in «Клієнти → Чати» (components/admin/ChatPanel). Bot guards:
   honeypot, ≥2 s fill, rate limits, no links first, Turnstile if TURNSTILE_* set. Settings: Footer → contact
   button → chat. AI seam: lib/chat/ai.server (returns null).
+  The window: ChatWindow (view) + useChat (state, polling, start / send / rate). Check: smoke chat.spec (desktop +
+  phone: empty «Почати чат» marks the fields, a wrong contact is marked on leaving, a filled form starts the thread).
 - Recommendations (lib/recommendations.server; «Для вас» block = blocks/ForYou + /next/for-you forYouIDs, browser history only): cart carousel = CheckoutSettings «Рекомендації → Кошик» (else hits; GET
   /next/cart/recommend); «Часто купують разом» = product «Купують разом» → co-purchases from orders (cached, tag
   `recommendations`) → «Схожі товари» → same category; checkout «Додати до замовлення» (components/checkout/CheckoutAddons).

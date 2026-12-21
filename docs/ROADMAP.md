@@ -295,6 +295,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     search/page 503 → 358 + lib/search/results.server (matches, filters' data, the page of cards); 10 search pages byte-equal (56/56).
     blocks/ShortVideos client 705 → 362 + Viewer (the <dialog>) + kit (shapes, constants); home «Відео» row + viewer DOM byte-equal (56/56).
     InfoVisual 718 → index 76 + ShopVisuals (delivery, payment, chat) + MakerVisuals (partner, factory, quality, sprout) + DataVisuals (range, brands) + kit; 6 info pages byte-equal (56/56).
+    Chat/ChatWindow 553 → 369 + useChat (state, polling, start / send / rate); new smoke chat.spec written on the old code, chat DOM byte-equal (form, errors, thread; desktop + phone), 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
