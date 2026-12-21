@@ -11,7 +11,8 @@
 // variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. The stock column
 // counts as a change to what was loaded (an order placed meanwhile isn't undone). Unsaved changes are flagged (a note,
 // «leave the page?» on reload and on admin links) and saved by «Опублікувати» too: ./bridge lets components/admin/ProductPublish
-// save the table first. Uses @payloadcms/ui (useDocumentInfo, toast) and the shared admin controls (ui/controls.scss).
+// save the table first. The options, the «Для всіх» row and the table are in ./Parts. Uses @payloadcms/ui
+// (useDocumentInfo, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { toast, useDocumentInfo, useForm, useFormFields } from '@payloadcms/ui'
@@ -21,14 +22,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { askConfirm } from '@/components/admin/ui/askConfirm'
 import { leaving, useLeaveQuietly } from '@/components/admin/ui/useLeaveQuietly'
 import { api } from '@/utilities/api'
-import { duplicateSkus, isDuplicateSku, optionCodes, skuBase, suggestSku } from '@/lib/variantSku'
+import { duplicateSkus, optionCodes, skuBase, suggestSku } from '@/lib/variantSku'
 
 import { variantsBridge, type ProductFromVariants } from './bridge'
+import { FillRow, OptionsEditor, VariantsTable, type Option } from './Parts'
 import { keyOf, VariantsReadOnly, type Cell } from './ReadOnly'
 import '../ui/controls.scss'
 import './index.scss'
 
-type Option = { name: string; values: string[] }
 type Variant = {
   values: string[]
   price: number
@@ -304,96 +305,18 @@ export const VariantsEditor: React.FC = () => {
         </p>
       </div>
 
-      {options.map((o, i) => (
-        <div className="variants-editor__option" key={i}>
-          <input
-            aria-label="Назва опції"
-            className="op-input variants-editor__name"
-            onChange={(e) => setOption(i, { name: e.target.value })}
-            placeholder="Напр. Об’єм"
-            value={o.name}
-          />
-          <div className="variants-editor__values">
-            {o.values.map((v) => (
-              <span className="variants-editor__chip" key={v}>
-                {v}
-                <button
-                  aria-label={`Прибрати ${v}`}
-                  onClick={() => setOption(i, { values: o.values.filter((x) => x !== v) })}
-                  type="button"
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-            <input
-              aria-label="Нове значення"
-              className="op-input variants-editor__add"
-              onBlur={() => addValue(i)}
-              onChange={(e) => setDrafts((d) => ({ ...d, [i]: e.target.value }))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ',') {
-                  e.preventDefault()
-                  addValue(i)
-                }
-              }}
-              placeholder="+ значення, Enter"
-              value={drafts[i] ?? ''}
-            />
-          </div>
-          <button
-            className="op-mini"
-            onClick={() => setOptions((x) => x.filter((_, j) => j !== i))}
-            type="button"
-          >
-            прибрати опцію
-          </button>
-        </div>
-      ))}
-      {options.length < 3 && (
-        <button
-          className="op-btn"
-          onClick={() => setOptions((x) => [...x, { name: '', values: [] }])}
-          type="button"
-        >
-          + Додати опцію (розмір, колір, об’єм…)
-        </button>
-      )}
+      <OptionsEditor
+        addValue={addValue}
+        drafts={drafts}
+        options={options}
+        setDrafts={setDrafts}
+        setOption={setOption}
+        setOptions={setOptions}
+      />
 
       {rows.length > 0 && (
         <>
-          <div className="variants-editor__fill">
-            <span className="op-muted">Для всіх:</span>
-            <input
-              aria-label="Ціна для всіх, ₴"
-              className="op-input"
-              id="variants-fill-price"
-              inputMode="decimal"
-              onChange={(e) => setFill((f) => ({ ...f, price: e.target.value }))}
-              placeholder="ціна, ₴"
-              value={fill.price}
-            />
-            <input
-              aria-label="Стара ціна для всіх, ₴"
-              className="op-input"
-              inputMode="decimal"
-              onChange={(e) => setFill((f) => ({ ...f, compareAt: e.target.value }))}
-              placeholder="стара ціна, ₴"
-              value={fill.compareAt}
-            />
-            <input
-              aria-label="Залишок для всіх"
-              className="op-input"
-              inputMode="numeric"
-              onChange={(e) => setFill((f) => ({ ...f, inventory: e.target.value }))}
-              placeholder="залишок, шт."
-              value={fill.inventory}
-            />
-            {/* Always a live button (a pale disabled one read as an empty box): nothing typed → the cursor goes to the price */}
-            <button className="op-btn" onClick={applyFill} type="button">
-              Застосувати до всіх
-            </button>
-          </div>
+          <FillRow applyFill={applyFill} fill={fill} setFill={setFill} />
           {/* Always in place (hidden, not removed): the table doesn't jump when a link is used and goes */}
           <div className="variants-editor__tools">
             <button
@@ -414,89 +337,13 @@ export const VariantsEditor: React.FC = () => {
               заповнити порожні артикули
             </button>
           </div>
-          <div className="variants-editor__scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Продається</th>
-                  <th>Варіант</th>
-                  <th>Ціна, ₴</th>
-                  <th>Стара ціна, ₴</th>
-                  <th>Залишок</th>
-                  <th>Артикул</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((values) => {
-                  const c = cell(values)
-                  return (
-                    <tr className={c.active ? '' : 'is-off'} key={keyOf(values)}>
-                      <td data-label="Продається">
-                        <label className="variants-editor__sold">
-                          <input
-                            aria-label="Продається"
-                            checked={c.active}
-                            onChange={(e) => setCell(values, { active: e.target.checked })}
-                            type="checkbox"
-                          />
-                          <span>Продається</span>
-                        </label>
-                      </td>
-                      <td className="variants-editor__label" data-label="Варіант">
-                        {values.join(' / ')}
-                      </td>
-                      <td data-label="Ціна, ₴">
-                        <input
-                          aria-label="Ціна, ₴"
-                          className="op-input"
-                          inputMode="decimal"
-                          onChange={(e) => setCell(values, { price: e.target.value })}
-                          value={c.price}
-                        />
-                      </td>
-                      <td data-label="Стара ціна, ₴">
-                        <input
-                          aria-label="Стара ціна, ₴"
-                          className={`op-input${oldNotHigher(c) ? ' is-warn' : ''}`}
-                          inputMode="decimal"
-                          onChange={(e) => setCell(values, { compareAt: e.target.value })}
-                          placeholder="—"
-                          title={
-                            oldNotHigher(c)
-                              ? 'Не більша за ціну — на сайті не покажеться закресленою'
-                              : undefined
-                          }
-                          value={c.compareAt}
-                        />
-                      </td>
-                      <td data-label="Залишок">
-                        <input
-                          aria-label="Залишок"
-                          className="op-input"
-                          inputMode="numeric"
-                          onChange={(e) => setCell(values, { inventory: e.target.value })}
-                          value={c.inventory}
-                        />
-                      </td>
-                      <td data-label="Артикул">
-                        <input
-                          aria-label="Артикул"
-                          className={`op-input${isDuplicateSku(dups, c.sku) ? ' is-error' : ''}`}
-                          onChange={(e) => setCell(values, { sku: e.target.value })}
-                          title={
-                            isDuplicateSku(dups, c.sku)
-                              ? 'Такий артикул уже є в іншого варіанта'
-                              : undefined
-                          }
-                          value={c.sku}
-                        />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <VariantsTable
+            cell={cell}
+            dups={dups}
+            oldNotHigher={oldNotHigher}
+            rows={rows}
+            setCell={setCell}
+          />
         </>
       )}
 

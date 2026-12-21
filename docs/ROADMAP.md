@@ -313,6 +313,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     collections/Discounts.ts 674 → Discounts/ index 191 + template (templateOf, is, checkFilled, followTemplate) + fields (the «Знижка» tab); generated types and DB schema identical, moved code verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
     collections/Products/index 655 → 391 + mainTab (the «Основне» tab: photos, price row, tidy / priceRow, inventoryBase, variants, description); types and schema identical, moved code verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
     admin/Analytics 579 → 391 + Parts (funnel, channels, insight cards, «Повернення покупців»); moved JSX verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/VariantsEditor 540 → 386 + Parts (options chips, «Для всіх» row, combinations table); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
