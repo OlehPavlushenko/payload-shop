@@ -2,12 +2,17 @@
 // (Intellect: a pack lasts 15 days) the «Підписка» switch picks the plan nearest a month — every 30 days, 2 packs —
 // → «У кошик» → the cart line says «Підписка» → the checkout (cash on delivery) asks for the subscription consent
 // and shows the «Підписка» discount → the thank-you page links «Керувати підпискою» → the subscription page →
-// «Підтвердити доставку» places the next order (a new number, the order's «Підписка» card says «Доставка №2 за підпискою»). Uses ./fixtures, ./shop.
+// «Підтвердити доставку» places the next order (a new number, the order's «Підписка» card says «Доставка №2 за підпискою»);
+// back on that page: pause for a month and resume, then cancel (a reason, its alternative shown, «Скасувати
+// підписку») → the cancelled view. Uses ./fixtures, ./shop.
 import { expect, isPhone, STUB_BRANCH, test } from './fixtures'
 
 const SUB = { slug: 'intellect-pidtrymka-mozku', title: 'Intellect' }
 
-test('subscribe on the product page, confirm the next delivery', async ({ page, stubDelivery }) => {
+test('subscribe on the product page, confirm the next delivery, pause, cancel', async ({
+  page,
+  stubDelivery,
+}) => {
   await stubDelivery()
   await page.goto(`/products/${SUB.slug}`)
   const main = page.getByRole('main')
@@ -45,6 +50,7 @@ test('subscribe on the product page, confirm the next delivery', async ({ page, 
 
   await page.getByRole('link', { name: 'Керувати підпискою' }).click()
   await page.waitForURL(/\/subscription\/\d+\./)
+  const manage = page.url()
   await expect(page.getByRole('heading', { level: 1, name: 'Ваша підписка' })).toBeVisible()
   await expect(page.getByText(SUB.title).first()).toBeVisible()
   await page.getByRole('button', { name: 'Підтвердити доставку' }).click()
@@ -52,4 +58,24 @@ test('subscribe on the product page, confirm the next delivery', async ({ page, 
   const second = (await page.getByText(/Номер замовлення №\d+/).innerText()).match(/№(\d+)/)![1]
   expect(Number(second)).toBeGreaterThan(Number(first))
   await expect(page.getByText(/Доставка №2 за підпискою/).first()).toBeVisible()
+
+  // Back on the subscription page: pause for a month, resume; cancel — a reason, its one alternative, «Скасувати»
+  await page.goto(manage)
+  await page.getByRole('button', { name: 'На місяць' }).click()
+  await expect(page.getByRole('heading', { name: 'Підписка на паузі' })).toBeVisible()
+  await expect(page.getByText('На паузі до')).toBeVisible()
+  await page.getByRole('button', { name: 'Відновити зараз' }).click()
+  await expect(page.getByRole('heading', { name: 'Пауза', exact: true })).toBeVisible()
+  await expect(page.getByText('Наступна доставка', { exact: true }).first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Скасувати підписку' }).click()
+  await expect(page.getByRole('heading', { name: 'Чому скасовуєте?' })).toBeVisible()
+  const cancel = page.getByRole('button', { name: 'Скасувати підписку' })
+  await expect(cancel).toBeDisabled()
+  await page.getByRole('button', { name: 'Роблю перерву' }).click()
+  await expect(page.getByRole('button', { name: 'Пауза на 2 місяці' })).toBeVisible()
+  await cancel.click()
+  await expect(page.getByText(/Підписку скасовано. Щоб отримувати товари знову/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Що було в підписці' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Скасувати підписку' })).toHaveCount(0)
 })
