@@ -143,5 +143,94 @@ describe('plan', () => {
     expect(by['p:3']).toMatchObject({ newPrice: 99000, newStock: 10, suspicious: true })
     expect(by['p:4']).toMatchObject({ newStock: 0, missing: true })
     expect(plan.notFound).toEqual([{ sku: 'NOPE', name: 'Інше', price: 1 }])
+    // The whole plan pinned (written before lib/suppliers/sync.server was split)
+    expect(plan).toMatchSnapshot()
+  })
+
+  it('markup with «.99» rounding, match by name, variants, new drafts and rows without a price', async () => {
+    const withVariants = {
+      find: async ({ collection }: { collection: string }) => ({
+        docs:
+          collection === 'products'
+            ? [
+                ...products,
+                {
+                  id: 5,
+                  title: 'Шампунь',
+                  sku: null,
+                  priceInUAH: 30000,
+                  inventory: 0,
+                  enableVariants: true,
+                },
+              ]
+            : collection === 'variants'
+              ? [
+                  {
+                    id: 51,
+                    product: 5,
+                    options: [7],
+                    sku: 'SH-250',
+                    priceInUAH: 30000,
+                    inventory: 3,
+                    title: '',
+                  },
+                  {
+                    id: 52,
+                    product: 5,
+                    options: [8],
+                    sku: 'SH-500',
+                    priceInUAH: null,
+                    inventory: 0,
+                    title: '',
+                  },
+                ]
+              : collection === 'variantOptions'
+                ? [
+                    { id: 7, label: '250 мл' },
+                    { id: 8, label: '500 мл' },
+                  ]
+                : collection === 'categories'
+                  ? [{ id: 9, title: 'Догляд' }]
+                  : [],
+      }),
+    } as unknown as Payload
+    const plan = await buildPlan(
+      withVariants,
+      {
+        id: 2,
+        name: 'm',
+        priceMode: 'markup',
+        markup: 40,
+        rounding: 'nine',
+        maxJump: 50,
+        matchByName: true,
+        updatePrice: true,
+        updateStock: true,
+        stockWhenAvailable: 7,
+        missing: 'keep',
+        createNew: true,
+        linked: ['p:1', 'p:2'],
+      } as SupplierDoc,
+      [
+        { sku: null, name: ' крем ', price: 150, oldPrice: null, stock: 4, available: true },
+        { sku: 'sh-250', name: null, price: 230, oldPrice: 260, stock: null, available: true },
+        { sku: 'SH-500', name: null, price: 380, oldPrice: null, stock: 0, available: false },
+        { sku: 'A-3', name: null, price: null, oldPrice: null, stock: 2, available: true },
+        {
+          sku: 'NEW-1',
+          name: 'Новий бальзам',
+          price: 200,
+          oldPrice: null,
+          stock: 5,
+          available: true,
+          description: '<p>Бальзам для волосся.</p>',
+          pictures: [],
+          vendor: 'Бренд',
+          category: 'Догляд',
+        },
+      ],
+      'yml',
+    )
+    expect(plan).toMatchSnapshot()
   })
 })

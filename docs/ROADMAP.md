@@ -308,6 +308,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     lib/migration/read.server 552 → 201 + source (shapes, cell helpers) + readYml.server + readTable.server; migration test got whole-catalogue snapshots (WooCommerce, Prom, Horoshop, YML) on the old code, identical; moved code verbatim, int 213/213, smoke 58/58.
     lib/migration/import.server 490 → 340 + existing.server (what the shop has by importKey / SKU / title, category nodes, free slugs, redirects). Before: scripts/migration-golden.ts (a YML + a Prom table planned, imported, imported again on two identical DB copies; products, variants, categories, redirects) — identical old vs new, int 213/213, smoke 58/58.
     lib/feeds.server 488 → 301 + feeds/writers (Google / Meta RSS, YML for Rozetka and Prom, Hotline); all 5 feeds byte-identical old vs new (fresh DB copy each), smoke 58/58.
+    lib/suppliers/sync.server 483 → 175 + plan.server (matching, prices, held jumps, missing, new drafts) + kit (types, normalising, retailPrice); supplier test got whole-plan snapshots on the old code (incl. markup «.99», name match, variants, new drafts, no-price rows), identical, int 214/214, smoke 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
