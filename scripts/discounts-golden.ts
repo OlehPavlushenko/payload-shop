@@ -2,14 +2,16 @@
 // (plain, quantities over the cap, variants, every promo code — upper / lower / unknown —, each «Збери свій набір» set,
 // subscription lines, the admin's include, strict with a new and with an existing buyer) and writes the results as
 // JSON, so a refactor of the discounts code can be checked: run it before and after, the two files must be the same.
-// Read-only. Run: DATABASE_URL=file:./data/smoke/smoke.db OUTBOUND_OFF=1 JOBS_OFF=1 PAYLOAD_PUSH=false
+// Also the read-only admin endpoints of lib/discounts/adminEndpoints as an admin (stats for 90 days and 10 years, each
+// discount's warnings, codes count and CSV, «Перевірити на кошику»). Read-only. Run: DATABASE_URL=file:./data/smoke/smoke.db OUTBOUND_OFF=1 JOBS_OFF=1 PAYLOAD_PUSH=false
 //   pnpm payload run scripts/discounts-golden.ts <out.json>
 import { writeFileSync } from 'node:fs'
 
 import config from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type PayloadRequest } from 'payload'
 
 import { bundleDefs } from '@/lib/bundles.server'
+import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
 import { priceCartOnServer, type CartLineIn, type Customer } from '@/lib/discounts/server'
 
 if (!/data\/(smoke|scale|cod-check)\//.test(process.env.DATABASE_URL ?? ''))
@@ -130,6 +132,43 @@ for (const c of cases) {
     results[c.name] = { threw: (e as Error).message }
   }
 }
+// The admin endpoints as an admin (never «generate»: it writes)
+const { docs: admins } = await payload.find({
+  collection: 'users',
+  where: { roles: { contains: 'admin' } },
+  limit: 1,
+  depth: 0,
+  overrideAccess: true,
+})
+const call = async (
+  path: string,
+  method: string,
+  id: number | null,
+  query = '',
+  body?: unknown,
+) => {
+  const ep = discountAdminEndpoints.find((e) => e.path === path && e.method === method)
+  if (!ep) return { missing: `${method} ${path}` }
+  const req = {
+    payload,
+    user: admins[0] ? { ...admins[0], collection: 'users' } : null,
+    routeParams: id ? { id: String(id) } : {},
+    url: `http://shop.test/api/discounts${path.replace(':id', String(id))}${query}`,
+    json: async () => body,
+  } as unknown as PayloadRequest
+  const res = await ep.handler(req)
+  return { status: res.status, body: await res.text() }
+}
+results['admin: no admin user'] = !admins.length
+results['admin stats 90'] = await call('/stats', 'get', null, '?days=90')
+results['admin stats 3650'] = await call('/stats', 'get', null, '?days=3650')
+for (const d of discounts) {
+  results[`admin ${d.id} warnings`] = await call('/:id/warnings', 'get', d.id)
+  results[`admin ${d.id} codes`] = await call('/:id/codes', 'get', d.id)
+  results[`admin ${d.id} codes.csv`] = await call('/:id/codes.csv', 'get', d.id)
+  results[`admin ${d.id} preview`] = await call('/:id/preview', 'post', d.id, '', { items: big })
+}
+
 writeFileSync(out, JSON.stringify(results, null, 1))
 console.log(`discounts golden: ${cases.length} carts → ${out}`)
 process.exit(0)
