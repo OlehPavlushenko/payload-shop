@@ -25,3 +25,6 @@ paths:
   styled at the end of globals.css on hook classes. The storefront is light-only.
 - Turbopack panic «exit code 0xc0000142» on a .scss = a Windows spawn failure cached by Turbopack: stop, delete .next/dev.
 - No prettier-plugin-tailwindcss: it cut the spaces in `${on ? ' is-x' : ''}` class strings (2026-12-15).
+- Small parts that must stay 8 px whatever the theme's radius (tooltips, thumbnails, steppers): `rounded-tight`
+  (globals.css --radius-tight), not `rounded-[8px]` — VS Code's Tailwind hint offers rounded-xl there, which follows
+  the theme radius (+4 px). Prefer canonical classes (`aspect-16/10`, `min-h-80`) over arbitrary values.
