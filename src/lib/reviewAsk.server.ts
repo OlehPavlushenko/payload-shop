@@ -5,11 +5,11 @@
 // app/(app)/review/[ref], reviewPagePayload). Skipped for good: already reviewed («reviewed»), too old («late»); one ask
 // per phone in 14 days, never on the day after a «курс закінчується» reminder. Reviews from the link are «Підтверджена
 // покупка» with the order number (lib/reviews.server); approving one with a photo sends the thank-you one-off code
-// (rewardPhotoReview, from the Reviews hook; once per order). Payload Local API, notify / sms / emails, lib/reviewAsk.
-import { hmac } from '@/lib/sign.server'
-import type { CollectionBeforeChangeHook, Payload, Where } from 'payload'
+// (rewardPhotoReview, from the Reviews hook; once per order). The link, the hook and the page data: ./reviewPage.server
+// (re-exported). Payload Local API, notify / sms / emails, lib/reviewAsk.
+import type { Payload, Where } from 'payload'
 
-import type { CheckoutSetting, Media, Order } from '@/payload-types'
+import type { CheckoutSetting, Order } from '@/payload-types'
 
 import { tellBuyer } from './buyerTelegram.server'
 import { siteUrl } from './checkout/drafts.server'
@@ -18,134 +18,20 @@ import { issueOneOffCode } from './discounts/oneOffCode.server'
 import { buyerLetter } from './emails.server'
 import { featureOn } from './features'
 import { esc } from './html'
-import { timingSafeEqualStr } from './http.server'
 import { BOT } from './notify.server'
-import { DEFAULT_AFTER_DAYS, REVIEW_REF, reviewAskState } from './reviewAsk'
+import { DEFAULT_AFTER_DAYS, reviewAskState } from './reviewAsk'
 import { sendSms, smsSettings } from './sms.server'
+import { linesOf, reviewLink, type Channel } from './reviewPage.server'
+
+export {
+  orderOfReviewRef,
+  reviewLink,
+  reviewPagePayload,
+  reviewReceivedHook,
+} from './reviewPage.server'
 
 type Settings = NonNullable<CheckoutSetting['reviewAsk']>
-type Channel = 'telegram' | 'sms' | 'email'
-type Line = {
-  product: number
-  variant?: number | null
-  quantity: number
-  title?: string
-  gift?: boolean
-}
-
 const DAY = 86_400_000
-const sig = (n: number) => hmac(`review:${n}`, 'hex').slice(0, 16)
-
-/** The order's review page (UTM marks the ask's channel). */
-export const reviewLink = (orderNumber: number, via: Channel) =>
-  `${siteUrl()}/review/${orderNumber}.${sig(orderNumber)}?utm_source=review_ask&utm_medium=${via}`
-
-/** orders beforeChange: the first time an order becomes «Отримане», date it (the ask counts from here). */
-export const reviewReceivedHook: CollectionBeforeChangeHook = ({
-  data,
-  originalDoc,
-  operation,
-}) => {
-  if (operation !== 'update' || !originalDoc) return data
-  const status = data.status ?? originalDoc.status
-  if (
-    status === 'completed' &&
-    originalDoc.status !== 'completed' &&
-    !originalDoc.reviewAsk?.receivedAt
-  ) {
-    data.reviewAsk = {
-      ...(originalDoc.reviewAsk ?? {}),
-      ...(data.reviewAsk ?? {}),
-      receivedAt: new Date().toISOString(),
-    }
-  }
-  return data
-}
-
-/** The order behind a signed reference (only received ones), or null. */
-export async function orderOfReviewRef(payload: Payload, ref: string) {
-  const m = ref.match(REVIEW_REF)
-  if (!m || !timingSafeEqualStr(sig(Number(m[1])), m[2])) return null
-  const { docs } = await payload.find({
-    collection: 'orders',
-    where: { orderNumber: { equals: Number(m[1]) } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-  const o = docs[0]
-  return o && (o.status === 'completed' || o.status === 'shipped') ? o : null
-}
-
-const linesOf = (o: Pick<Order, 'lines'>) =>
-  ((o.lines ?? []) as Line[]).filter((l) => l.product && !l.gift)
-
-/** What the review page shows: the order's products (once each), which are rated already, and the photo reward. */
-export async function reviewPagePayload(payload: Payload, ref: string) {
-  const order = await orderOfReviewRef(payload, ref)
-  if (!order) return null
-  const ids = [...new Set(linesOf(order).map((l) => l.product))]
-  const [{ docs: products }, { docs: reviews }, cs] = await Promise.all([
-    payload.find({
-      collection: 'products',
-      where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }] },
-      pagination: false,
-      depth: 1,
-      overrideAccess: true,
-      select: { title: true, slug: true, gallery: true },
-    }),
-    payload.find({
-      collection: 'reviews',
-      where: { orderNumber: { equals: order.orderNumber } },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-      select: { product: true, rating: true },
-    }),
-    payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }),
-  ])
-  const rated = new Map(
-    reviews.map((r) => [typeof r.product === 'object' ? r.product.id : r.product, r.rating]),
-  )
-  const byId = new Map(products.map((p) => [p.id, p]))
-  const items = ids
-    .map((id) => byId.get(id))
-    .filter((p): p is NonNullable<typeof p> => !!p)
-    .map((p) => {
-      const img = p.gallery?.find(
-        (g) =>
-          !(g as { video?: unknown }).video &&
-          typeof g.image === 'object' &&
-          (g.image as Media)?.url,
-      )?.image as Media | undefined
-      return {
-        id: p.id,
-        title: p.title,
-        slug: p.slug ?? '',
-        image: img?.url ?? null,
-        rated: rated.get(p.id) ?? null,
-      }
-    })
-  const reward = (cs.reviewAsk?.photoDiscountCode ?? '').trim().toUpperCase()
-  let rewardPercent: string | null = null
-  if (reward) {
-    const { docs } = await payload.find({
-      collection: 'discounts',
-      where: { and: [{ code: { equals: reward } }, { active: { equals: true } }] },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
-    rewardPercent = docs[0] ? (docs[0].title ?? reward) : null
-  }
-  return {
-    orderNumber: order.orderNumber!,
-    name: (order.contact?.fullName ?? '').split(' ')[0] ?? '',
-    items,
-    reward: rewardPercent,
-  }
-}
-
 const markOrder = (
   payload: Payload,
   order: Pick<Order, 'id' | 'reviewAsk'>,

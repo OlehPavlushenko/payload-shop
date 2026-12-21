@@ -309,6 +309,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     lib/migration/import.server 490 → 340 + existing.server (what the shop has by importKey / SKU / title, category nodes, free slugs, redirects). Before: scripts/migration-golden.ts (a YML + a Prom table planned, imported, imported again on two identical DB copies; products, variants, categories, redirects) — identical old vs new, int 213/213, smoke 58/58.
     lib/feeds.server 488 → 301 + feeds/writers (Google / Meta RSS, YML for Rozetka and Prom, Hotline); all 5 feeds byte-identical old vs new (fresh DB copy each), smoke 58/58.
     lib/suppliers/sync.server 483 → 175 + plan.server (matching, prices, held jumps, missing, new drafts) + kit (types, normalising, retailPrice); supplier test got whole-plan snapshots on the old code (incl. markup «.99», name match, variants, new drafts, no-price rows), identical, int 214/214, smoke 58/58.
+    lib/reviewAsk.server 425 → 310 + reviewPage.server (signed link, «Отримане» hook, the order behind a link, the page data); re-exported; scripts/review-ask-check.ts 16/16 on the old and the new code, int 214/214, smoke 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
@@ -584,6 +585,24 @@ Do NOT start these before the user names a real client. Then go through them in 
   `pnpm merchant:register`, «Надіслати всі товари» on the real domain (docs/google-merchant.md).
 - [ ] LinkedIn post in Ukrainian (the user 2026-12-09: only after hosting, the domain and a full test): why Payload,
   not Shopify / Medusa, and what we built on it. A first draft is in the 2026-12-09 conversation; refresh the facts then.
+
+- [ ] **Several shops: build, update and watch them all** (user 2026-12-21: «если я установил 5 или 10 магазинов — как
+  обновлять Payload и наши изменения, как вести их на разработке?»). Decided: one core repo stays (no forks / client
+  branches), client code only in clients/<client>/, a thing two clients need moves to the core as an app. Start at the
+  SECOND shop (one shop needs none of it):
+  1. **CI build per client**: the compile bakes CLIENT and NEXT_PUBLIC_SERVER_URL in, and build.yml knows one (repo
+     variables) — other shops fall back to a 15–20 min build on their VPS. A matrix over clients/<client>/deploy.json
+     (url, VPS host) → artifact next-<client>-<commit>; deploy/fetch-build.sh asks for its own client's.
+  2. **`pnpm fleet:update <tag>`**: goes through the list of servers one by one — update.sh, page codes, journal
+     errors, warm — and prints a summary (updated / rolled back / not reached). Waves: the demo first (a day of
+     watching), then 1–2 quiet clients, then the rest at night, one at a time; a failed one stops nothing else.
+  3. **One list of versions**: shop → version + commit → the last update's result (the fleet summary saved, or each
+     shop's «Для розробника» version read over HTTP).
+  4. **Smoke on every client theme**: today only BioHarmony; run the smoke (or its storefront part) with CLIENT=each.
+  5. Later, with many clients: their folders in a separate private repo, so client A never sees client B's code.
+  Payload / Next updates stay as in «How updates work» below: a branch, generate:types / importmap, migrate:create,
+  checks + screenshots, the fragile list first (admin nav, custom.scss, the beta ecommerce plugin), then a release
+  rolled out in the same waves.
 
 ## Before the first real client (must)
 
