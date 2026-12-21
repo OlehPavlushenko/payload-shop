@@ -27,9 +27,21 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
   await expect(frame.locator('[data-block]').first()).toBeAttached({ timeout: 30_000 })
 
   // What a buyer (no draft mode) sees now
+  // Some home sections stream in after the first paint: count once the page has settled
   const buyer = await browser.newPage()
+  const blocks = async () => {
+    await buyer.waitForLoadState('load')
+    let last = -1
+    for (let i = 0; i < 20; i++) {
+      const n = await buyer.locator('[data-block]').count()
+      if (n === last) return n
+      last = n
+      await buyer.waitForTimeout(400)
+    }
+    return last
+  }
   await buyer.goto('/')
-  const live = await buyer.locator('[data-block]').count()
+  const live = await blocks()
   expect(live).toBeGreaterThan(2)
 
   // The trust bar row: hide it → the draft is saved, the frame (draft mode) loses it, the buyer still has it
@@ -43,7 +55,7 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
   await expect.poll(() => frame.locator('[data-block]').count(), { timeout: 15_000 }).toBe(live - 1)
   await page.screenshot({ path: 'data/smoke/shots/admin-pagebuilder.png' })
   await buyer.reload()
-  expect(await buyer.locator('[data-block]').count()).toBe(live)
+  expect(await blocks()).toBe(live)
 
   // Publish → the buyer's page loses it too; show it again and publish → back
   await page.getByRole('button', { name: 'Опублікувати' }).click()
@@ -52,7 +64,7 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
     .poll(
       async () => {
         await buyer.reload()
-        return buyer.locator('[data-block]').count()
+        return blocks()
       },
       { timeout: 30_000 },
     )
@@ -67,7 +79,7 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
     .poll(
       async () => {
         await buyer.reload()
-        return buyer.locator('[data-block]').count()
+        return blocks()
       },
       { timeout: 30_000 },
     )

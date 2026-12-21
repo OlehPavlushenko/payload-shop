@@ -857,3 +857,5 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   so the common code still updates cleanly.
 - **Versions**: patch updates monthly (security), Payload minor versions after a week of others using them,
   majors (Payload 4, Next 17) planned as a project.
+
+    quiz/QuizClient 493 → 261 + QuizResult (answer chips, result, e-mail offer); quiz DOM (start, question, result; desktop + phone) identical; page-builder smoke counts home blocks once they stop streaming in (was flaky 11 vs 12), 58/58.
