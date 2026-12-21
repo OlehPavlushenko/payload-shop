@@ -64,7 +64,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
-  const product = await queryProductBySlug({ slug })
+  const product = await queryProductBySlug(slug)
 
   if (!product) return notFound()
 
@@ -112,7 +112,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Args) {
   const { slug } = await params
-  const product = await queryProductBySlug({ slug })
+  const product = await queryProductBySlug(slug)
 
   if (!product) return notFound()
 

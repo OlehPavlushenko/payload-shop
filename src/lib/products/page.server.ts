@@ -1,10 +1,12 @@
 // The product page's data (app/(app)/products/[slug]): the product by its slug (draft-aware: draft mode reads the
 // latest draft; linked categories / products / variants trimmed to what the page reads), «Вам також сподобається»
 // (the product's «Схожі товари», else up to 10 from its categories) and «Часто купують разом» (2 in-stock products
-// of lib/recommendations.server boughtTogetherIDs with their in-stock variants). Payload Local API, server only.
+// of lib/recommendations.server boughtTogetherIDs with their in-stock variants). Payload Local API, server only; the product is
+// read once per request (React cache).
 import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 
 import type { BoughtItem } from '@/components/product/BoughtTogether'
 import type { ProductCardData } from '@/components/ProductCard'
@@ -134,8 +136,9 @@ export async function queryBoughtTogether(product: Product): Promise<BoughtItem[
   return items
 }
 
-/** The product of /products/<slug> (a draft in draft mode), with the linked documents trimmed to what the page reads. */
-export const queryProductBySlug = async ({ slug }: { slug: string }) => {
+/** The product of /products/<slug> (a draft in draft mode), with the linked documents trimmed to what the page reads.
+ * Once per request (React cache): generateMetadata and the page share one read. */
+export const queryProductBySlug = cache(async (slug: string) => {
   const { isEnabled: draft } = await draftMode()
 
   const payload = await getPayload({ config: configPromise })
@@ -184,4 +187,4 @@ export const queryProductBySlug = async ({ slug }: { slug: string }) => {
   })
 
   return result.docs?.[0] || null
-}
+})
