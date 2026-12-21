@@ -3,7 +3,7 @@
 // the record's limit marked «Перевірте») and the rows we didn't find — then «Застосувати» writes it (suspicious
 // prices only with their own tick). The last run's summary on top. Uses the saved settings (asks to save first),
 // POST /api/suppliers/:id/preview|apply (collections/Suppliers), @payloadcms/ui (useDocumentInfo, useFormFields,
-// useFormModified, toast), formatUAH; styles in ./index.scss and the shared admin controls (ui/controls.scss).
+// useFormModified, toast), the cells and shapes in ./Parts; styles in ./index.scss and the shared admin controls (ui/controls.scss).
 // With «Створювати нові товари» on, the preview also lists the draft products to be created (name, SKU, price,
 // stock, photos, matched categories) and «Застосувати» creates them.
 'use client'
@@ -18,81 +18,9 @@ import '../ui/controls.scss'
 import './index.scss'
 import { kyivTime } from '@/lib/admin/format'
 
-type Change = {
-  key: string
-  kind: 'product' | 'variant'
-  productId: number
-  title: string
-  sku: string | null
-  oldPrice: number | null
-  newPrice: number | null
-  oldStock: number | null
-  newStock: number | null
-  suspicious: boolean
-  missing: boolean
-}
-type Plan = {
-  format: string
-  rows: number
-  matched: number
-  unchanged: number
-  changes: Change[]
-  total: number
-  notFound: { sku: string | null; name: string | null; price: number | null }[]
-  notFoundTotal: number
-  noPrice: number
-  newProducts: {
-    sku: string | null
-    name: string
-    price: number
-    stock: number
-    photos: number
-    categories: string[]
-  }[]
-  newMore: number
-}
-type Run = {
-  at: string
-  mode: string
-  source: string
-  rows: number
-  matched: number
-  changed: number
-  applied: number
-  held: number
-  notFound: number
-  created?: number
-  error?: string
-}
+import { FORMAT, Price, Stock, type Plan, type Run } from './Parts'
 
-const FORMAT: Record<string, string> = { yml: 'YML', csv: 'CSV', xlsx: 'Excel' }
 const when = (iso: string) => kyivTime(iso, 'long')
-
-function Price({ c }: { c: Change }) {
-  if (c.newPrice == null)
-    return <span className="op-muted">{c.oldPrice != null ? formatUAH(c.oldPrice) : '—'}</span>
-  const pct = c.oldPrice ? Math.round(((c.newPrice - c.oldPrice) / c.oldPrice) * 100) : null
-  return (
-    <span className="sup-move">
-      <s>{c.oldPrice != null ? formatUAH(c.oldPrice) : '—'}</s> → <b>{formatUAH(c.newPrice)}</b>
-      {pct != null && pct !== 0 && (
-        <em className={pct > 0 ? 'is-up' : 'is-down'}>{pct > 0 ? `+${pct}` : pct}%</em>
-      )}
-    </span>
-  )
-}
-
-function Stock({ c }: { c: Change }) {
-  if (c.newStock == null) return <span className="op-muted">{c.oldStock ?? '—'}</span>
-  return (
-    <span className="sup-move">
-      <s>{c.oldStock ?? '—'}</s> →{' '}
-      <b className={c.newStock === 0 ? 'is-zero' : ''}>
-        {c.newStock === 0 ? '0 (немає)' : c.newStock}
-      </b>
-    </span>
-  )
-}
 
 export const SupplierSync: React.FC = () => {
   const { id } = useDocumentInfo()

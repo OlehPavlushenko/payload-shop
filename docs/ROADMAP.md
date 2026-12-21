@@ -317,6 +317,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     admin/Assistant/Board 509 → 225 + Knowledge (the knowledge base and the entry editor) + kit (types, Kyiv time, chat links); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
     admin/CategoryTree/TreeClient 494 → 378 + Parts (row thumbnail, count, menu badge, site link, «Бренди» and «Добірки» tabs); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
     admin/Recovery/RecoveryActions 411 → 99 + ContactDialog (the «Подзвонити» window: QR, messengers, message, call outcome, earlier calls); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/SupplierSync 409 → 337 + Parts (plan / last-run shapes, formats, price and stock cells); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
