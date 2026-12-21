@@ -291,7 +291,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     filters/ProductFilters 412 → 251 + filters/QuickChips (the one-tap row and useQuickChips); 18 catalogue / search pages byte-equal (54/54).
     compare/CompareTable 410 → 244 + CompareParts (empty state, switch, column head, pinned row); new smoke compare.spec written on the old code, table DOM byte-equal on desktop + phone (56/56).
     bundles/BundleBuilder 406 → 305 + BuilderParts (phone bar, quick look); builder DOM byte-equal (empty, 2 picked, look; phone + desktop), smoke 56/56.
-    products/[slug]/page 544 → 372 + lib/products/page.server (product by slug, «Схожі», «Купують разом»); 9 product pages byte-equal (56/56).
+    products/[slug]/page 544 → 372 + lib/products/page.server (product by slug, «Схожі», «Купують разом»); 9 product pages byte-equal (56/56). The product is read once per request (React cache; was twice: metadata + page).
+    search/page 503 → 358 + lib/search/results.server (matches, filters' data, the page of cards); 10 search pages byte-equal (56/56).
   - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
