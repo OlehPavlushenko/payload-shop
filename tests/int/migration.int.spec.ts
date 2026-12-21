@@ -110,6 +110,8 @@ describe('WooCommerce CSV', () => {
       ],
     ])
     const c = await readCatalogue(file, 'wc-product-export.csv')
+    // The whole catalogue pinned (written before lib/migration/read.server was split)
+    expect(c).toMatchSnapshot()
     expect(c.kind).toBe('woocommerce')
     expect(c.products).toHaveLength(2)
     const tea = c.products.find((p) => p.title === 'Чай зелений')!
@@ -226,6 +228,8 @@ describe('Prom table export', () => {
           .join('\r\n'),
     )
     const c = await readCatalogue(file, 'export-products.csv')
+    // The whole catalogue pinned (written before lib/migration/read.server was split)
+    expect(c).toMatchSnapshot()
     expect(c.kind).toBe('prom')
     const shirt = c.products.find((p) => p.variants.length)!
     expect(shirt.title).toBe('Футболка червона')
@@ -250,6 +254,8 @@ describe('Horoshop export', () => {
       ].join('\n'),
     )
     const c = await readCatalogue(file, 'horoshop.csv')
+    // The whole catalogue pinned (written before lib/migration/read.server was split)
+    expect(c).toMatchSnapshot()
     expect(c.kind).toBe('horoshop')
     expect(c.products).toHaveLength(1)
     const p = c.products[0]
@@ -272,6 +278,8 @@ describe('YML feed', () => {
         <offer id="a2" group_id="g1" available="false"><name>Крем 100 мл</name><price>500</price><oldprice>600</oldprice><categoryId>2</categoryId><param name="Обʼєм">100 мл</param><param name="Тип шкіри">Суха</param></offer>
       </offers></shop></yml_catalog>`
     const c = await readCatalogue(Buffer.from(yml), 'feed.xml')
+    // The whole catalogue pinned (written before lib/migration/read.server was split)
+    expect(c).toMatchSnapshot()
     expect(c.kind).toBe('yml')
     expect(c.categories).toEqual([
       { key: '1', title: 'Косметика', parentKey: null, url: null },

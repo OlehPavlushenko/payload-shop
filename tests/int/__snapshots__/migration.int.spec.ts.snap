@@ -1,0 +1,333 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Horoshop export > groups rows by the parent SKU 1`] = `
+{
+  "categories": [],
+  "currency": null,
+  "kind": "horoshop",
+  "products": [
+    {
+      "categoryKey": undefined,
+      "categoryPath": [
+        "Догляд",
+        "Обличчя",
+      ],
+      "description": undefined,
+      "key": "g:H",
+      "oldPrice": null,
+      "options": [
+        {
+          "name": "Варіант",
+          "values": [
+            "50 мл",
+            "100 мл",
+          ],
+        },
+      ],
+      "params": [],
+      "pictures": [
+        "https://h.ua/1.jpg",
+        "https://h.ua/2.jpg",
+      ],
+      "price": 30000,
+      "sku": null,
+      "stock": 100,
+      "title": "Крем",
+      "urls": [],
+      "variants": [
+        {
+          "key": "H-1",
+          "oldPrice": 40000,
+          "price": 30000,
+          "sku": "H-1",
+          "stock": 100,
+          "values": [
+            "50 мл",
+          ],
+        },
+        {
+          "key": "H-2",
+          "oldPrice": null,
+          "price": 50000,
+          "sku": "H-2",
+          "stock": 0,
+          "values": [
+            "100 мл",
+          ],
+        },
+      ],
+      "vendor": "Nivea",
+    },
+  ],
+  "shop": null,
+  "warnings": [],
+}
+`;
+
+exports[`Prom table export > reads Ukrainian headers, characteristics and variant groups 1`] = `
+{
+  "categories": [],
+  "currency": "UAH",
+  "kind": "prom",
+  "products": [
+    {
+      "categoryKey": undefined,
+      "categoryPath": [
+        "Одяг",
+      ],
+      "description": "Бавовна",
+      "key": "g:77",
+      "oldPrice": null,
+      "options": [
+        {
+          "name": "Розмір",
+          "values": [
+            "S",
+            "M",
+          ],
+        },
+      ],
+      "params": [
+        {
+          "name": "Колір",
+          "unit": undefined,
+          "value": "Червоний",
+        },
+      ],
+      "pictures": [
+        "https://img.ua/r.jpg",
+      ],
+      "price": 35000,
+      "sku": null,
+      "stock": 100,
+      "title": "Футболка червона",
+      "urls": [
+        "https://shop.prom.ua/p1001-futbolka.html",
+        "https://shop.prom.ua/p1002-futbolka.html",
+      ],
+      "variants": [
+        {
+          "key": "1001",
+          "oldPrice": null,
+          "price": 35000,
+          "sku": "S-1",
+          "stock": 100,
+          "values": [
+            "S",
+          ],
+        },
+        {
+          "key": "1002",
+          "oldPrice": null,
+          "price": 35000,
+          "sku": "S-2",
+          "stock": 0,
+          "values": [
+            "M",
+          ],
+        },
+      ],
+      "vendor": "Brand",
+    },
+    {
+      "categoryKey": undefined,
+      "categoryPath": [
+        "Посуд",
+      ],
+      "description": undefined,
+      "key": "i:2001",
+      "oldPrice": null,
+      "options": [],
+      "params": [
+        {
+          "name": "Обʼєм",
+          "unit": "мл",
+          "value": "300",
+        },
+      ],
+      "pictures": [
+        "https://img.ua/c.jpg",
+        "https://img.ua/c2.jpg",
+      ],
+      "price": 120050,
+      "sku": "C-1",
+      "stock": 3,
+      "title": "Чашка",
+      "urls": [
+        "https://shop.prom.ua/p2001-chashka.html",
+      ],
+      "variants": [],
+      "vendor": undefined,
+    },
+  ],
+  "shop": null,
+  "warnings": [],
+}
+`;
+
+exports[`WooCommerce CSV > a variable product and its variations become one product with options 1`] = `
+{
+  "categories": [],
+  "currency": null,
+  "kind": "woocommerce",
+  "products": [
+    {
+      "categoryKey": undefined,
+      "categoryPath": [
+        "Напої",
+        "Чай",
+      ],
+      "description": "<p>Смачний</p>",
+      "key": "i:id:10",
+      "oldPrice": null,
+      "options": [],
+      "params": [],
+      "pictures": [
+        "https://a.ua/1.jpg",
+        "https://a.ua/2.jpg",
+      ],
+      "price": 12000,
+      "sku": "T-1",
+      "stock": 7,
+      "title": "Чай зелений",
+      "urls": [],
+      "variants": [],
+      "vendor": "Greenfield",
+    },
+    {
+      "categoryKey": undefined,
+      "categoryPath": [
+        "Напої",
+        "Кава",
+      ],
+      "description": "Арабіка",
+      "key": "g:id:20",
+      "oldPrice": null,
+      "options": [
+        {
+          "name": "Вага",
+          "values": [
+            "250 г",
+            "1 кг",
+          ],
+        },
+      ],
+      "params": [],
+      "pictures": [
+        "https://a.ua/k.jpg",
+      ],
+      "price": 19900,
+      "sku": "K-1",
+      "stock": 5,
+      "title": "Кава",
+      "urls": [],
+      "variants": [
+        {
+          "key": "id:21",
+          "oldPrice": 24900,
+          "price": 19900,
+          "sku": "K-1-250",
+          "stock": 5,
+          "values": [
+            "250 г",
+          ],
+        },
+        {
+          "key": "id:22",
+          "oldPrice": null,
+          "price": 69900,
+          "sku": "K-1-1000",
+          "stock": 0,
+          "values": [
+            "1 кг",
+          ],
+        },
+      ],
+      "vendor": undefined,
+    },
+  ],
+  "shop": null,
+  "warnings": [],
+}
+`;
+
+exports[`YML feed > offers with group_id are variants; the category tree is kept 1`] = `
+{
+  "categories": [
+    {
+      "key": "1",
+      "parentKey": null,
+      "title": "Косметика",
+      "url": null,
+    },
+    {
+      "key": "2",
+      "parentKey": "1",
+      "title": "Креми",
+      "url": null,
+    },
+  ],
+  "currency": "UAH",
+  "kind": "yml",
+  "products": [
+    {
+      "categoryKey": "2",
+      "categoryPath": undefined,
+      "description": undefined,
+      "key": "g:g1",
+      "oldPrice": null,
+      "options": [
+        {
+          "name": "Обʼєм",
+          "values": [
+            "50 мл",
+            "100 мл",
+          ],
+        },
+      ],
+      "params": [
+        {
+          "name": "Тип шкіри",
+          "unit": undefined,
+          "value": "Суха",
+        },
+      ],
+      "pictures": [
+        "https://x.ua/1.jpg",
+      ],
+      "price": 30000,
+      "sku": null,
+      "stock": 100,
+      "title": "Крем",
+      "urls": [
+        "https://old.ua/krem-50",
+      ],
+      "variants": [
+        {
+          "key": "a1",
+          "oldPrice": null,
+          "price": 30000,
+          "sku": null,
+          "stock": 100,
+          "values": [
+            "50 мл",
+          ],
+        },
+        {
+          "key": "a2",
+          "oldPrice": 60000,
+          "price": 50000,
+          "sku": null,
+          "stock": 0,
+          "values": [
+            "100 мл",
+          ],
+        },
+      ],
+      "vendor": undefined,
+    },
+  ],
+  "shop": "Old",
+  "warnings": [],
+}
+`;
