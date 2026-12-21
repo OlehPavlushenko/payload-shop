@@ -425,7 +425,7 @@
   CSV / XLSX; sync.server: match by SKU, plan, apply, lastRun; nightly.server: job supplierSync 05:00), panel
   components/admin/SupplierSync via POST /api/suppliers/:id/preview|apply. «Створювати нові товари» (createNew): unmatched
   rows → draft products (lib/suppliers/create.server: photos via sharp into Media, categories / brand by title, 50 a run). Test files: a CSV/XLSX + our /feeds/prom.xml.
-- Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (payload.config
+- Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (src/jobTasks
   jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
   collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.
 - Set as a gift (2026-12-06): Bundles global group gift (enabled, card, wraps = packaging products, hasMany → bundles_rels);
@@ -660,7 +660,7 @@
   tests/int/client-imports ('use client' never imports *.server / node:). Research and audit behind it:
   docs/code-style-research.md, docs/code-style-audit.md; refactor steps in the ROADMAP work queue.
 
-- «Отримане» from Nova Poshta (2026-12-15): job npTrackingHourly (:05, payload.config) → lib/checkout/npAutoStatus.server
+- «Отримане» from Nova Poshta (2026-12-15): job npTrackingHourly (:05, src/jobTasks) → lib/checkout/npAutoStatus.server
   npTrackingRun: shipped NP orders with a ТТН → trackParcels; received (codes 9 / 10 / 11 / 106) → «Отримане» via the
   normal update (stageRules, hooks); refused / returned → one Telegram alert; a waybill NP still has no parcel for (code 1) a day after NP's DateCreated → one
   alert «Посилку ще не передано Новій Пошті»; each step = a line in managerNote (also the

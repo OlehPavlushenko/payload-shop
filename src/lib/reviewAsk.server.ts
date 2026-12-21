@@ -1,5 +1,5 @@
 // «Відгук після отримання» on the server. reviewReceivedHook (orders beforeChange) dates «Отримане» in
-// orders.reviewAsk.receivedAt; the daily job (reviewAskDaily, payload.config job «reviewAskDaily» at 12:00) asks the
+// orders.reviewAsk.receivedAt; the daily job (reviewAskDaily, src/jobTasks «reviewAskDaily» at 12:00) asks the
 // buyer `afterDays` later — ONE message per order: Telegram (the order's buyer chat) → SMS → e-mail, as
 // CheckoutSettings.reviewAsk allows — with the signed link /review/<n>.<sig>, the order's products to rate (page
 // app/(app)/review/[ref], reviewPagePayload). Skipped for good: already reviewed («reviewed»), too old («late»); one ask

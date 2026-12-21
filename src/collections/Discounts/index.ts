@@ -16,6 +16,7 @@
 // Admin pass 2026-12-14: «Де використовується» (the wheel, popup, quiz, reorder, photo reward — lib/discounts/usedBy.server,
 // components/admin/Discounts/UsedBy), the wheel's personal one-off copies apart («Персональні коди з колеса» tab; the
 // main list hides them by baseFilter), plain hints, «Один раз на покупця» folded into «Разів на покупця».
+// Files: ./template (templates, save checks), ./fields (the «Знижка» tab).
 import { revalidateTag } from '@/lib/revalidate'
 import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import type { CollectionConfig } from 'payload'

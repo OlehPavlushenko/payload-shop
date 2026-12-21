@@ -4,7 +4,7 @@ import React from 'react'
 
 import { formatUAH } from '@/lib/currency'
 
-export type Change = {
+type Change = {
   key: string
   kind: 'product' | 'variant'
   productId: number

@@ -4,7 +4,7 @@
 // (Footer → contact button → chat): a message written at night counts from the opening hour, so at 9:00 + 15 min the
 // managers hear of it. First reminder after 15 minutes of waiting, then once an hour while nobody answers; the AI
 // assistant's answer doesn't count as an answer (a person should look). The Payload job «chatReminders» runs it every
-// 15 minutes (payload.config jobs). Pure timing in waitingMinutes / dueReminder (tests/int/chatRemind). Uses the Local
+// 15 minutes (src/jobTasks). Pure timing in waitingMinutes / dueReminder (tests/int/chatRemind). Uses the Local
 // API and lib/chat.server postToManagers.
 import type { Payload } from 'payload'
 

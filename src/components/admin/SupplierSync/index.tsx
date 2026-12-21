@@ -3,7 +3,8 @@
 // the record's limit marked «Перевірте») and the rows we didn't find — then «Застосувати» writes it (suspicious
 // prices only with their own tick). The last run's summary on top. Uses the saved settings (asks to save first),
 // POST /api/suppliers/:id/preview|apply (collections/Suppliers), @payloadcms/ui (useDocumentInfo, useFormFields,
-// useFormModified, toast), the cells and shapes in ./Parts; styles in ./index.scss and the shared admin controls (ui/controls.scss).
+// useFormModified, toast), the cells and shapes in ./Parts; styles in ./index.scss and the shared admin controls
+// (ui/controls.scss).
 // With «Створювати нові товари» on, the preview also lists the draft products to be created (name, SKU, price,
 // stock, photos, matched categories) and «Застосувати» creates them.
 'use client'

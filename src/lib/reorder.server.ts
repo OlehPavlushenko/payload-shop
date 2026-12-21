@@ -1,4 +1,4 @@
-// «Курс закінчується» on the server: the daily job (reorderDaily, payload.config job «reorderDaily» at 11:00) finds
+// «Курс закінчується» on the server: the daily job (reorderDaily, src/jobTasks «reorderDaily» at 11:00) finds
 // shipped / received orders whose consumables run out soon (lib/reorder reorderDue over products' «Вистачає на» /
 // subscription.packDays), skips buyers who already ordered those products again and phones reminded in the last
 // 14 days, makes a one-off code from the shop's «знижка на повтор» discount (if set) and sends ONE message: Telegram

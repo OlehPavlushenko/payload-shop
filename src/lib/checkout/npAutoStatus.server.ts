@@ -4,7 +4,7 @@
 // follow from the orders hooks). Refused / returned (102 / 103 / 108 …) → one Telegram alert to the managers. A
 // waybill NP still hasn't got the parcel for (code 1) a day after it was made → one alert «ще не передано». Each
 // automatic step leaves a line in the order's «Нотатка менеджера» (also what keeps an alert from repeating).
-// Server only: Payload Local API, NP API (NOVA_POSHTA_API_KEY), lib/notify.server. Job npTrackingHourly (payload.config).
+// Server only: Payload Local API, NP API (NOVA_POSHTA_API_KEY), lib/notify.server. Job npTrackingHourly (src/jobTasks).
 import type { Payload } from 'payload'
 
 import { KYIV_TZ } from '@/lib/dates'

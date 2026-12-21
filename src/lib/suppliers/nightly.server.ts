@@ -1,4 +1,4 @@
-// The nightly job «supplierSync» (payload.config jobs, 05:00): every supplier with «Оновлювати щодня» and a URL is
+// The nightly job «supplierSync» (src/jobTasks, 05:00): every supplier with «Оновлювати щодня» and a URL is
 // read and applied (prices that jump beyond the limit wait for a manager), then a Telegram summary goes to the
 // managers (lib/notify.server) when something changed, waits or failed, and the storefront caches are dropped.
 // Uses ./sync.server and the Local API; server only.

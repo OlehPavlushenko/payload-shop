@@ -13,7 +13,8 @@ import { aiSettings } from '@/lib/ai.server'
 import { modelById } from '@/lib/ai/models'
 import { chatSettings } from '@/lib/chat.server'
 
-import { Board, type Disliked, type Entry } from './Board'
+import { Board } from './Board'
+import type { Disliked, Entry } from './kit'
 import './index.scss'
 
 const AI_NAME = 'AI-помічник'

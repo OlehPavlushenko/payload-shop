@@ -9,7 +9,7 @@
 //   title and untouched for a day is removed (its latest version is checked too: lib/drafts.server).
 // - Never deleted: orders, transactions, reviews, subscribers, customers, discounts, gift cards. Orders whose card
 //   payment never came are CANCELLED after 3 days (stock back: lib/checkout/staleOrders.server), not deleted.
-// Run nightly by the Payload job «pruneOldData» (payload.config jobs) and by `pnpm prune`. Deletes in batches by
+// Run nightly by the Payload job «pruneOldData» (src/jobTasks) and by `pnpm prune`. Deletes in batches by
 // id through the Local API (hooks run). Uses only payload.
 import type { CollectionSlug, Payload, Where } from 'payload'
 

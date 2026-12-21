@@ -3,8 +3,8 @@
 //   whether it hands over to a manager, which knowledge entries it used, the model and cost → «Виправити» opens the
 //   editor with that question and answer, saved as a new entry (POST /api/chat-knowledge/try — nothing is sent);
 // - «Не допомогло»: answers buyers marked 👎 → «Виправити» the same way, with a link to the conversation;
-// - «База знань» (./Knowledge; shared types and helpers in ./kit): the entries with a filter, «+ Додати відповідь», edit, on / off, delete (REST /api/chat-knowledge),
-//   then router.refresh(). Styles: ./index.scss and ../ui/controls.scss.
+// - «База знань» (./Knowledge; shared types and helpers in ./kit): the entries with a filter, «+ Додати відповідь»,
+//   edit, on / off, delete (REST /api/chat-knowledge), then router.refresh(). Styles: ./index.scss and ../ui/controls.scss.
 'use client'
 
 import React, { useState } from 'react'
@@ -13,8 +13,6 @@ import '../ui/controls.scss'
 
 import { Editor, Knowledge } from './Knowledge'
 import { when, withLinks, type Disliked, type Draft, type Entry, type Product } from './kit'
-
-export type { Disliked, Entry } from './kit'
 
 type TryResult = {
   ok: boolean

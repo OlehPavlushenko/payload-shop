@@ -1,5 +1,5 @@
 // Subscription reminders and the nightly job: remind (Telegram of the first order's chat, e-mail, SMS when the
-// shop's SMS are on and there is no Telegram) and subscriptionsDaily (payload.config jobs: ends pauses, reminds N
+// shop's SMS are on and there is no Telegram) and subscriptionsDaily (src/jobTasks: ends pauses, reminds N
 // days before and on the day, two days after the date skips the delivery or asks a manager to call).
 // Uses the Payload Local API, lib/buyerTelegram.server, lib/emails.server, lib/sms.server, lib/notify.server.
 import type { Payload } from 'payload'

@@ -3,7 +3,7 @@
 // sale price, stock, photos, brand, Google category) pushed to the shop's Merchant Center through the Merchant API
 // (lib/merchant/api.server), and the products' statuses (approved / pending / rejected with Google's reasons) pulled
 // back for the admin. A product saved in the admin, sold or restocked is pushed ~10 s later (merchantHook on products
-// and variants); a full push + status check runs nightly (payload.config job merchantSync) and from the admin.
+// and variants); a full push + status check runs nightly (src/jobTasks merchantSync) and from the admin.
 // What was sent is remembered per product (google-merchant.sent) so a removed variant or an unpublished product is
 // deleted in Google too. Off unless the app is on, the Merchant ID and data source are set and the key is on the
 // server. Server only.

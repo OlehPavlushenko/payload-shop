@@ -5,7 +5,7 @@
 // «підозріла» until confirmed; goods matched last time but missing from the list now can be set to 0 (by the record).
 // With «Створювати нові товари» on, rows that match nothing become draft products (./create.server).
 // Each run's summary goes to suppliers.lastRun. Used by collections/Suppliers endpoints and the nightly job
-// «supplierSync» (payload.config). Prices are kept in kopecks. The matching is ./plan.server, the shared types and
+// «supplierSync» (src/jobTasks). Prices are kept in kopecks. The matching is ./plan.server, the shared types and
 // the price rule ./kit (both re-exported here). Uses the Local API; server only.
 import type { Payload } from 'payload'
 

@@ -146,15 +146,7 @@ export function Insight({
   )
 }
 
-export function Row({
-  label,
-  value,
-  note,
-}: {
-  label: string
-  value: React.ReactNode
-  note?: string
-}) {
+function Row({ label, value, note }: { label: string; value: React.ReactNode; note?: string }) {
   return (
     <li>
       <span>{label}</span>
