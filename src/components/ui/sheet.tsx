@@ -1,4 +1,6 @@
-// Sheet primitives (shadcn/ui on Radix Dialog): side panel with close button, header, footer.
+// Sheet primitives (shadcn/ui on Radix Dialog): side panel with close button, header, footer. The panel waits off the
+// screen until the browser is done with opening it and only then slides in (slideWhenCalm; the movement itself is
+// globals.css «Side panels»): it used to start at once, and while the page was still busy it jumped or stood half-way.
 'use client'
 
 import * as React from 'react'
@@ -30,13 +32,30 @@ function SheetOverlay({
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
-      className={cn(
-        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/80',
-        className,
-      )}
+      className={cn('fixed inset-0 z-50 bg-black/80', className)}
       {...props}
     />
   )
+}
+
+/** Lets a panel just put on the page slide in once a frame comes on time (its rows are drawn, the page behind is
+ * locked), at the latest after CALM_MAX. */
+const CALM_FRAME = 40
+const CALM_MAX = 600
+function slideWhenCalm(panel: HTMLElement | null) {
+  if (!panel) return
+  const start = performance.now()
+  let last = start
+  let frames = 0
+  let raf = 0
+  const next = (now: number) => {
+    const calm = ++frames > 1 && now - last < CALM_FRAME
+    last = now
+    if (calm || now - start > CALM_MAX) panel.dataset.slide = 'in'
+    else raf = requestAnimationFrame(next)
+  }
+  raf = requestAnimationFrame(next)
+  return () => cancelAnimationFrame(raf)
 }
 
 function SheetContent({
@@ -44,7 +63,7 @@ function SheetContent({
   children,
   side = 'right',
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
+}: Omit<React.ComponentProps<typeof SheetPrimitive.Content>, 'ref'> & {
   side?: 'top' | 'right' | 'bottom' | 'left'
 }) {
   return (
@@ -52,16 +71,14 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-side={side}
+        ref={slideWhenCalm}
         className={cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
-          side === 'right' &&
-            'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
-          side === 'left' &&
-            'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
-          side === 'top' &&
-            'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
-          side === 'bottom' &&
-            'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t',
+          'bg-background fixed z-50 flex flex-col gap-4 shadow-lg',
+          side === 'right' && 'inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
+          side === 'left' && 'inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
+          side === 'top' && 'inset-x-0 top-0 h-auto border-b',
+          side === 'bottom' && 'inset-x-0 bottom-0 h-auto border-t',
           className,
         )}
         {...props}

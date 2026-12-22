@@ -82,7 +82,7 @@ export function CartModal() {
         // Focus the panel itself, not its first button (a ring on «×» of a line looked like a selection)
         onOpenAutoFocus={(e) => {
           e.preventDefault()
-          ;(e.currentTarget as HTMLElement | null)?.focus()
+          ;(e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true })
         }}
         className="top-2 right-2 bottom-2 h-auto outline-none focus-visible:outline-none w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
       >

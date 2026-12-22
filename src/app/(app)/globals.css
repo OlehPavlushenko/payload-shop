@@ -401,6 +401,65 @@ textarea {
   }
 }
 
+/* Side panels (components/ui/sheet: the cart, filters, the phone menu, the set's summary): only `transform` moves, so the
+   browser slides them apart from the page's own work. Open without data-slide = waiting off the screen. */
+[data-slot='sheet-content'] {
+  --sheet-from: translate3d(calc(100% + 1.5rem), 0, 0);
+}
+[data-slot='sheet-content'][data-side='left'] {
+  --sheet-from: translate3d(calc(-100% - 1.5rem), 0, 0);
+}
+[data-slot='sheet-content'][data-side='top'] {
+  --sheet-from: translate3d(0, calc(-100% - 1.5rem), 0);
+}
+[data-slot='sheet-content'][data-side='bottom'] {
+  --sheet-from: translate3d(0, calc(100% + 1.5rem), 0);
+}
+[data-slot='sheet-content'][data-state='open'] {
+  transform: var(--sheet-from);
+  will-change: transform;
+}
+[data-slot='sheet-content'][data-state='open'][data-slide='in'] {
+  transform: none;
+  animation: sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+/* Closed before it slid in: nothing to slide out */
+[data-slot='sheet-content'][data-state='closed'][data-slide='in'] {
+  animation: sheet-out 0.25s ease-in forwards;
+}
+[data-slot='sheet-overlay'][data-state='open'] {
+  animation: sheet-dim 0.3s ease-out backwards;
+}
+[data-slot='sheet-overlay'][data-state='closed'] {
+  animation: sheet-undim 0.25s ease-in forwards;
+}
+@keyframes sheet-in {
+  from {
+    transform: var(--sheet-from);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: var(--sheet-from);
+  }
+}
+@keyframes sheet-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-undim {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='sheet-content'],
+  [data-slot='sheet-overlay'] {
+    animation-duration: 1ms !important;
+  }
+}
+
 /* Scrollbars of inner scrolling areas (the cart drawer, «Рекомендуємо», menus, search, filters, dialogs): thin, a
    rounded thumb in the site's border tone on a clear track, no arrows, a little darker on hover; light and dark
    themes. The page's own scrollbar (html) stays the browser's. */

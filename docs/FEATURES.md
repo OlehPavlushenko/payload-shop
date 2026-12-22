@@ -200,6 +200,9 @@
 - «Швидкий перегляд» (the card's eye on desktop, «Обрати варіант» for products with variants): components/ProductCard
   QuickView (the window), useQuickView (loads the product and variants in stock, starts on the card's colour, choice,
   quantity, «У кошик»), quickViewKit (pure). Check: smoke quickview.spec (eye → «Більше» → «У кошик» → drawer at 2).
+- Side panels (cart, filters, phone menu; components/ui/sheet + globals.css «Side panels»): slide in once the page is calm (slideWhenCalm),
+  only transform moves. Check: open the cart on a slowed CPU (DevTools ×5) — an even slide, no jump. Cards in short form (SearchPanel/query
+  trimCard: «Підібрали для вас», search, articles, promo) keep the colour swatches: tests/int/cardSwatches.
 - Comparison /compare (up to 4 products, «Лише відмінності», a compact row pinned under the header on desktops):
   components/compare (store in localStorage, CompareButton / CompareCardToggle / CompareBar), app/(app)/compare
   (page, CompareTable, CompareParts). Check: smoke compare.spec (desktop + phone: pick 2 → «Порівняти (2)» → table,
