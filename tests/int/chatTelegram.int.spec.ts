@@ -6,10 +6,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const calls: { method: string; body: Record<string, unknown> }[] = []
 let msgId = 100
 let gone = false
+/** Answers given instead of «ok», one per call. */
+const refusals: object[] = []
 vi.mock('@/lib/notify.server', () => ({
   BOT: () => 'token',
   tg: vi.fn(async (method: string, body: Record<string, unknown>) => {
     calls.push({ method, body })
+    const no = refusals.shift()
+    if (no) return { ok: false, ...no }
     if (method === 'editMessageText' && gone)
       return { ok: false, description: 'Bad Request: message to edit not found' }
     return { ok: true, result: { message_id: ++msgId } }
@@ -20,6 +24,8 @@ vi.mock('@/lib/checkout/drafts.server', () => ({ siteUrl: () => 'https://shop.te
 const { cardHtml, pingManagers, syncCard, waitsForPerson } =
   await import('@/lib/chat/telegram.server')
 const { linkChatReplies } = await import('@/lib/chat/managers.server')
+const { callMark } = await import('@/lib/chat/kit')
+const { changeThread } = await import('@/lib/chat/write.server')
 const { codFacts } = await import('@/lib/checkout/codGuard')
 
 type Line = { from: string; text: string; at: string; by?: string; tg?: string }
@@ -46,6 +52,7 @@ beforeEach(() => {
   calls.length = 0
   kb.length = 0
   gone = false
+  refusals.length = 0
   thread = {
     id: 1,
     name: 'Альона <b>',
@@ -132,6 +139,63 @@ describe('calling a person', () => {
   })
 })
 
+describe('when Telegram refuses or is slow', () => {
+  it('a handed-over question still waits for a person when the call was refused', async () => {
+    const now = at(3)
+    say({ from: 'manager', by: AI, text: 'Передав менеджеру', at: now })
+    thread.tgMessages = callMark([], now) as never
+    refusals.push({ description: 'Bad Request: chat not found' })
+    await pingManagers(payload, 1, true)
+    expect(thread.tgMessages).toHaveLength(1)
+    expect(waitsForPerson(thread as never)).toBe(true)
+    // The next question the assistant answers itself is not waiting any more
+    say({ from: 'buyer', text: 'А ціна?', at: at(10) })
+    say({ from: 'manager', by: AI, text: '469 ₴', at: at(11) })
+    expect(waitsForPerson(thread as never)).toBe(false)
+  })
+
+  it('tries once more after «too many messages»', async () => {
+    refusals.push({ description: 'Too Many Requests', parameters: { retry_after: 0.01 } })
+    await syncCard(payload, 1, true)
+    expect(sent()).toHaveLength(2)
+    expect(thread.tgMessages).toHaveLength(1)
+  })
+
+  it('a call that already shows the text does not ring again', async () => {
+    await pingManagers(payload, 1, false)
+    refusals.push({ description: 'Bad Request: message is not modified' })
+    await pingManagers(payload, 1, false)
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('only the card of a new conversation rings', async () => {
+    await syncCard(payload, 1, true)
+    gone = true
+    await syncCard(payload, 1)
+    expect(sent().map((c) => c.body.disable_notification)).toEqual([undefined, true])
+  })
+
+  it('changes made at the same moment are all kept', async () => {
+    const add = (text: string) =>
+      changeThread(payload, 1, (t) => ({
+        messages: [...(t.messages ?? []), { from: 'buyer', text, at: at(5) }],
+      }))
+    await Promise.all([syncCard(payload, 1), add('один'), add('два'), syncCard(payload, 1)])
+    expect(thread.messages.map((m) => m.text)).toEqual(['Чи є доставка?', 'один', 'два'])
+    expect(thread.tgMessages).toHaveLength(1)
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('fits with many short lines and a long name, and never cuts an emoji in half', () => {
+    thread.name = 'Н'.repeat(60)
+    for (let i = 1; i < 120; i++) say({ from: 'buyer', text: 'ок', at: at(i) })
+    const text = (h: string) => h.replace(/<[^>]+>/g, '')
+    expect(text(cardHtml(thread as never)).length).toBeLessThan(4096)
+    say({ from: 'buyer', text: `${'я'.repeat(699)}😀😀`, at: at(130) })
+    expect(cardHtml(thread as never).isWellFormed()).toBe(true)
+  })
+})
+
 describe('replies in Telegram', () => {
   const reply = (text: string, to: number, id = 900) => [
     {
@@ -156,7 +220,7 @@ describe('replies in Telegram', () => {
       'Так, є',
       'І кур’єр',
     ])
-    expect(calls.at(-1)!.body.text).toContain('Відповідь дано: Олег')
+    await vi.waitFor(() => expect(calls.at(-1)!.body.text).toContain('Відповідь дано: Олег'))
   })
 
   it('/kb on the card saves the last answer, or a corrected one', async () => {
@@ -169,6 +233,33 @@ describe('replies in Telegram', () => {
     expect(kb.map((k) => [k.question, k.answer])).toEqual([
       ['Без передоплати?', 'Так'],
       ['Без передоплати?', 'Передоплата 150 ₴'],
+    ])
+  })
+})
+
+describe('/kb on a call', () => {
+  it('is about the line the call spoke of, though the talk went on', async () => {
+    await pingManagers(payload, 1, false)
+    const ping = thread.tgMessages[0].m as number
+    say({ from: 'manager', by: 'Олег', text: 'Так, є', at: at(5) })
+    say({ from: 'buyer', text: 'А знижки?', at: at(6) })
+    say({ from: 'manager', by: AI, text: 'Немає', at: at(7) })
+    const kbReply = (text: string, id: number) => [
+      {
+        update_id: 1,
+        message: {
+          message_id: id,
+          text,
+          chat: { id: 7 },
+          reply_to_message: { message_id: ping },
+        },
+      },
+    ]
+    await linkChatReplies(payload, kbReply('/kb', 910))
+    await linkChatReplies(payload, kbReply('/kb По всій Україні', 911))
+    expect(kb.map((k) => [k.question, k.answer])).toEqual([
+      ['Чи є доставка?', 'Так, є'],
+      ['Чи є доставка?', 'По всій Україні'],
     ])
   })
 })

@@ -6,7 +6,8 @@
 // - postToManagers: any other note under the card (👎, reminders of lib/chatRemind.server).
 // The refs of all of them live in chat-threads.tgMessages, so a reply to any of them reaches the thread
 // (lib/chat/managers.server linkChatReplies). Edits of one thread run one after another and read the thread afresh, so
-// a late one never puts an older text back. Used by lib/chat.server, chat/managers.server. Pure: cardHtml, pingHtml,
+// a late one never puts an older text back; a «too many messages» answer is tried once more. That a person is needed is
+// saved in the thread before anything is sent (kit callMark), so a lost call still brings the reminders. Used by lib/chat.server, chat/managers.server. Pure: cardHtml, pingHtml,
 // waitsForPerson (tests/int/chatTelegram). Payload Local API, lib/notify.server tg.
 import type { Payload } from 'payload'
 
@@ -16,14 +17,17 @@ import { kyivTime } from '../admin/format'
 import { siteUrl } from '../checkout/drafts.server'
 import { esc } from '../html'
 import { BOT, tg, type Chat } from '../notify.server'
-import { AI_NAME, type TgRef } from './kit'
+import { AI_NAME, clip, type TgRef } from './kit'
+import { changeThread, oneByOne, readThreadDoc } from './write.server'
 
 const PING_JOIN_MS = 3 * 60_000
 /** The last lines shown open; the ones before them fold. */
 const OPEN_LINES = 4
-/** Telegram takes 4096 characters; the head and the foot need the rest. */
-const LINES_MAX = 2800
+/** Telegram takes 4096 characters (tags don't count); a little is left for the line breaks. */
+const CARD_MAX = 3900
 const LINE_MAX = 700
+/** The longest «try again in N seconds» worth waiting for; later than that the reminders take over. */
+const RETRY_MAX_S = 40
 
 type Msg = NonNullable<ChatThread['messages']>[number]
 export const refsOf = (t: Pick<ChatThread, 'tgMessages'>) =>
@@ -47,17 +51,22 @@ export function waitsForPerson(t: Pick<ChatThread, 'messages' | 'tgMessages'>): 
   if (last.from === 'buyer') return true
   if (last.by !== AI_NAME) return false
   const asked = talk(t).findLast((m) => m.from === 'buyer')
-  return !!asked && refsOf(t).some((r) => r.k === 'ping' && (r.last ?? r.at ?? '') >= asked.at)
+  return (
+    !!asked &&
+    refsOf(t).some((r) => (r.k === 'call' || r.k === 'ping') && (r.last ?? r.at ?? '') >= asked.at)
+  )
 }
 
 // The assistant writes links as [Назва](/products/slug)
 const body = (s: string) => {
-  const cut = s.length > LINE_MAX ? `${s.slice(0, LINE_MAX)}…` : s
+  const cut = s.length > LINE_MAX ? `${clip(s, LINE_MAX)}…` : s
   return esc(cut).replace(
     /\[([^\]\n]+)\]\((\/[^)\s]*)\)/g,
     (_, name: string, path: string) => `<a href="${esc(siteUrl())}${path}">${name}</a>`,
   )
 }
+
+const shown = (html: string) => html.replace(/<[^>]+>/g, '').length
 
 export function cardHtml(
   t: Pick<
@@ -65,20 +74,7 @@ export function cardHtml(
     'name' | 'contact' | 'page' | 'productTitle' | 'cart' | 'messages' | 'tgMessages' | 'status'
   >,
 ): string {
-  const lines: string[] = []
-  let size = 0
   const all = talk(t)
-  for (const m of [...all].reverse()) {
-    const who =
-      m.from === 'buyer'
-        ? `💬 <b>${esc(t.name)}</b>`
-        : `${m.by === AI_NAME ? '🤖' : '↩️'} <b>${esc(m.by || 'Менеджер')}</b>`
-    size += Math.min(m.text.length, LINE_MAX) + 40
-    if (lines.length && size > LINES_MAX) break
-    lines.unshift(`${who} <i>${kyivTime(m.at)}</i>\n${body(m.text)}`)
-  }
-  const hidden = all.length - lines.length
-  const older = lines.slice(0, -OPEN_LINES)
   const last = all.at(-1)
   const state =
     t.status === 'closed'
@@ -88,18 +84,38 @@ export function cardHtml(
         : last?.by === AI_NAME
           ? '🤖 Відповів помічник'
           : `✅ Відповідь дано: ${esc(last?.by || 'менеджер')}`
-  return [
+  const head = [
     `💬 <b>Чат: ${esc(t.name)}</b>, ${esc(t.contact)}`,
     ...(t.page ? [`Сторінка: ${esc(siteUrl() + t.page)}`] : []),
     ...(t.productTitle ? [`Товар: ${esc(t.productTitle)}`] : []),
     ...(t.cart ? [`Кошик: ${esc(t.cart)}`] : []),
     '',
-    ...(hidden ? [`<i>… раніше ще повідомлень: ${hidden} (усі — в адмінці)</i>`] : []),
-    ...(older.length ? [`<blockquote expandable>${older.join('\n\n')}</blockquote>`, ''] : []),
-    lines.slice(-OPEN_LINES).join('\n\n'),
+  ]
+  const foot = [
     '',
     state,
     '<i>Відповідайте реплаєм на це повідомлення — відповідь побачить покупець на сайті.</i>',
+  ]
+  const lines: string[] = []
+  let size = shown([...head, ...foot].join('\n'))
+  for (const m of [...all].reverse()) {
+    const who =
+      m.from === 'buyer'
+        ? `💬 <b>${esc(t.name)}</b>`
+        : `${m.by === AI_NAME ? '🤖' : '↩️'} <b>${esc(m.by || 'Менеджер')}</b>`
+    const line = `${who} <i>${kyivTime(m.at)}</i>\n${body(m.text)}`
+    size += shown(line) + 2
+    if (lines.length && size > CARD_MAX) break
+    lines.unshift(line)
+  }
+  const hidden = all.length - lines.length
+  const older = lines.slice(0, -OPEN_LINES)
+  return [
+    ...head,
+    ...(hidden ? [`<i>… раніше ще повідомлень: ${hidden} (усі — в адмінці)</i>`] : []),
+    ...(older.length ? [`<blockquote expandable>${older.join('\n\n')}</blockquote>`, ''] : []),
+    lines.slice(-OPEN_LINES).join('\n\n'),
+    ...foot,
   ].join('\n')
 }
 
@@ -116,110 +132,101 @@ export function pingHtml(
   ].join('\n')
 }
 
-const send = (chat: number, html: string, replyTo?: number) =>
-  tg('sendMessage', {
+/** «Too many messages» is tried once more when Telegram says to; no answer at all → null. */
+async function call(method: string, data: object) {
+  const once = () => tg(method, data).catch(() => null)
+  const r = await once()
+  const wait = r?.ok ? 0 : (r?.parameters?.retry_after ?? 0)
+  if (!wait || wait > RETRY_MAX_S) return r
+  await new Promise((done) => setTimeout(done, wait * 1000))
+  return once()
+}
+const whyNot = (r: Awaited<ReturnType<typeof call>>) => r?.description ?? 'no answer'
+
+/** The new message's id, or null (logged). quiet = without a sound. */
+async function send(
+  payload: Payload,
+  chat: number,
+  html: string,
+  o: { replyTo?: number; quiet?: boolean } = {},
+): Promise<number | null> {
+  const r = await call('sendMessage', {
     chat_id: chat,
     text: html,
     parse_mode: 'HTML',
     link_preview_options: { is_disabled: true },
-    ...(replyTo
-      ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } }
+    ...(o.quiet ? { disable_notification: true } : {}),
+    ...(o.replyTo
+      ? { reply_parameters: { message_id: o.replyTo, allow_sending_without_reply: true } }
       : {}),
-  }).catch(() => null)
-const edit = (r: TgRef, html: string) =>
-  tg('editMessageText', {
-    chat_id: r.c,
-    message_id: r.m,
+  })
+  if (r?.ok && r.result?.message_id) return r.result.message_id
+  payload.logger.warn(`chat message to Telegram: ${whyNot(r)}`)
+  return null
+}
+
+/** done — it shows this text (also when it already did); gone — deleted in Telegram; failed — logged. */
+async function edit(
+  payload: Payload,
+  ref: TgRef,
+  html: string,
+): Promise<'done' | 'gone' | 'failed'> {
+  const r = await call('editMessageText', {
+    chat_id: ref.c,
+    message_id: ref.m,
     text: html,
     parse_mode: 'HTML',
     link_preview_options: { is_disabled: true },
-  }).catch(() => null)
-
-const read = (payload: Payload, id: number) =>
-  payload.findByID({
-    collection: 'chat-threads',
-    id,
-    depth: 0,
-    overrideAccess: true,
-    disableErrors: true,
   })
+  if (r?.ok || /not modified/i.test(whyNot(r))) return 'done'
+  if (/message to edit not found/i.test(whyNot(r))) return 'gone'
+  payload.logger.warn(`chat message in Telegram not edited: ${whyNot(r)}`)
+  return 'failed'
+}
 
-/** Adds the refs (a known message's ref is replaced). */
-async function addRefs(payload: Payload, id: number, refs: TgRef[]) {
+/** Adds the refs (a known message's ref is replaced); first = before the others (cardRef takes the first card). */
+const addRefs = async (payload: Payload, id: number, refs: TgRef[], first = false) => {
   if (!refs.length) return
-  const t = await read(payload, id)
-  if (!t) return
-  await payload.update({
-    collection: 'chat-threads',
-    id,
-    overrideAccess: true,
-    data: {
-      tgMessages: [
-        ...refsOf(t).filter((r) => !refs.some((x) => x.c === r.c && x.m === r.m)),
-        ...refs,
-      ],
-    },
+  await changeThread(payload, id, (t) => {
+    const rest = refsOf(t).filter((r) => !refs.some((x) => x.c === r.c && x.m === r.m))
+    return { tgMessages: first ? [...refs, ...rest] : [...rest, ...refs] }
   })
 }
 
-// One job at a time per thread
-const queues = new Map<number, Promise<unknown>>()
-function inTurn(id: number, job: () => Promise<void>): Promise<void> {
-  const next = (queues.get(id) ?? Promise.resolve()).then(job, job)
-  queues.set(id, next)
-  const done = () => {
-    if (queues.get(id) === next) queues.delete(id)
-  }
-  next.then(done, done)
-  return next
-}
+/** The same work in every managers' chat, side by side; the refs it returns. */
+const everywhere = async (chats: Chat[], job: (chat: number) => Promise<TgRef | null>) =>
+  (await Promise.all(chats.map((c) => job(c.id)))).filter((r) => r !== null)
 
 /** A manager's own Telegram reply counts as the thread's message too (a reply to it also reaches the thread). */
 export const rememberReply = (payload: Payload, id: number, c: number, m: number) =>
-  inTurn(id, () => addRefs(payload, id, [{ c, m, k: 'note' }]))
+  addRefs(payload, id, [{ c, m, k: 'note' }])
 
-/** Brings the thread's card up to date in every managers' chat (sent where there is none yet). */
-export function syncCard(payload: Payload, id: number): Promise<void> {
+/**
+ * Brings the thread's card up to date in every managers' chat (sent where there is none yet; only a new conversation's
+ * card rings). Never throws: callers don't wait for Telegram.
+ */
+export function syncCard(payload: Payload, id: number, ring = false): Promise<void> {
   if (!BOT()) return Promise.resolve()
-  return inTurn(id, async () => {
-    const [t, chats] = await Promise.all([read(payload, id), managers(payload)])
+  return oneByOne(`telegram:${id}`, async () => {
+    const [t, chats] = await Promise.all([readThreadDoc(payload, id), managers(payload)])
     if (!t) return
     const html = cardHtml(t)
-    const sent: TgRef[] = []
-    for (const c of chats) {
-      const card = cardRef(refsOf(t), c.id)
-      if (card) {
-        const r = await edit(card, html)
-        // Deleted in Telegram: a new one takes over. Anything else (a rate limit) heals with the next edit.
-        const why = r?.ok ? '' : (r?.description ?? 'no answer')
-        if (!/message to edit not found/i.test(why)) {
-          if (why && !/not modified/i.test(why)) payload.logger.warn(`chat ${id} card: ${why}`)
-          continue
-        }
-      }
-      const r = await send(c.id, html)
-      if (r?.ok && r.result?.message_id) sent.push({ c: c.id, m: r.result.message_id, k: 'card' })
-      else payload.logger.warn(`chat ${id} card: ${r?.description ?? 'no answer'}`)
-    }
-    // A new card goes first: cardRef takes the first one
-    if (sent.length) {
-      const fresh = await read(payload, id)
-      if (fresh)
-        await payload.update({
-          collection: 'chat-threads',
-          id,
-          overrideAccess: true,
-          data: { tgMessages: [...sent, ...refsOf(fresh)] },
-        })
-    }
-  })
+    const sent = await everywhere(chats, async (c) => {
+      const card = cardRef(refsOf(t), c)
+      // Deleted in Telegram: a new one takes over
+      if (card && (await edit(payload, card, html)) !== 'gone') return null
+      const m = await send(payload, c, html, { quiet: !ring })
+      return m ? { c, m, k: 'card' as const } : null
+    })
+    await addRefs(payload, id, sent, true)
+  }).catch((err) => payload.logger.error({ err }, `chat ${id}: the Telegram card failed`))
 }
 
 /** Calls a person, with a sound; the buyer's next lines within three minutes join the same message silently. */
 export function pingManagers(payload: Payload, id: number, handoff: boolean): Promise<void> {
   if (!BOT()) return Promise.resolve()
-  return inTurn(id, async () => {
-    const [t, chats] = await Promise.all([read(payload, id), managers(payload)])
+  return oneByOne(`telegram:${id}`, async () => {
+    const [t, chats] = await Promise.all([readThreadDoc(payload, id), managers(payload)])
     if (!t) return
     const msgs = talk(t)
     const human = msgs.findLast((m) => m.from === 'manager' && m.by !== AI_NAME)?.at ?? ''
@@ -228,52 +235,42 @@ export function pingManagers(payload: Payload, id: number, handoff: boolean): Pr
       ? msgs.findLast((m) => m.from === 'buyer')
       : msgs.slice(answered + 1).find((m) => m.from === 'buyer')
     if (!first) return
+    const about = msgs.findLast((m) => m.from === 'buyer')!.at
     const now = new Date()
-    const sent: TgRef[] = []
-    for (const c of chats) {
+    const sent = await everywhere(chats, async (c) => {
       const open = refsOf(t).findLast(
         (r) =>
-          r.c === c.id &&
+          r.c === c &&
           r.k === 'ping' &&
           r.from &&
           (r.at ?? '') > human &&
           now.getTime() - Date.parse(r.at ?? '') < PING_JOIN_MS,
       )
-      if (open) {
-        const r = await edit(open, pingHtml(t, open.from!, handoff))
-        if (r?.ok) {
-          sent.push({ ...open, last: now.toISOString() })
-          continue
-        }
-      }
-      const r = await send(c.id, pingHtml(t, first.at, handoff), cardRef(refsOf(t), c.id)?.m)
-      if (r?.ok && r.result?.message_id)
-        sent.push({
-          c: c.id,
-          m: r.result.message_id,
-          k: 'ping',
-          at: now.toISOString(),
-          from: first.at,
-        })
-    }
+      if (open && (await edit(payload, open, pingHtml(t, open.from!, handoff))) === 'done')
+        return { ...open, last: now.toISOString(), about }
+      const m = await send(payload, c, pingHtml(t, first.at, handoff), {
+        replyTo: cardRef(refsOf(t), c)?.m,
+      })
+      return m ? { c, m, k: 'ping' as const, at: now.toISOString(), from: first.at, about } : null
+    })
     await addRefs(payload, id, sent)
   })
 }
 
-/** Any other note under the card; `call` = it asks a person to step in. Saves the refs itself. */
+/** Any other note under the card, with a sound; about = the time of the line it speaks of. Saves the refs itself;
+ * false — it reached nobody. */
 export async function postToManagers(
   payload: Payload,
   t: ChatThread,
   html: string,
-  call = false,
-): Promise<void> {
-  if (!BOT()) return
+  about?: string,
+): Promise<boolean> {
+  if (!BOT()) return false
   const at = new Date().toISOString()
-  const sent: TgRef[] = []
-  for (const c of await managers(payload)) {
-    const r = await send(c.id, html, cardRef(refsOf(t), c.id)?.m)
-    if (r?.ok && r.result?.message_id)
-      sent.push({ c: c.id, m: r.result.message_id, k: call ? 'ping' : 'note', at })
-  }
-  await inTurn(t.id, () => addRefs(payload, t.id, sent))
+  const sent = await everywhere(await managers(payload), async (c) => {
+    const m = await send(payload, c, html, { replyTo: cardRef(refsOf(t), c)?.m })
+    return m ? { c, m, k: 'note' as const, at, about } : null
+  })
+  await addRefs(payload, t.id, sent)
+  return sent.length > 0
 }

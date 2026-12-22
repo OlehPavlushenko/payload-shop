@@ -25,13 +25,8 @@ export const manage: Endpoint = {
       return Response.json({ ok: true })
     }
     if (b.action === 'seen') {
-      await req.payload.update({
-        collection: 'chat-threads',
-        id,
-        data: { needsReply: false },
-        overrideAccess: true,
-        context: { chatSkip: true },
-      })
+      const { changeThread } = await import('@/lib/chat/write.server')
+      await changeThread(req.payload, id, () => ({ needsReply: false }))
       return Response.json({ ok: true })
     }
     return fail('Невідома дія', 400)

@@ -386,6 +386,9 @@
   syncCard edits the card silently, pingManagers rings only when a person is needed (assistant off / silent / handed
   over; lines within 3 min join one message), lib/chat.server afterBuyer decides. The assistant knows the
   cash-on-delivery prepayment and limit (codGuard codFacts). Tests: tests/int/chatTelegram.
+  Review fixes 2026-12-23: every write of a thread goes through lib/chat/write.server changeThread (fresh read, one at a
+  time); «a person is needed» is saved with the answer (kit callMark), so a call Telegram refused still brings reminders;
+  one retry after 429; 10 s timeout in notify.server tg; reminders read all waiting chats; /kb on a call is about its line.
 - One save bar (2026-12-19): any edit form with unsaved changes shows a bottom bar «Незбережені зміни» with
   «Скасувати» (askConfirm → reload via useLeaveQuietly) and the header's own save buttons (clicks #action-save-draft /
   #action-save); hidden while a drawer / dialog is open; not in orders and not in autosaved drafts (products, pages,

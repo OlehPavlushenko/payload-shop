@@ -9,6 +9,9 @@
 // API and lib/chat.server postToManagers.
 import type { Payload } from 'payload'
 
+import type { ChatThread } from '@/payload-types'
+import { clip } from '@/lib/chat/kit'
+import { changeThread } from '@/lib/chat/write.server'
 import { chatSettings, postToManagers, waitsForPerson } from '@/lib/chat.server'
 import { workingNow, type ChatHours } from '@/lib/chatHours'
 import { siteUrl } from '@/lib/checkout/drafts.server'
@@ -42,40 +45,49 @@ export function dueReminder(
 const minutesText = (m: number) =>
   m < 60 ? `${m} хв` : `${Math.floor(m / 60)} год${m % 60 ? ` ${m % 60} хв` : ''}`
 
+/**
+ * Every open thread where a person must answer. Read page by page to the end: needsReply also stays on the ones the
+ * assistant answered itself, and a limit would fill up with those and hide a buyer who really waits.
+ */
+async function waitingThreads(payload: Payload): Promise<ChatThread[]> {
+  const waiting: ChatThread[] = []
+  for (let page = 1; ; page++) {
+    const { docs, hasNextPage } = await payload.find({
+      collection: 'chat-threads',
+      where: { and: [{ needsReply: { equals: true } }, { status: { equals: 'open' } }] },
+      sort: ['lastMessageAt', 'id'],
+      limit: 100,
+      page,
+      depth: 0,
+      overrideAccess: true,
+    })
+    waiting.push(...docs.filter(waitsForPerson))
+    if (!hasNextPage) return waiting
+  }
+}
+
 export async function remindUnansweredChats(payload: Payload): Promise<{ reminded: number }> {
   const s = await chatSettings(payload)
   if (!s.enabled || !workingNow(s)) return { reminded: 0 }
-  const { docs } = await payload.find({
-    collection: 'chat-threads',
-    where: { and: [{ needsReply: { equals: true } }, { status: { equals: 'open' } }] },
-    sort: 'lastMessageAt',
-    limit: 50,
-    depth: 0,
-    overrideAccess: true,
-  })
   const now = new Date()
   let reminded = 0
-  for (const t of docs) {
+  for (const t of await waitingThreads(payload)) {
     const buyer = (t.messages ?? []).filter((m) => m.from === 'buyer').at(-1)
-    if (!buyer || !waitsForPerson(t)) continue
+    if (!buyer) continue
     const buyerAt = new Date(buyer.at)
     const waited = waitingMinutes(s, buyerAt, now)
     if (!dueReminder(waited, buyerAt, t.remindedAt ? new Date(t.remindedAt) : null, now)) continue
     const link = `${siteUrl()}/admin/collections/chat-threads/${t.id}`
-    const quote = buyer.text.length > 200 ? `${buyer.text.slice(0, 200)}…` : buyer.text
-    await postToManagers(
+    const quote = buyer.text.length > 200 ? `${clip(buyer.text, 200)}…` : buyer.text
+    const reached = await postToManagers(
       payload,
       t,
       `⏰ <b>Чат без відповіді ${minutesText(waited)}</b> — ${esc(t.name)}, ${esc(t.contact)}:\n«${esc(quote)}»\n\nВідповідайте реплаєм на це повідомлення або в адмінці: ${esc(link)}`,
+      buyer.at,
     )
-    await payload.update({
-      collection: 'chat-threads',
-      id: t.id,
-      overrideAccess: true,
-      data: {
-        remindedAt: now.toISOString(),
-      },
-    })
+    // Telegram refused it: the next run tries again, not an hour later
+    if (!reached) continue
+    await changeThread(payload, t.id, () => ({ remindedAt: now.toISOString() }))
     reminded++
   }
   return { reminded }

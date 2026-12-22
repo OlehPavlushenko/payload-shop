@@ -28,7 +28,13 @@ export type TgUpdate = {
   }
 }
 type TgResult = { username?: string; message_id?: number }
-type TgAnswer<R> = { ok: boolean; result?: R; description?: string }
+type TgAnswer<R> = {
+  ok: boolean
+  result?: R
+  description?: string
+  /** Too many messages (429): when to try again, in seconds. */
+  parameters?: { retry_after?: number }
+}
 export const tg = async <R = TgResult>(method: string, body: object = {}): Promise<TgAnswer<R>> => {
   if (outboundOff()) {
     logBlocked(`telegram ${method}`)
@@ -39,6 +45,8 @@ export const tg = async <R = TgResult>(method: string, body: object = {}): Promi
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
+    // A hung call must not hold what waits for it (the chat's cards go one after another)
+    signal: AbortSignal.timeout(10_000),
   })
   return (await r.json()) as TgAnswer<R>
 }

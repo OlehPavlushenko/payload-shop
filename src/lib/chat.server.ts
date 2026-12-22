@@ -23,8 +23,9 @@ import { BOT, logBlocked, outboundOff } from './notify.server'
 import { esc } from './html'
 import { rateLimit } from './http.server'
 import { phone380 } from './phone'
-import { AI_NAME, cleanText } from './chat/kit'
-import { pingManagers, postToManagers, syncCard } from './chat/telegram.server'
+import { AI_NAME, callMark, cleanText, clip } from './chat/kit'
+import { pingManagers, postToManagers, refsOf, syncCard } from './chat/telegram.server'
+import { changeThread } from './chat/write.server'
 
 export { linkChatReplies, managerReply, setStatus } from './chat/managers.server'
 export { postToManagers, waitsForPerson } from './chat/telegram.server'
@@ -144,10 +145,12 @@ async function turnstileOk(token: unknown, ip: string) {
 }
 
 const clean = (v: unknown, max: number) =>
-  String(v ?? '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, max)
+  clip(
+    String(v ?? '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+    max,
+  )
 
 export async function startThread(
   payload: Payload,
@@ -226,7 +229,6 @@ export async function startThread(
       tgMessages: [],
     },
   })
-  await syncCard(payload, t.id)
   void afterBuyer(payload, t, true)
   return { ok: true, token, thread: view(t) }
 }
@@ -249,17 +251,13 @@ export async function buyerSend(
   const text = cleanText(raw)
   if (text.length < 1) return { ok: false, message: 'Напишіть повідомлення.', status: 400 }
   const now = new Date().toISOString()
-  const next = await payload.update({
-    collection: 'chat-threads',
-    id: t.id,
-    overrideAccess: true,
-    data: {
-      status: 'open',
-      needsReply: true,
-      lastMessageAt: now,
-      messages: [...(t.messages ?? []), { from: 'buyer', text, at: now }],
-    },
-  })
+  const next = await changeThread(payload, t.id, (fresh) => ({
+    status: 'open',
+    needsReply: true,
+    lastMessageAt: now,
+    messages: [...(fresh.messages ?? []), { from: 'buyer', text, at: now }],
+  }))
+  if (!next) return { ok: false, message: 'Чат не знайдено. Почніть новий.', status: 404 }
   void afterBuyer(payload, next, false)
   return { ok: true, thread: view(next) }
 }
@@ -278,13 +276,7 @@ export async function readThread(
 
 export async function markRead(payload: Payload, key: string, token: string) {
   const t = await byKey(payload, key, token)
-  if (t && (t.unreadBuyer ?? 0) > 0)
-    await payload.update({
-      collection: 'chat-threads',
-      id: t.id,
-      data: { unreadBuyer: 0 },
-      overrideAccess: true,
-    })
+  if (t && (t.unreadBuyer ?? 0) > 0) await changeThread(payload, t.id, () => ({ unreadBuyer: 0 }))
 }
 
 /** The buyer's 👍 / 👎 on an assistant's answer. A 👎 asks the managers to step in (Telegram, «чекає відповіді»). */
@@ -301,23 +293,21 @@ export async function rateAnswer(
   const m = (t.messages ?? []).find((x) => x.id === String(msgId ?? '') && x.by === AI_NAME)
   if (!m || !rating) return { ok: false, message: 'Немає такої відповіді.', status: 400 }
   if (m.rating === rating) return { ok: true, thread: view(t) }
-  const next = await payload.update({
-    collection: 'chat-threads',
-    id: t.id,
-    overrideAccess: true,
-    data: {
-      ...(rating === 'down' ? { needsReply: true } : {}),
-      messages: (t.messages ?? []).map((x) => (x.id === m.id ? { ...x, rating } : x)),
-    },
-  })
+  const now = new Date().toISOString()
+  const next = await changeThread(payload, t.id, (fresh) => ({
+    ...(rating === 'down' ? { needsReply: true, tgMessages: callMark(refsOf(fresh), now) } : {}),
+    messages: (fresh.messages ?? []).map((x) => (x.id === m.id ? { ...x, rating } : x)),
+  }))
+  if (!next) return { ok: false, message: 'Чат не знайдено.', status: 404 }
   if (rating === 'down') {
-    await postToManagers(
+    // The buyer doesn't wait for Telegram
+    void postToManagers(
       payload,
       next,
-      `👎 <b>${esc(t.name)}</b>: відповідь помічника не допомогла — «${esc(m.text.slice(0, 300))}». Відповідайте реплаєм.`,
-      true,
-    )
-    await syncCard(payload, t.id)
+      `👎 <b>${esc(t.name)}</b>: відповідь помічника не допомогла — «${esc(clip(m.text, 300))}». Відповідайте реплаєм.`,
+      m.at,
+    ).catch((err) => payload.logger.error({ err }, `chat ${t.id}: 👎 to Telegram failed`))
+    void syncCard(payload, t.id)
   }
   return { ok: true, thread: view(next) }
 }
@@ -330,11 +320,12 @@ async function pullTelegram(payload: Payload) {
   await (await import('./buyerTelegram.server')).linkBuyers(payload).catch(() => [])
 }
 
-// After a buyer's line: the assistant answers when it is on (its answer goes into the thread; needsReply stays, the
+// After a buyer's line (nobody waits for it): the card of a new conversation rings, then the assistant answers when it is on (its answer goes into the thread; needsReply stays, the
 // admin still shows the thread as waiting) and the Telegram card is redrawn silently. A person is called when the
 // assistant is off, silent or hands over — except about the very first line: the new card has just rung.
 async function afterBuyer(payload: Payload, t: ChatThread, first: boolean) {
   try {
+    if (first) await syncCard(payload, t.id, true)
     const a = await assistantAnswer(payload, t)
     if (a === 'outdated') return
     if (a ? a.handoff : !first) await pingManagers(payload, t.id, !!a)
@@ -355,33 +346,23 @@ async function assistantAnswer(
     payload.logger.warn(`chat AI failed: ${(e as Error).message}`)
     return null
   })
-  const fresh = await payload.findByID({
-    collection: 'chat-threads',
-    id: t.id,
-    depth: 0,
-    overrideAccess: true,
-  })
-  // The buyer wrote again or a manager answered while the assistant was thinking: the newer turn answers
-  if ((fresh.messages ?? []).length !== (t.messages ?? []).length) return 'outdated'
-  if (!a) return null
   const now = new Date().toISOString()
-  await payload.update({
-    collection: 'chat-threads',
-    id: t.id,
-    overrideAccess: true,
-    data: {
+  let outdated = false
+  const saved = await changeThread(payload, t.id, (fresh) => {
+    // The buyer wrote again or a manager answered while the assistant was thinking: the newer turn answers
+    outdated = (fresh.messages ?? []).length !== (t.messages ?? []).length
+    if (outdated || !a) return null
+    return {
       lastMessageAt: now,
       unreadBuyer: (fresh.unreadBuyer ?? 0) + 1,
       messages: [
         ...(fresh.messages ?? []),
-        {
-          from: 'manager',
-          text: a.text,
-          at: now,
-          by: AI_NAME,
-        },
+        { from: 'manager', text: a.text, at: now, by: AI_NAME },
       ],
-    },
+      // Saved with the answer: a call Telegram doesn't take still brings the reminders
+      ...(a.handoff ? { tgMessages: callMark(refsOf(fresh), now) } : {}),
+    }
   })
-  return { handoff: a.handoff }
+  if (outdated) return 'outdated'
+  return a && saved ? { handoff: a.handoff } : null
 }
