@@ -7,7 +7,8 @@
 //      FAQ, the rating and a few approved reviews;
 //   3. delivery and payment (carriers, payment types, the free delivery sum, the «Доставка й оплата» page), contacts
 //      and working hours;
-//   4. the catalogue (lib/ai/catalogue.server: names, prices, stock, sections, actives, links).
+//   4. the catalogue (lib/ai/catalogue.server: names, prices, stock, sections, actives, links;
+//      a big shop: the products closest to the buyer's last messages).
 // It steps back for good once a human manager has written in the thread, answers at most MAX_ANSWERS times per thread,
 // and only when «Налаштування → Штучний інтелект» is on; the chat may use its own model there («Модель для чату»).
 // tryAssistant() is the same answer for the admin page «Навчання помічника» (a question, maybe a product; nothing is
@@ -283,18 +284,21 @@ async function reply(
   product: ProductRef,
   userId: number | null,
 ): Promise<Reply> {
-  const [facts, list, base, p, settings] = await Promise.all([
-    shopFacts(payload),
-    catalogueLines(payload),
-    knowledge(payload),
-    findProduct(payload, product),
-    aiSettings(payload),
-  ])
+  // The newest first: its price limit and words lead the catalogue's ranking
   const buyerWords = turns
     .filter((m) => m.from === 'buyer')
     .slice(-3)
     .map((m) => m.text)
-    .join(' ')
+    .reverse()
+    .join('. ')
+  const page = findProduct(payload, product)
+  const [facts, { text: list }, base, p, settings] = await Promise.all([
+    shopFacts(payload),
+    page.then((x) => catalogueLines(payload, { text: `${buyerWords}. ${one(x?.title)}` })),
+    knowledge(payload),
+    page,
+    aiSettings(payload),
+  ])
   const picked = pickKnowledge(base, `${buyerWords} ${one(p?.title)}`, (p?.id as number) ?? null)
   const productText = await productFacts(payload, p)
   const transcript = turns

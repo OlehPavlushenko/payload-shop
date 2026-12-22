@@ -63,7 +63,7 @@ const SCHEMA = {
 }
 
 async function ask(payload: Payload, q: string): Promise<SmartResult | null> {
-  const list = await catalogueLines(payload)
+  const { text: list } = await catalogueLines(payload, { text: q })
   const res = await askAI(payload, {
     task: 'search',
     system:

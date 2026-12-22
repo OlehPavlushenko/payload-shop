@@ -1,5 +1,5 @@
 // «Підбір з ШІ у квізі» (app quizAi, globals/Quiz group «ai»): after the buyer's answers Claude picks products from the
-// whole catalogue (lib/ai/catalogue.server: price, stock, sections, actives) and writes «чому саме вам» per product plus
+// catalogue (lib/ai/catalogue.server: price, stock, sections, actives; a big shop: those closest to the answers) and writes «чому саме вам» per product plus
 // one line about the pick. The answers come as indexes into the Quiz global (the buyer's text never reaches the
 // prompt). A quiz has few answer combinations, so each one is asked once and kept in memory for CACHE_MS; fresh
 // combinations are limited per visitor (PER_IP_HOUR). null = show the rule-based pick (lib/quiz rankProducts).
@@ -8,6 +8,7 @@ import type { Payload } from 'payload'
 
 import { askAI, aiSettings } from '@/lib/ai.server'
 import { catalogueLines } from '@/lib/ai/catalogue.server'
+import type { CatalogueNeed } from '@/lib/ai/catalogueRank'
 import { featureOn } from '@/lib/features'
 import { rateLimit } from '@/lib/http.server'
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
@@ -65,11 +66,14 @@ const labelOf = (list: { value: string; label: string }[], v: string) =>
 function describe(
   quiz: Quiz,
   answers: number[],
-): { lines: string[]; maxPrice: number | null } | null {
+): { lines: string[]; maxPrice: number | null; need: CatalogueNeed } | null {
   const qs = quiz.questions ?? []
   if (answers.length !== qs.length) return null
   let maxPrice: number | null = null
   const lines: string[] = []
+  // The answers' own words too: «Суглоби» may have no filter value behind it
+  const labels: string[] = []
+  const chosen = { purposes: [] as string[], forms: [] as string[], features: [] as string[] }
   for (const [i, q] of qs.entries()) {
     const a = q.answers?.[answers[i]]
     if (!a) return null
@@ -78,12 +82,20 @@ function describe(
       ...(a.forms ?? []).map((v) => labelOf(FORM_OPTIONS, v)),
       ...(a.features ?? []).map((v) => labelOf(FEATURE_OPTIONS, v)),
     ]
+    labels.push(a.label)
+    chosen.purposes.push(...(a.purposes ?? []))
+    chosen.forms.push(...(a.forms ?? []))
+    chosen.features.push(...(a.features ?? []))
     if (a.maxPrice) maxPrice = maxPrice === null ? a.maxPrice : Math.min(maxPrice, a.maxPrice)
     lines.push(
       `- ${q.question} — ${a.label}${hints.length ? ` (повʼязано з: ${hints.join(', ')})` : ''}${a.maxPrice ? ` [ціна до ${a.maxPrice} грн]` : ''}`,
     )
   }
-  return { lines, maxPrice }
+  return {
+    lines,
+    maxPrice,
+    need: { ...chosen, text: labels.join('. '), maxPrice, buyableOnly: true },
+  }
 }
 
 type FilterDoc = {
@@ -108,27 +120,26 @@ async function ask(
   quiz: Quiz,
   lines: string[],
   maxPrice: number | null,
+  need: CatalogueNeed,
 ): Promise<QuizAiResult | null> {
   const count = quiz.results ?? 4
-  const [catalogue, products] = await Promise.all([
-    catalogueLines(payload),
-    payload.find({
-      collection: 'products',
-      where: { _status: { equals: 'published' } },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-      select: {
-        slug: true,
-        priceInUAH: true,
-        inventory: true,
-        enableVariants: true,
-        form: true,
-        purpose: true,
-        features: true,
-      },
-    }),
-  ])
+  const { text: catalogue, ids } = await catalogueLines(payload, need)
+  const products = await payload.find({
+    collection: 'products',
+    where: { id: { in: ids.length ? ids : [-1] } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: {
+      slug: true,
+      priceInUAH: true,
+      inventory: true,
+      enableVariants: true,
+      form: true,
+      purpose: true,
+      features: true,
+    },
+  })
   const note = quiz.ai?.note?.trim()
   const res = await askAI(payload, {
     task: 'quiz',
@@ -196,7 +207,7 @@ export async function quizAiPick(
   if (running) return running
   if (!rateLimit(`quiz-ai:${ip}`, PER_IP_HOUR, 3600_000)) return null
 
-  const p = ask(payload, quiz, d.lines, d.maxPrice)
+  const p = ask(payload, quiz, d.lines, d.maxPrice, d.need)
     .catch(() => null)
     .then((value) => {
       if (value) {

@@ -479,9 +479,10 @@ Prom portal categories.
 - [x] **Search with typos** (2026-12-09): lib/search/fuzzy.server — an empty match retries with the shop's own words
   (1–2 letters off, the start of a word, the wrong keyboard layout both ways); «Показуємо результати для «…»» in the
   header panel, the /search heading. ~100 ms at 10 000 products.
-- [ ] **AI on a big catalogue**: lib/ai/catalogue.server sends at most 300 products (by title) to the chat, smart search
-  and quiz pick — a 10k shop needs a pre-filter (the query's words / the quiz answers' filter values, then the best
-  rated) before the AI sees the list.
+- [x] **AI on a big catalogue** (2026-12-22): up to 300 products the AI sees the whole shop as before; above that the 150
+  closest to the question (lib/ai/catalogueRank: words in the title, sections, purpose, description; quiz filter values;
+  «до 1000 грн»), then the best rated of every section and the list of sections. ~0.3 s at 10 000 products (first ~1 s).
+  Left if a big client needs it: a question in words the shop never uses («млявість») gets only the best of each section.
 - [x] **Subscriptions v1 done (2026-12-09)**: app «subscriptions» — buy box, cart line, checkout consent, signed page
   /subscription/<key>, «Мої підписки», reminders (Telegram / e-mail / SMS), nightly job, «Замовлення → Підписки», the
   subscription panel, order badges; smoke subscription.spec. Left for v2 (below): the token auto-charge, changing the
@@ -606,8 +607,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   off; «Купують разом» 3% (the demo looks livelier); the wheel gives only free delivery (3 sectors of 10); bonuses 1%, up
   to 5% of an order, for registered buyers; codes REPEAT and PHOTO stay, all the other codes and automatic discounts off;
   sprouted grains ×3 = 1399 ← 1407 (3 × the official 469; the ×6 / ×9 / ×12 drafts the same way); no old prices on the
-  Start Boxes (not on choice.ua, nothing to compare with). Set builders without a discount: the code is built, the live
-  settings change after its deploy. Left for the launch: the Start Box prices (the user knows the official ones), and
+  Start Boxes (not on choice.ua, nothing to compare with). Set builders without a discount (live, no
+  percents or free gift). Left for the launch: the Start Box prices (the user knows the official ones), and
   whether 3% / 1% / the 5% and 10% of REPEAT / PHOTO are fine with CHOICE for real sales.
 - [ ] **Real keys and data**: for another client: own Telegram bot, SMTP, Checkbox; real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other

@@ -577,7 +577,8 @@
   the model from lib/ai/models (prices; demo = Haiku 5.5), every call → collection ai-usage (tokens, $), panel
   components/admin/AiSpend. A new AI use = a task in TASK_LABELS + askAI with a template fallback. Used by the SEO generator
   and lib/ai/writers.server (FAQ, category intro, article draft; the chat assistant lib/chat/ai.server, Footer chat «ai»; smart search lib/ai/search.server on /search, ai-settings
-  smartSearch; both read lib/ai/catalogue.server; buttons components/admin/AiWriters; endpoints
+  smartSearch; both and the quiz read lib/ai/catalogue.server: up to 300 products the whole shop, above it the 150 closest to
+  the question by lib/ai/catalogueRank — check: tests/int/aiCatalogue, scripts/scale/ai-catalogue.ts; buttons components/admin/AiWriters; endpoints
   /api/globals/ai-settings/faq|intro|article|description, job content; review-reply, job reviews; product description
   editor features in collections/Products/features). Global «Пошукові системи й ШІ» (search-engines): AI bots in
   robots.txt, Google/Bing verification, llms.txt intro; IndexNow (lib/indexNow.server, hook on products / categories /
