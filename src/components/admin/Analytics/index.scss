@@ -500,6 +500,19 @@ html[data-theme='dark'] .analytics {
   td {
     vertical-align: middle;
   }
+  // Phones: the product stays in view while the numbers scroll sideways
+  @media (max-width: 700px) {
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      min-width: 168px;
+      max-width: 168px;
+      background: var(--theme-elevation-0);
+      box-shadow: 1px 0 0 var(--theme-elevation-100);
+    }
+  }
 }
 .an-product {
   display: flex;
