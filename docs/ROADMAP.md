@@ -283,7 +283,9 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     Lighthouse phone 2026-12-22 (live, 3 runs each, after the catalogue cache): home 88–92, category 85–89, product 85–96,
     /shop 75 / 76 / 88 (server answer ~20 ms; its LCP jumps 2.5–4.9 s). Found and fixed: phones downloaded pictures nobody
     sees — the cards' hover photo, the desktop menu's promo tiles, the footer logo at 828 px: /shop 28 → 15 pictures,
-    269 → 112 KB; home 222 → 158 KB. Measure /shop again after the deploy.
+    269 → 112 KB; home 222 → 158 KB. That alone left /shop at 74–91: the kept page still held React's streamed order
+    (skeleton, then the catalogue in a hidden block, shown up to 0.3 s after the first paint). lib/settleHtml puts the
+    parts in place when a page is kept: locally 7 of 7 runs 93–96, no jumps (before 81–95). Measure live after the deploy.
     Taps measured 2026-12-20 (smoke build, phone 412, CPU ×4; INP «good» ≤ 200 ms): checkout typing p50 24 ms, menu
     56–72, filter tile 88–112, card «+» / stepper 120–130 — fine. Opening the cart drawer ~290 ms and the filter sheet
     ~300 ms: our components render in ~20–30 ms, the rest is the browser restyling / laying out the page under a Radix

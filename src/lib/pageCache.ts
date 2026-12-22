@@ -7,8 +7,11 @@
 // - One render at a time per page: visitors who come together wait for the same one.
 // - Every change that drops Next's caches (lib/revalidate, /next/revalidate) drops these too; a render that began
 //   before the change isn't kept. FRESH_MS covers changes made outside this process (scripts, dates of discounts).
+// - The parts React streams after the skeleton are put in place first (lib/settleHtml): the page is drawn at once.
 // - The store is on globalThis: the proxy and the app are separate bundles of one process. Capped by bytes.
 // Off in dev and with PAGE_CACHE=0. No server-only imports: lib/revalidate and the proxy both read it.
+import { settleHtml } from './settleHtml'
+
 type Kept = { at: number; body: Uint8Array<ArrayBuffer> | null; headers: [string, string][] }
 type Store = {
   pages: Map<string, Kept>
@@ -90,7 +93,7 @@ async function render(key: string, origin: string, userAgent: string): Promise<K
   })
   // A redirect, a 404 or an error is Next's to answer; remembered as «not kept» so it isn't rendered twice each time
   const ok = res.status === 200 && !res.headers.has('set-cookie')
-  const body = ok ? new Uint8Array(await res.arrayBuffer()) : null
+  const body = ok ? new Uint8Array(new TextEncoder().encode(settleHtml(await res.text()))) : null
   if (!ok) await res.body?.cancel()
   const kept: Kept = {
     at: Date.now(),

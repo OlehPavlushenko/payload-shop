@@ -291,6 +291,9 @@
 - Backups on the server (deploy/backup.sh, 2026-12-22): one copy a day for 14 days (KEEP) + the newest 5 (KEEP_LAST), so
   a few updates in one evening don't push the earlier days out; each copy is checked (quick_check, archives read) before
   it gets its name, a failed one deletes nothing. Check: tests/int/backup (the real script in bash).
+- Kept catalogue pages are drawn at once, without the grey skeleton (2026-12-22): lib/settleHtml puts React's streamed parts
+  in place before lib/pageCache keeps the page; an unknown format is kept as it came. Check: tests/int/settleHtml (real
+  React output — rerun after a React / Next update), «view source» of /shop has no `<div hidden id="S:`.
 - Ready catalogue pages (2026-12-22): /shop, categories and brands without filters come from memory — lib/pageCache,
   src/proxy.ts, dropped by lib/revalidate. Check: `curl -sI -H 'Accept: text/html' <site>/shop` twice → X-Page-Cache: HIT;
   tests/int/pageCache, tests/smoke/page-cache.
