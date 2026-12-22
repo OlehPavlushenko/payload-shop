@@ -742,7 +742,7 @@
   two weeks before, past «good», ≥ 20 openings a day). View: admin/Analytics/Speed + SpeedPanel.
   Not counted: moves inside the shop (so the checkout has few openings) and visitors who left before the measuring code came
   (≤ 3 s after load) — slow phones look a little better than they are. Check: int speed, smoke speed.spec.
-- **Demo shop with a history** (2026-12-22): `pnpm demo:shop fill|serve|remove` — a separate copy data/demo/shop.db with half a year
+- **Demo shop with a history** (2026-12-22): `pnpm demo:shop fill [--from data/live-copy]|serve|remove` — a separate copy data/demo/shop.db with half a year
   of made-up buyers, orders, visits, requests, chats, reviews and speed up to this minute, on :3200, outside services off;
   login printed by `serve` (scripts/demo-shop/owner.mjs). For videos and to look at the numbers; staff and contacts of the dev
   DB are removed from the copy. Run `fill` again on the day of a recording. Never touches the dev or live DB.

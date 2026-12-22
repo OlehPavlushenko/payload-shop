@@ -4,6 +4,8 @@
 //                                    there (staff, orders, contacts), then writes buyers, orders, visits, unfinished
 //                                    checkouts, requests, chats, reviews and speed (scripts/demo-shop/history.mjs) up
 //                                    to this minute, and one owner to log in with (scripts/demo-shop/prepare.ts).
+//   pnpm demo:shop fill --from <folder> — the same from another shop's copy: <folder>/shop.db, public/media and
+//                                    review-photos (data/live-copy = the live shop without its people and orders).
 //   pnpm demo:shop serve [--skip-build] — a production build into .next/demo, started on :3200 on that copy with the
 //                                    outside services off (no letters, SMS, payments, Telegram).
 //   pnpm demo:shop remove          — deletes the copy and its build.
@@ -54,21 +56,29 @@ const node = (...args) =>
 const cmd = process.argv[2]
 
 if (cmd === 'fill') {
+  const i = process.argv.indexOf('--from')
+  const from = i === -1 ? root : path.resolve(process.argv[i + 1] ?? '')
+  const source = path.join(from, i === -1 ? 'payload-shop.db' : 'shop.db')
+  if (from === dir || !existsSync(source)) {
+    console.error(`[demo] no database to copy: ${source}`)
+    process.exit(1)
+  }
   mkdirSync(dir, { recursive: true })
   for (const f of [db, `${db}-wal`, `${db}-shm`]) rmSync(f, { force: true })
-  const src = new DatabaseSync(path.join(root, 'payload-shop.db'), { readOnly: true })
+  const src = new DatabaseSync(source, { readOnly: true })
   src.exec(`VACUUM INTO '${db.replace(/\\/g, '/').replace(/'/g, "''")}'`)
   src.close()
   // Its own photos too: one deleted or replaced in the demo admin stays in the dev shop
   for (const d of ['public/media', 'review-photos']) {
     rmSync(path.join(dir, d), { recursive: true, force: true })
-    if (existsSync(path.join(root, d)))
-      cpSync(path.join(root, d), path.join(dir, d), { recursive: true })
+    if (existsSync(path.join(from, d)))
+      cpSync(path.join(from, d), path.join(dir, d), { recursive: true })
   }
   if (!node('scripts/demo-shop/history.mjs', db)) process.exit(1)
   if (!node('node_modules/payload/bin.js', 'run', 'scripts/demo-shop/prepare.ts')) process.exit(1)
-  // Pages an earlier start kept belong to the earlier copy
-  rmSync(path.join(root, dist, 'server/route-cache'), { recursive: true, force: true })
+  // Pages and data an earlier build or start kept belong to the earlier copy (the wheel stayed the old one, 2026-12-22)
+  for (const d of ['server/route-cache', 'cache/fetch-cache'])
+    rmSync(path.join(root, dist, d), { recursive: true, force: true })
   console.log('[demo] ready: pnpm demo:shop serve')
 } else if (cmd === 'serve') {
   if (!existsSync(db)) {
@@ -93,5 +103,5 @@ if (cmd === 'fill') {
   rmSync(path.join(root, dist), { recursive: true, force: true })
   console.log('[demo] removed data/demo and .next/demo')
 } else {
-  console.log('Usage: pnpm demo:shop fill | serve [--skip-build] | remove')
+  console.log('Usage: pnpm demo:shop fill [--from <folder>] | serve [--skip-build] | remove')
 }
