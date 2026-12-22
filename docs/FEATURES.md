@@ -731,3 +731,15 @@
 - **Header buttons before the code is loaded** (2026-12-22): a press on the cart, menu or search while the page's code is
   still coming (slow phone, right after an update) is remembered by a small script in <head> (utilities/earlyPress,
   `data-early`) and done once the button works (utilities/useEarlyPress). Check: smoke early-press.spec (JS held back).
+- **Site speed in «Аналітика»** (2026-12-22; user: «як у Shopify: швидкість сайту і просадки»): /admin/analytics?view=speed.
+  components/SpeedTrack measures Core Web Vitals (next/web-vitals, loaded when idle, production only) → one beacon when
+  the visitor leaves → /next/track → lib/speed.server recordSpeed → collection speed-stats (day × kind of page × device ×
+  metric, a 13-step histogram, release + commit; 400 days). lib/speed: limits, p75, drops (≥ 2 days, ≥ 25 % worse than the
+  two weeks before, past «good», ≥ 20 openings a day). View: admin/Analytics/Speed + SpeedPanel.
+  Not counted: moves inside the shop (so the checkout has few openings) and visitors who left before the measuring code came
+  (≤ 3 s after load) — slow phones look a little better than they are. Check: int speed, smoke speed.spec.
+- **Demo shop with a history** (2026-12-22): `pnpm demo:shop fill|serve|remove` — a separate copy data/demo/shop.db with half a year
+  of made-up buyers, orders, visits, requests, chats, reviews and speed up to this minute, on :3200, outside services off;
+  login printed by `serve` (scripts/demo-shop/owner.mjs). For videos and to look at the numbers; staff and contacts of the dev
+  DB are removed from the copy. Run `fill` again on the day of a recording. Never touches the dev or live DB.
+- **«Повідомлення з сайту» list** shows who wrote and what (admin/FormSummaryCell, a ui column in plugins/index).

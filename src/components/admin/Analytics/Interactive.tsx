@@ -43,7 +43,7 @@ const short = (kind: KpiKind, v: number, top: number) =>
       ? `${(v / 1000).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} тис.`
       : '0'
     : fmt(kind, v).replace(' ₴', '')
-const dayLabel = (d: string) =>
+export const dayLabel = (d: string) =>
   new Date(`${d}T12:00:00`).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })
 
 /** Change against the period before: a percent for sums, percentage points for a rate; null when there's nothing to compare. */
@@ -87,8 +87,14 @@ function Spark({ s }: { s: number[] }) {
   )
 }
 
+/** Every `every`-th day has a label, and the last one (right-aligned) when there is room after the label before it. */
+export const dayLabelShown = (i: number, n: number, every: number, x: (i: number) => number) =>
+  i % every === 0
+    ? i === n - 1 || i === 0 || x(n - 1) - x(i) >= 48
+    : i === n - 1 && x(i) - x(i - (i % every)) >= 84
+
 // A round step for the y axis: 1, 2, 2.5 or 5 × 10^n
-function niceStep(raw: number) {
+export function niceStep(raw: number) {
   const p = Math.pow(10, Math.floor(Math.log10(raw || 1)))
   return ([1, 2, 2.5, 5, 10].find((m) => m * p >= raw) ?? 10) * p
 }
@@ -140,10 +146,7 @@ function LineChart({ k, days }: { k: Kpi; days: string[] }) {
           </g>
         ))}
         {days.map((d, i) => {
-          // Every labelEvery-th day, and the last one when it isn't too close to the previous label
-          const shown =
-            i % labelEvery === 0 || (i === n - 1 && i - (i - (i % labelEvery)) >= labelEvery * 0.6)
-          if (!shown) return null
+          if (!dayLabelShown(i, n, labelEvery, x)) return null
           return (
             <text
               className="an-chart__axis"

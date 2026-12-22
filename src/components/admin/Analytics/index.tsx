@@ -8,6 +8,7 @@
 //   the most saved;
 // - «Повернення покупців»: what «Курс закінчується» reminders and review asks brought back (lib/returnsStats.server);
 // - every product's interest (views, saved, cart, bought, view → cart and cart → purchase), sorted on the client.
+// ?view=speed shows «Швидкість сайту» instead (./Speed).
 // Cancelled and refunded orders don't count. Uses the Payload Local API, lib/orders/periodOrders.server (the
 // period's orders), ui/AdminPage, lib/analytics.server
 // kyivDay; the cards in ./Parts; styles from ../OrdersList and ./index.scss.
@@ -16,7 +17,6 @@ import type { AdminViewServerProps } from 'payload'
 import { can } from '@/access/roles'
 import { NoAccess } from '@/components/admin/NoAccess'
 import { AdminPage } from '@/components/admin/ui/AdminPage'
-import Link from 'next/link'
 import React from 'react'
 
 import { kyivDay, kyivMidnight } from '@/lib/dates'
@@ -26,7 +26,8 @@ import type { Media } from '@/payload-types'
 import { KpiPanel, ProductsTable, type Kpi, type ProductRow } from './Interactive'
 import '../OrdersList/index.scss'
 import './index.scss'
-import { Channels, Funnel, Insight, pct, Returns } from './Parts'
+import { Channels, Controls, Funnel, Insight, pct, Returns } from './Parts'
+import { SpeedView } from './Speed'
 import { refundedSum } from '@/lib/checkout/refund.server'
 import { ordersSince } from '@/lib/orders/periodOrders.server'
 import { returnsStats } from '@/lib/returnsStats.server'
@@ -40,7 +41,8 @@ const PERIODS = [
 const DAY = 86400_000
 /** The last `n` days up to today (Kyiv dates) and the `n` days before them, as of this request. */
 const periodDays = (n: number) => {
-  const now = Date.now()
+  // Counted from noon of today's Kyiv day: whole days back stay different days over a clock change
+  const now = Date.parse(`${kyivDay()}T12:00:00Z`)
   return {
     days: Array.from({ length: n }, (_, i) => kyivDay(new Date(now - (n - 1 - i) * DAY))),
     prevDays: Array.from({ length: n }, (_, i) => kyivDay(new Date(now - (2 * n - 1 - i) * DAY))),
@@ -73,6 +75,16 @@ export async function Analytics(props: AdminViewServerProps) {
   const { days, prevDays } = periodDays(period.days)
   const fromDay = days[0]
   const prevFromDay = prevDays[0]
+  if (one(searchParams?.view) === 'speed')
+    return (
+      <SpeedView
+        days={days}
+        period={period.key}
+        periods={PERIODS}
+        prevDays={prevDays}
+        props={props}
+      />
+    )
   const prevFromIso = kyivMidnight(prevFromDay).toISOString()
 
   const [{ docs: allStats }, allOrders, returns] = await Promise.all([
@@ -296,25 +308,7 @@ export async function Analytics(props: AdminViewServerProps) {
 
   return (
     <AdminPage
-      actions={
-        <div className="analytics__controls">
-          <span className="analytics__compare">
-            <i /> попередній період
-          </span>
-          <nav aria-label="Період" className="an-seg">
-            {PERIODS.map((p) => (
-              <Link
-                aria-current={p.key === period.key ? 'page' : undefined}
-                href={`/admin/analytics?period=${p.key}`}
-                key={p.key}
-                scroll={false}
-              >
-                {p.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      }
+      actions={<Controls period={period.key} periods={PERIODS} view="sales" />}
       className="analytics"
       job="analytics"
       props={props}

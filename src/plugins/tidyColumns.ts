@@ -76,8 +76,8 @@ function walk(fields: Field[], prefix: string, nested: boolean, ctx: Ctx): Field
       return { ...field, fields: walk(field.fields, prefix, nested, ctx) } as Field
     }
     if (field.type === 'ui' || field.admin?.hidden === true) return hide(field, true) as Field
-    if (ctx.keep.has(path)) return field as Field
     const label = field.name && !nested ? ctx.labels[field.name] : undefined
+    if (ctx.keep.has(path)) return (label ? { ...field, label } : field) as Field
     if (label) return { ...field, label } as Field
     if (field.name && !nested && ctx.drop.includes(field.name)) return hide(field) as Field
     if (field.admin?.condition) return hide(field) as Field

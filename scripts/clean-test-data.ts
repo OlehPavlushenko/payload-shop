@@ -37,6 +37,7 @@ await wipe('carts')
 await wipe('transactions')
 await wipe('addresses')
 await wipe('product-stats')
+await wipe('speed-stats')
 await wipe('form-submissions')
 // Buyer accounts only: every staff role stays (owner, manager, editor, developer, tester — access/roles STAFF_ROLES).
 // Roles is a list: filter in code — «not_in» on a list field missed buyers

@@ -153,7 +153,9 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                   <React.Fragment key={p.id}>
                     {i > 0 && ' · '}
                     <a href={`/admin/collections/products/${p.id}`}>
-                      {p.title} — {p.inventory ?? 0}
+                      {p.title}
+                      {'\u00a0—\u00a0'}
+                      {p.inventory ?? 0}
                     </a>
                   </React.Fragment>
                 ))}
@@ -208,7 +210,6 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                 <rect
                   height={(v / max) * 92}
                   key={i}
-                  rx="1.5"
                   width="7"
                   x={i * 10 + 1.5}
                   y={100 - (v / max) * 92}
@@ -361,7 +362,8 @@ function Kpi({
       )}
       {delta !== undefined && delta !== null && (
         <small className={delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : ''}>
-          {delta > 0 ? '▲' : delta < 0 ? '▼' : '•'} {Math.abs(delta)}% до попереднього
+          {delta > 0 ? '▲' : delta < 0 ? '▼' : '•'} {Math.abs(delta)}%
+          <span className="shop-dash__wide"> до попереднього</span>
         </small>
       )}
     </div>

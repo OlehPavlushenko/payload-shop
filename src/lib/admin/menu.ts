@@ -231,6 +231,7 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
 export const SETTINGS_TECH: { href: string; title: string }[] = [
   { href: `${C}/checkout-drafts`, title: 'Чернетки оформлень' },
   { href: `${C}/product-stats`, title: 'Статистика товарів (по днях)' },
+  { href: `${C}/speed-stats`, title: 'Швидкість сайту (по днях)' },
   { href: `${C}/ab-stats`, title: 'Лічильники A/B-тестів (по днях)' },
   { href: `${C}/product-watches`, title: 'Підписки на товари' },
   { href: `${C}/review-photos`, title: 'Фото відгуків' },

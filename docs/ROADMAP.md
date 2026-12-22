@@ -600,6 +600,20 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **Managers' e-mails** («Оформлення й доставка → Менеджерам»): decided 2026-12-20 (user: «на своє усмотрение»)
   — empty on the demo, Telegram already alerts the managers; the client adds their own (each gets a confirmation letter).
 
+- [x] 2026-12-22 **Site speed and drops in «Аналітика»**, **demo shop with half a year of history** (`pnpm demo:shop`), header
+  buttons pressed before the code is loaded (docs/FEATURES.md, the last lines). Open: whether the made-up history goes to
+  the live demo too — the user decides (it would have to be cleaned before the launch).
+- [ ] **Launch check of the live shop, 2026-12-22** (launch-check agent; server, access, backups, mail, headers — fine).
+  - The user brings: WayForPay login + key; FOP name, РНОКПП, address, IBAN; Checkbox licence key + cashier PIN; Nova Poshta
+    key of the FOP and the sending branch; CHOICE certificates; real stock (49 of 63 products have exactly 100); Start Box
+    prices; a decision on the 4 drafts; a yes to remove the 83 demo reviews (57 say «Перевірений покупець» with no order,
+    they feed Google's aggregateRating) and /reviews-about-us; whether the promises hold (answer in 15 min, sent the same day).
+  - Ours, before the keys: full text of the offer and the privacy policy (now stubs; name SendPulse, Telegram, AI, Checkbox);
+    «Кожне нове замовлення» to Telegram on; backup files 644 → 600; the setup checklist should notice a test Checkbox key,
+    a stub offer and demo reviews.
+  - On the launch day, in this order: .env keys → backup → `pnpm clean:test` (it sets stock to 100) → real stock → «демо» words
+    (checkout notice, header announcement, /return-policy, home title, COMPANY_NAME) → demo mode and REMARKS_PUBLIC off → one real
+    card order with a receipt and a refund → launch-check again.
 - [ ] **BioHarmony launch: what the user decided (2026-12-22).** The domain stays bioharmony.com.ua, the Telegram bot and
   the mail (shop@ through SendPulse) stay as they are — nothing to replace. The user finds out about the keys and the
   FOP (WayForPay, Nova Poshta, Checkbox). Merchant and Search Console start after the user's last pass over the products.

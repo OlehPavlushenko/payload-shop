@@ -48,6 +48,7 @@ import { ShopImport } from '@/globals/ShopImport'
 import { AiUsage } from '@/collections/AiUsage'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
+import { SpeedStats } from '@/collections/SpeedStats'
 import { Reviews } from '@/collections/Reviews'
 import { SmsLog } from '@/collections/SmsLog'
 import { Remarks } from '@/collections/Remarks'
@@ -146,7 +147,8 @@ export default buildConfig({
     user: Users.slug,
     // Dates in lists and document headers: «5 грудня 2026, 15:21» (date-fns format)
     dateFormat: 'd MMMM yyyy, HH:mm',
-    meta: { titleSuffix: ' · Адмінка магазину' },
+    // No picture for shared admin links: Payload draws one per page at /api/og and fails (120 errors a day in the live log)
+    meta: { titleSuffix: ' · Адмінка магазину', defaultOGImageType: 'off' },
   },
   // Folders for the media library only (collections/Media `folders: true`): one kind of folder (no «which
   // collections» choice), made and changed by the content staff, read by every staff member who picks photos
@@ -179,6 +181,7 @@ export default buildConfig({
     DiscountCodes,
     CheckoutDrafts,
     ProductStats,
+    SpeedStats,
     Reviews,
     ReviewPhotos,
     SharedContent,

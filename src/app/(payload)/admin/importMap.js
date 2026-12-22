@@ -68,6 +68,8 @@ import { ReviewTabs as ReviewTabs_406fa177e7be225c6bab16a6b2c19f99 } from '@/com
 import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
 import { ChatPanel as ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65 } from '@/components/admin/ChatPanel'
 import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
+import { FormSummaryCell as FormSummaryCell_195c5175a2a33935d40003081bf46cbd } from '@/components/admin/FormSummaryCell'
+import { NoField as NoField_195c5175a2a33935d40003081bf46cbd } from '@/components/admin/FormSummaryCell'
 import { Summary as Summary_d54cc599a7f356facbd1526f4e6854be } from '@/components/admin/Discounts/Summary'
 import { UsedByNote as UsedByNote_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
 import { UsedByCell as UsedByCell_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
@@ -225,6 +227,8 @@ export const importMap = {
   "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
   "@/components/admin/ChatPanel#ChatPanel": ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65,
   "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
+  "@/components/admin/FormSummaryCell#FormSummaryCell": FormSummaryCell_195c5175a2a33935d40003081bf46cbd,
+  "@/components/admin/FormSummaryCell#NoField": NoField_195c5175a2a33935d40003081bf46cbd,
   "@/components/admin/Discounts/Summary#Summary": Summary_d54cc599a7f356facbd1526f4e6854be,
   "@/components/admin/Discounts/UsedBy#UsedByNote": UsedByNote_4d4c0d1aaccf1904128e4da7018c7e52,
   "@/components/admin/Discounts/UsedBy#UsedByCell": UsedByCell_4d4c0d1aaccf1904128e4da7018c7e52,

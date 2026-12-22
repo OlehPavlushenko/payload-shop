@@ -23,6 +23,7 @@ import { AdPixels } from '@/components/AdPixels'
 import { ThemePreview } from '@/components/ThemePreview'
 import { Remarks } from '@/components/Remarks'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
+import { SpeedTrack } from '@/components/SpeedTrack'
 import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
@@ -161,6 +162,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <AdPixels />
               <ThemePreview />
               <AbTrack tests={abTests} />
+              <SpeedTrack />
 
               <Header />
               <main>{children}</main>

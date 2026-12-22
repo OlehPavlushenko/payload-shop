@@ -96,6 +96,7 @@ export interface Config {
     forms: Form;
     'checkout-drafts': CheckoutDraft;
     'product-stats': ProductStat;
+    'speed-stats': SpeedStat;
     'ab-stats': AbStat;
     'product-watches': ProductWatch;
     'review-photos': ReviewPhoto;
@@ -159,6 +160,7 @@ export interface Config {
     forms: FormsSelect<false> | FormsSelect<true>;
     'checkout-drafts': CheckoutDraftsSelect<false> | CheckoutDraftsSelect<true>;
     'product-stats': ProductStatsSelect<false> | ProductStatsSelect<true>;
+    'speed-stats': SpeedStatsSelect<false> | SpeedStatsSelect<true>;
     'ab-stats': AbStatsSelect<false> | AbStatsSelect<true>;
     'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
     'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
@@ -3651,6 +3653,33 @@ export interface ProductStat {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speed-stats".
+ */
+export interface SpeedStat {
+  id: number;
+  key: string;
+  day: string;
+  page: string;
+  device: string;
+  metric: string;
+  version?: string | null;
+  n?: number | null;
+  b0?: number | null;
+  b1?: number | null;
+  b2?: number | null;
+  b3?: number | null;
+  b4?: number | null;
+  b5?: number | null;
+  b6?: number | null;
+  b7?: number | null;
+  b8?: number | null;
+  b9?: number | null;
+  b10?: number | null;
+  b11?: number | null;
+  b12?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ab-stats".
  */
 export interface AbStat {
@@ -4110,6 +4139,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-stats';
         value: number | ProductStat;
+      } | null)
+    | ({
+        relationTo: 'speed-stats';
+        value: number | SpeedStat;
       } | null)
     | ({
         relationTo: 'ab-stats';
@@ -6172,6 +6205,32 @@ export interface ProductStatsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speed-stats_select".
+ */
+export interface SpeedStatsSelect<T extends boolean = true> {
+  key?: T;
+  day?: T;
+  page?: T;
+  device?: T;
+  metric?: T;
+  version?: T;
+  n?: T;
+  b0?: T;
+  b1?: T;
+  b2?: T;
+  b3?: T;
+  b4?: T;
+  b5?: T;
+  b6?: T;
+  b7?: T;
+  b8?: T;
+  b9?: T;
+  b10?: T;
+  b11?: T;
+  b12?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ab-stats_select".
  */
 export interface AbStatsSelect<T extends boolean = true> {
@@ -6896,7 +6955,7 @@ export interface SearchPanel {
   createdAt?: string | null;
 }
 /**
- * Повідомлення про cookie внизу сайту. Від вибору покупця залежить, чи вмикаються рекламні пікселі (Google, Meta).
+ * Повідомлення про cookie внизу сайту. Від вибору покупця залежить, чи вмикаються рекламні пікселі (Google, Meta, TikTok).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cookie-banner".
@@ -7330,7 +7389,7 @@ export interface Quiz {
   createdAt?: string | null;
 }
 /**
- * «Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.
+ * «Збери свій набір»: покупець сам складає набір, зі знижкою, що росте з кількістю товарів, або без неї. Сторінка — /bundle/<адреса>.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bundles".
@@ -7363,7 +7422,7 @@ export interface Bundle {
          */
         variants?: boolean | null;
         /**
-         * Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.
+         * Напр. 3 товари → −10%, 4 → −15%, 5 → −20%. Набір без знижки — одна сходинка: від скількох товарів і 0 %.
          */
         tiers?:
           | {
@@ -8580,6 +8639,7 @@ export interface TaskCreateCollectionExport {
       | 'discount-codes'
       | 'checkout-drafts'
       | 'product-stats'
+      | 'speed-stats'
       | 'reviews'
       | 'review-photos'
       | 'shared-content'

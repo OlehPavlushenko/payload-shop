@@ -40,7 +40,8 @@ export default defineConfig({
     },
     {
       name: 'phone',
-      testMatch: /(home|product|checkout|landing|bundle|subscription|compare|chat)\.spec/,
+      testMatch:
+        /(home|product|checkout|landing|bundle|subscription|compare|chat|early-press|speed)\.spec/,
       use: {
         ...chrome,
         viewport: { width: 390, height: 844 },

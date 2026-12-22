@@ -26,6 +26,7 @@ export const RETENTION_DAYS = {
   chats: 365,
   formSubmissions: 365,
   productStats: 400,
+  speedStats: 400,
   changeLog: 365,
   aiUsage: 400,
   smsLog: 365,
@@ -91,6 +92,11 @@ const RULES: Rule[] = [
     collection: 'product-stats',
     label: 'статистика товарів',
     where: () => ({ day: { less_than: ago(RETENTION_DAYS.productStats).slice(0, 10) } }),
+  },
+  {
+    collection: 'speed-stats',
+    label: 'швидкість сайту',
+    where: () => ({ day: { less_than: ago(RETENTION_DAYS.speedStats).slice(0, 10) } }),
   },
   ...(['products', 'posts', 'pages'] as const).map((collection): Rule => ({
     collection,

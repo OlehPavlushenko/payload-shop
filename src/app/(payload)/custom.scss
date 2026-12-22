@@ -632,6 +632,10 @@ html[data-theme='dark'] .template-minimal__wrap {
 }
 
 /* Messages from the site are written by the storefront forms, never by hand: no «Створити» on their list */
+.collection-list--form-submissions
+  .list-header
+  .list-header__title-actions
+  .btn.list-create-new-doc__create-new-button,
 .collection-list--form-submissions .list-create-new-doc__create-new-button,
 .collection-list--form-submissions .no-results__actions {
   display: none;

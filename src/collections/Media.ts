@@ -82,7 +82,11 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    staticDir: path.resolve(dirname, '../../public/media'),
+    // FILES_DIR: the demo shop's own copy of the files (scripts/demo-shop.mjs)
+    staticDir: path.resolve(
+      process.env.FILES_DIR || path.resolve(dirname, '../..'),
+      'public/media',
+    ),
     mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
   },
 }

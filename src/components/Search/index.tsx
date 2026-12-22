@@ -281,9 +281,9 @@ function SheetSearch({
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
-  // The phone menu's search field
   // The header's phone icon, pressed before this code came
   useEarlyPress(trigger === 'icon' ? 'search' : '', () => setOpen(true))
+  // The phone menu's search field
   useEffect(() => {
     const onOpen = () => setOpen(true)
     window.addEventListener('search:open', onOpen)

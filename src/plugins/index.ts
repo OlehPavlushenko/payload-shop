@@ -75,7 +75,37 @@ export const plugins: Plugin[] = [
       },
       admin: {
         group: 'Контент',
+        defaultColumns: ['summary', 'form', 'createdAt'],
       },
+      // Who wrote and what, in the list (a view-only column, nothing in the database)
+      fields: ({ defaultFields }) => [
+        // Payload's own cell left some forms' names empty on narrow screens
+        ...defaultFields.map((field) =>
+          'name' in field && field.name === 'form' && field.type === 'relationship'
+            ? ({
+                ...field,
+                admin: {
+                  ...field.admin,
+                  components: { Cell: '@/components/admin/RelationCell#RelationCell' },
+                },
+              } as typeof field)
+            : field,
+        ),
+        {
+          name: 'summary',
+          type: 'ui',
+          label: 'Хто й що написав',
+          admin: {
+            // A column on purpose (plugins/tidyColumns hides the other ui fields)
+            disableListColumn: false,
+            disableListFilter: true,
+            components: {
+              Cell: '@/components/admin/FormSummaryCell#FormSummaryCell',
+              Field: '@/components/admin/FormSummaryCell#NoField',
+            },
+          },
+        },
+      ],
       // Managers hear of every message in Telegram (lib/formNotify.server)
       hooks: { afterChange: [formSubmissionNotify] },
     },

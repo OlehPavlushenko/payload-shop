@@ -17,7 +17,8 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 
 import '../OrdersList/index.scss'
 import './index.scss'
-import { cityShort, firstParam, uahWhole } from '@/lib/admin/format'
+import { cityShort, firstParam, kyivDate, uahWhole } from '@/lib/admin/format'
+import { kyivDay } from '@/lib/dates'
 import { loadBuyers } from '@/lib/customers.server'
 
 type Buyer = {
@@ -216,11 +217,7 @@ export async function Customers(props: AdminViewServerProps) {
                     {(b.bonus ?? 0) > 0 && <small>бонусів {Math.round(b.bonus! / 100)}</small>}
                   </td>
                   <td data-label="Останнє">
-                    {new Date(b.last).toLocaleDateString('uk-UA', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {kyivDate(b.last)} {kyivDay(new Date(b.last)).slice(0, 4)}
                   </td>
                 </tr>
               ))}

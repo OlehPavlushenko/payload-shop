@@ -43,7 +43,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
   }
   &__row--even {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -83,19 +83,30 @@ html[data-theme='dark'] .analytics {
   border-radius: 10px;
   border: 1px solid var(--theme-elevation-150);
   background: var(--theme-elevation-0);
-  a {
+  a,
+  button {
+    font-family: inherit;
+    border: 0;
+    background: none;
+    cursor: pointer;
     padding: 6px 12px;
     border-radius: 7px;
     font-size: 13px;
     color: var(--theme-elevation-600);
     text-decoration: none;
   }
-  a:hover {
+  a:hover,
+  button:hover {
     color: var(--theme-text);
   }
-  a[aria-current] {
+  a[aria-current],
+  button[aria-pressed='true'] {
     background: var(--theme-text);
     color: var(--theme-bg, var(--theme-elevation-0));
+  }
+  &--start {
+    align-self: flex-start;
+    justify-self: start;
   }
 }
 
@@ -141,6 +152,13 @@ html[data-theme='dark'] .analytics {
 .an-kpi {
   display: grid;
   gap: 4px;
+  // The small chart stays at the bottom of the tallest card in the row
+  grid-template-rows: auto auto 1fr;
+  align-items: end;
+  &--speed {
+    grid-template-rows: none;
+    align-content: start;
+  }
   padding: 14px 16px 10px;
   min-width: 0;
   text-align: left;
@@ -230,6 +248,13 @@ html[data-theme='dark'] .analytics {
   i.is-prev {
     border-top: 2px dashed var(--theme-elevation-300);
   }
+  i.is-release {
+    width: 0;
+    height: 12px;
+    border-top: 0;
+    border-left: 2px dotted var(--theme-elevation-400);
+    margin-right: 6px;
+  }
 }
 .an-chart {
   position: relative;
@@ -263,6 +288,11 @@ html[data-theme='dark'] .analytics {
     stroke-width: 2.2;
     stroke-linejoin: round;
     stroke-linecap: round;
+  }
+  &__release {
+    stroke: var(--theme-elevation-400);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 4;
   }
   &__cross {
     stroke: var(--theme-elevation-300);
@@ -580,6 +610,15 @@ html[data-theme='dark'] .analytics {
     color: var(--theme-error-750, var(--theme-error-700));
     background: var(--theme-error-100);
   }
+}
+// Stronger than the orders list's own table width
+.orders-list .an-table--speed {
+  min-width: 700px;
+}
+.an-speed-device {
+  display: block;
+  font-size: 12px;
+  color: var(--theme-elevation-500);
 }
 .an-muted {
   color: var(--theme-elevation-400);

@@ -74,6 +74,9 @@ export function Funnel({
   )
 }
 
+/** Channels shown one by one: more would leave the funnel beside them half empty. */
+const CHANNELS_SHOWN = 6
+
 /** «Звідки приходять»: orders by channel and their sum. */
 export function Channels({
   channels,
@@ -82,6 +85,18 @@ export function Channels({
   channels: { key: string; n: number; sum: number }[]
   chMax: number
 }) {
+  const rest = channels.slice(CHANNELS_SHOWN - 1)
+  const shown =
+    rest.length > 1
+      ? [
+          ...channels.slice(0, CHANNELS_SHOWN - 1),
+          {
+            key: 'rest',
+            n: rest.reduce((s, c) => s + c.n, 0),
+            sum: rest.reduce((s, c) => s + c.sum, 0),
+          },
+        ]
+      : channels
   return (
     <section className="an-card">
       <header className="an-card__head">
@@ -92,14 +107,22 @@ export function Channels({
       </header>
       {channels.length ? (
         <ul className="an-bars">
-          {channels.map((c) => (
+          {shown.map((c) => (
             <li key={c.key}>
-              <span>{CHANNELS[c.key as Channel] ?? c.key}</span>
+              <span
+                title={
+                  c.key === 'rest'
+                    ? rest.map((r) => CHANNELS[r.key as Channel] ?? r.key).join(', ')
+                    : undefined
+                }
+              >
+                {c.key === 'rest' ? 'Інші канали' : (CHANNELS[c.key as Channel] ?? c.key)}
+              </span>
               <span>
                 <b>{uah(c.sum)}</b> <small>· {c.n} замовл.</small>
               </span>
               <em>
-                <i style={{ width: `${Math.max(2, (c.sum / chMax) * 100)}%` }} />
+                <i style={{ width: `${Math.min(100, Math.max(2, (c.sum / chMax) * 100))}%` }} />
               </em>
             </li>
           ))}
@@ -228,6 +251,53 @@ export function Returns({ stats: { reorder: r, review: v } }: { stats: ReturnsSt
           </ul>
         )}
       </section>
+    </div>
+  )
+}
+
+/** «Продажі | Швидкість сайту» and the period, on the right of the title; both stay in the address. */
+export function Controls({
+  view,
+  period,
+  periods,
+}: {
+  view: 'sales' | 'speed'
+  period: string
+  periods: { key: string; label: string }[]
+}) {
+  const href = (v: string, p: string) =>
+    `/admin/analytics?${v === 'speed' ? 'view=speed&' : ''}period=${p}`
+  return (
+    <div className="analytics__controls">
+      <nav aria-label="Що показати" className="an-seg">
+        {(
+          [
+            ['sales', 'Продажі'],
+            ['speed', 'Швидкість сайту'],
+          ] as const
+        ).map(([key, label]) => (
+          <Link
+            aria-current={key === view ? 'page' : undefined}
+            href={href(key, period)}
+            key={key}
+            scroll={false}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <nav aria-label="Період" className="an-seg">
+        {periods.map((p) => (
+          <Link
+            aria-current={p.key === period ? 'page' : undefined}
+            href={href(view, p.key)}
+            key={p.key}
+            scroll={false}
+          >
+            {p.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   )
 }
