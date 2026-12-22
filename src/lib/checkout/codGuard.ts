@@ -75,6 +75,21 @@ export function codVerdict(
   return { allowed: true, prepay, risk }
 }
 
+/** The rules in words for the chat assistant (lib/chat/ai.server); the refusals rule is never told to buyers. */
+export function codFacts(s: CodGuardSettings | null | undefined): string {
+  const prepay = Math.round(pos(s?.prepay)) * 100
+  const max = pos(s?.maxAmount) * 100
+  const out = [
+    !prepay
+      ? 'без передоплати'
+      : s?.prepayFor === 'all'
+        ? `з передоплатою ${uah(prepay)} карткою під час оформлення, решта — при отриманні`
+        : `на перше замовлення — з передоплатою ${uah(prepay)} карткою під час оформлення, решта — при отриманні; хто вже отримував замовлення в нашому магазині — без передоплати`,
+    max ? `лише для замовлень до ${uah(max)}` : '',
+  ].filter(Boolean)
+  return `Накладений платіж: ${out.join('; ')}.`
+}
+
 /** One line for the payment option: «Передоплата 150 ₴ карткою, решта — при отриманні». */
 export const prepayLine = (prepay: number) =>
   `Передоплата ${uah(prepay)} карткою, решта — при отриманні`

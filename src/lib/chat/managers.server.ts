@@ -1,46 +1,16 @@
-// Site chat, the managers' side (lib/chat.server is the buyers' side and re-exports these): the managers' Telegram
-// chats (checkout-settings notify.telegram), posting a thread message to them as a reply to its first message,
-// answers written in the admin (mirrored to Telegram), closing / reopening a thread, managers' Telegram replies
-// read from getUpdates (lib/buyerTelegram.server → linkChatReplies, each added once by its «chat:message» key) and
-// «/kb» replies saved to the assistant's «База знань» (collections/ChatKnowledge). Payload Local API, lib/notify.server tg.
+// Site chat, the managers' side (lib/chat.server is the buyers' side and re-exports these): answers written in the
+// admin, closing / reopening a thread, managers' Telegram replies read from getUpdates (lib/buyerTelegram.server →
+// linkChatReplies, each added once by its «chat:message» key) and «/kb» replies saved to the assistant's «База знань»
+// (collections/ChatKnowledge). Every change redraws the conversation's card in Telegram (chat/telegram.server
+// syncCard). Payload Local API, lib/notify.server tg.
 import type { Payload } from 'payload'
 
 import type { ChatThread } from '@/payload-types'
 
 import { esc } from '../html'
-import { BOT, tg, type Chat } from '../notify.server'
-import { cleanText, MAX_TEXT, type TgRef } from './kit'
-
-export async function managers(payload: Payload): Promise<Chat[]> {
-  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
-  return (Array.isArray(s.notify?.telegram) ? s.notify.telegram : []) as Chat[]
-}
-
-/** Posts to every manager chat, as a reply to this thread's first message there; returns the new message refs. */
-/** Posts to every managers' chat, as a reply to the thread's first message there (lib/chatRemind.server uses it too). */
-export async function postToManagers(
-  payload: Payload,
-  t: ChatThread,
-  html: string,
-): Promise<TgRef[]> {
-  if (!BOT()) return []
-  const refs = (Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]
-  const out: TgRef[] = []
-  for (const c of await managers(payload)) {
-    const head = refs.find((r) => r.c === c.id)
-    const r = await tg('sendMessage', {
-      chat_id: c.id,
-      text: html,
-      parse_mode: 'HTML',
-      link_preview_options: { is_disabled: true },
-      ...(head
-        ? { reply_parameters: { message_id: head.m, allow_sending_without_reply: true } }
-        : {}),
-    }).catch(() => null)
-    if (r?.ok && r.result?.message_id) out.push({ c: c.id, m: r.result.message_id })
-  }
-  return out
-}
+import { tg } from '../notify.server'
+import { cleanText, MAX_TEXT } from './kit'
+import { cardRef, managers, refsOf, rememberReply, syncCard } from './telegram.server'
 
 // ── Managers ──
 async function addManagerMessage(
@@ -67,7 +37,7 @@ async function addManagerMessage(
   })
 }
 
-/** An answer written in the admin: added to the thread and mirrored to the managers' Telegram. */
+/** An answer written in the admin: added to the thread and shown on its Telegram card. */
 export async function managerReply(
   payload: Payload,
   id: number,
@@ -83,24 +53,8 @@ export async function managerReply(
     overrideAccess: true,
     showHiddenFields: true,
   })
-  const next = await addManagerMessage(payload, t, text, by)
-  const refs = await postToManagers(
-    payload,
-    next,
-    `↩️ <b>${esc(by)}</b> (з адмінки) → ${esc(t.name)}: ${esc(text)}`,
-  )
-  if (refs.length)
-    await payload.update({
-      collection: 'chat-threads',
-      id,
-      data: {
-        tgMessages: [
-          ...((Array.isArray(next.tgMessages) ? next.tgMessages : []) as TgRef[]),
-          ...refs,
-        ],
-      },
-      overrideAccess: true,
-    })
+  await addManagerMessage(payload, t, text, by)
+  await syncCard(payload, id)
   return { ok: true }
 }
 
@@ -132,6 +86,7 @@ export async function setStatus(payload: Payload, id: number, status: 'open' | '
       ],
     },
   })
+  await syncCard(payload, id)
 }
 
 export type Update = {
@@ -178,26 +133,14 @@ export async function linkChatReplies(payload: Payload, updates: Update[]) {
       showHiddenFields: true,
     })
     const t = docs.find((d) =>
-      ((Array.isArray(d.tgMessages) ? d.tgMessages : []) as TgRef[]).some(
-        (r) => r.c === chat && r.m === m.reply_to_message!.message_id,
-      ),
+      refsOf(d).some((r) => r.c === chat && r.m === m.reply_to_message!.message_id),
     )
     const tgKey = `${chat}:${m.message_id}`
     if (!t || (t.messages ?? []).some((x) => x.tg === tgKey)) continue
     const by = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' ') || 'Менеджер'
     await addManagerMessage(payload, t, m.text!.slice(0, MAX_TEXT), by, tgKey)
-    // The reply itself counts as this thread's message too (a manager may reply to their own reply)
-    await payload.update({
-      collection: 'chat-threads',
-      id: t.id,
-      overrideAccess: true,
-      data: {
-        tgMessages: [
-          ...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]),
-          { c: chat, m: m.message_id },
-        ],
-      },
-    })
+    await rememberReply(payload, t.id, chat, m.message_id)
+    await syncCard(payload, t.id)
     added++
   }
   return added
@@ -206,7 +149,8 @@ export async function linkChatReplies(payload: Payload, updates: Update[]) {
 // «/kb» (or «/база») as a reply to a message of a chat thread → «База знань» of the assistant (collections/ChatKnowledge):
 // - to the buyer's message: «/kb <відповідь>» — that question with this answer;
 // - to a manager's or the assistant's answer: «/kb» — that answer to the buyer's question before it, or
-//   «/kb <краща відповідь>» — the corrected one. Saved once per command message (sourceRef); the bot confirms.
+//   «/kb <краща відповідь>» — the corrected one;
+// - to the conversation's card or a call under it: the same for the last line of the conversation. Saved once per command message (sourceRef); the bot confirms.
 const KB_COMMAND = /^\/(kb|база)(@\w+)?(?:\s+([\s\S]*))?$/i
 
 async function saveFromTelegram(
@@ -245,7 +189,16 @@ async function saveFromTelegram(
   let answer = typed
   for (const t of docs) {
     const msgs = t.messages ?? []
-    const i = msgs.findIndex((x) => (x.tg ?? '').split(',').includes(target))
+    const replied = m.reply_to_message!.message_id
+    // A message of its own (a manager's reply, threads from before the cards), else the conversation's last line
+    const own =
+      cardRef(refsOf(t), chat)?.m === replied
+        ? -1
+        : msgs.findIndex((x) => (x.tg ?? '').split(',').includes(target))
+    const i =
+      own !== -1 || !refsOf(t).some((r) => r.c === chat && r.m === replied)
+        ? own
+        : msgs.findLastIndex((x) => x.from !== 'system')
     if (i === -1) continue
     if (msgs[i].from === 'buyer') question = msgs[i].text
     else {

@@ -381,7 +381,11 @@
   word; a refusal reason is logged); «Чат без відповіді» reminders (2026-12-19): job chatReminders every 15 min
   (lib/chatRemind.server: 15 min of working-hours waiting, night messages from the opening hour, then hourly; posted as a
   reply in the thread's Telegram line; chat-threads.remindedAt, migration 20261219_120528_chat_reminded_at). Tests:
-  tests/int/chatRemind.
+  tests/int/chatRemind. A question the assistant answered itself brings no reminder (2026-12-22, waitsForPerson).
+- Chat in Telegram, one card per conversation (2026-12-22, user: «групувати якось можна?»): lib/chat/telegram.server
+  syncCard edits the card silently, pingManagers rings only when a person is needed (assistant off / silent / handed
+  over; lines within 3 min join one message), lib/chat.server afterBuyer decides. The assistant knows the
+  cash-on-delivery prepayment and limit (codGuard codFacts). Tests: tests/int/chatTelegram.
 - One save bar (2026-12-19): any edit form with unsaved changes shows a bottom bar «Незбережені зміни» with
   «Скасувати» (askConfirm → reload via useLeaveQuietly) and the header's own save buttons (clicks #action-save-draft /
   #action-save); hidden while a drawer / dialog is open; not in orders and not in autosaved drafts (products, pages,

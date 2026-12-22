@@ -5,7 +5,7 @@
 //      ones whose words match the conversation and the product (pickKnowledge); they win over everything else;
 //   2. the product the buyer writes from: purpose, how to take, actives, composition, cautions, «Вистачає на», its
 //      FAQ, the rating and a few approved reviews;
-//   3. delivery and payment (carriers, payment types, the free delivery sum, the «Доставка й оплата» page), contacts
+//   3. delivery and payment (carriers, payment types, the cash-on-delivery prepayment and limit, the free delivery sum, the «Доставка й оплата» page), contacts
 //      and working hours;
 //   4. the catalogue (lib/ai/catalogue.server: names, prices, stock, sections, actives, links;
 //      a big shop: the products closest to the buyer's last messages).
@@ -19,9 +19,11 @@ import type { Payload } from 'payload'
 import type { ChatThread } from '@/payload-types'
 import { aiSettings, askAI } from '@/lib/ai.server'
 import { catalogueLines } from '@/lib/ai/catalogue.server'
+import { codFacts } from '@/lib/checkout/codGuard'
+import { codSettingsOf } from '@/lib/checkout/codGuard.server'
 import { CARRIERS, PAYMENTS } from '@/lib/checkout/options'
+import { AI_NAME } from './kit'
 
-export const AI_NAME = 'AI-помічник'
 const MAX_ANSWERS = 8
 /** Up to this many entries the whole base goes along; above it — the best matches. */
 const ALL_KNOWLEDGE_UP_TO = 80
@@ -68,6 +70,7 @@ async function shopFacts(payload: Payload): Promise<string> {
     carriers.length && `Доставка: ${carriers.join(', ')} — по всій Україні.`,
     settings.freeShippingFrom && `Безкоштовна доставка від ${settings.freeShippingFrom} грн.`,
     payments.length && `Оплата: ${payments.join('; ')}.`,
+    settings.payments?.includes('cod') && codFacts(codSettingsOf(settings)),
     (c.phone || c.email) && `Контакти: ${[c.phone, c.email].filter(Boolean).join(', ')}.`,
     c.hours && `Години роботи: ${c.hours}.`,
     page &&
@@ -261,6 +264,7 @@ const SYSTEM =
   `Ти ${AI_NAME} інтернет-магазину в чаті на сайті. Відповідаєш українською (або мовою покупця), по-людськи, як уважний консультант магазину: 1–4 речення, без канцеляриту й емодзі. ` +
   'Використовуй ЛИШЕ дані нижче. Порядок довіри: БАЗА ЗНАНЬ (відповіді самого магазину) → ТОВАР НА СТОРІНЦІ → ДАНІ МАГАЗИНУ → КАТАЛОГ. ' +
   'Якщо в базі знань є відповідь на це питання (навіть сформульоване інакше) — відповідай за нею, не змінюючи фактів, і впиши її номер у used; інакше used — порожній. ' +
+  'Умови оплати й доставки з ДАНИХ МАГАЗИНУ (передоплата, ліміти, суми) — чинні налаштування: якщо база знань про них мовчить або каже інакше, відповідай за ДАНИМИ МАГАЗИНУ. Питають про накладений платіж — одразу скажи про передоплату, якщо вона є. ' +
   'Товари називай посиланням [Назва](/products/slug) — лише з каталогу, назву не повторюй поруч із посиланням; ціни — з каталогу. Підбираючи товар, запропонуй 1–3 варіанти й коротко поясни, чому саме вони. ' +
   'Якщо питання розмите — постав одне уточнювальне питання. Не вигадуй складу, термінів доставки чи акцій, яких немає в даних. ' +
   'Не став діагнозів і не обіцяй лікування; про ліки, вагітність, хвороби — порадь лікаря. ' +

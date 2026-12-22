@@ -2,13 +2,14 @@
 // remind the managers in Telegram — as a reply to the thread's first message there, so a reply to the reminder answers
 // the buyer too (lib/chat.server linkChatReplies reads every message in tgMessages). Only in the chat's working hours
 // (Footer → contact button → chat): a message written at night counts from the opening hour, so at 9:00 + 15 min the
-// managers hear of it. First reminder after 15 minutes of waiting, then once an hour while nobody answers; the AI
-// assistant's answer doesn't count as an answer (a person should look). The Payload job «chatReminders» runs it every
+// managers hear of it. First reminder after 15 minutes of waiting, then once an hour while nobody answers. A question
+// the AI assistant answered itself brings no reminders (its card shows the answer); one it handed over, or answered
+// with a 👎, does (waitsForPerson). The Payload job «chatReminders» runs it every
 // 15 minutes (src/jobTasks). Pure timing in waitingMinutes / dueReminder (tests/int/chatRemind). Uses the Local
 // API and lib/chat.server postToManagers.
 import type { Payload } from 'payload'
 
-import { chatSettings, postToManagers, type TgRef } from '@/lib/chat.server'
+import { chatSettings, postToManagers, waitsForPerson } from '@/lib/chat.server'
 import { workingNow, type ChatHours } from '@/lib/chatHours'
 import { siteUrl } from '@/lib/checkout/drafts.server'
 import { kyivDay, kyivMidnight } from '@/lib/dates'
@@ -56,13 +57,13 @@ export async function remindUnansweredChats(payload: Payload): Promise<{ reminde
   let reminded = 0
   for (const t of docs) {
     const buyer = (t.messages ?? []).filter((m) => m.from === 'buyer').at(-1)
-    if (!buyer) continue
+    if (!buyer || !waitsForPerson(t)) continue
     const buyerAt = new Date(buyer.at)
     const waited = waitingMinutes(s, buyerAt, now)
     if (!dueReminder(waited, buyerAt, t.remindedAt ? new Date(t.remindedAt) : null, now)) continue
     const link = `${siteUrl()}/admin/collections/chat-threads/${t.id}`
     const quote = buyer.text.length > 200 ? `${buyer.text.slice(0, 200)}…` : buyer.text
-    const refs: TgRef[] = await postToManagers(
+    await postToManagers(
       payload,
       t,
       `⏰ <b>Чат без відповіді ${minutesText(waited)}</b> — ${esc(t.name)}, ${esc(t.contact)}:\n«${esc(quote)}»\n\nВідповідайте реплаєм на це повідомлення або в адмінці: ${esc(link)}`,
@@ -73,14 +74,6 @@ export async function remindUnansweredChats(payload: Payload): Promise<{ reminde
       overrideAccess: true,
       data: {
         remindedAt: now.toISOString(),
-        ...(refs.length
-          ? {
-              tgMessages: [
-                ...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]),
-                ...refs,
-              ],
-            }
-          : {}),
       },
     })
     reminded++

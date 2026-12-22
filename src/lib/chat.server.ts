@@ -1,14 +1,14 @@
 // The site chat on the server (the window: components/Chat; routes: app/(app)/next/chat; admin: collections/ChatThreads
-// + components/admin/ChatPanel). A visitor starts a thread with their name and phone or e-mail; every buyer message
-// is posted by the bot to the managers' Telegram chats (lib/notify.server chats) — the first as «💬 Новий чат…»,
-// the next ones as replies to it. A manager answers by REPLYING to any of those bot messages: the shared getUpdates
-// read (lib/buyerTelegram.server linkBuyers → linkChatReplies here; offsets stay as notify.forgetOldUpdates keeps
-// them, so a reply may be read again — each one is added once by its «chat:message» key). Managers can also answer
-// in the admin (mirrored to Telegram). Bot protection: honeypot, minimum fill time, rate limits per IP and per
+// + components/admin/ChatPanel). A visitor starts a thread with their name and phone or e-mail. In the managers'
+// Telegram a conversation is ONE card that is edited as it goes; a new message comes only when a person is needed
+// (lib/chat/telegram.server; afterBuyer below decides). A manager answers by REPLYING to the card or to any bot
+// message under it: the shared getUpdates read (lib/buyerTelegram.server linkBuyers → linkChatReplies here; offsets
+// stay as notify.forgetOldUpdates keeps them, so a reply may be read again — each one is added once by its
+// «chat:message» key). Managers can also answer
+// in the admin (the card shows it). Bot protection: honeypot, minimum fill time, rate limits per IP and per
 // thread, length limits, no links in the first message, bot user agents refused, Cloudflare Turnstile when
 // TURNSTILE_SECRET is set. The AI assistant (lib/chat/ai.server) answers when the chat setting «AI-помічник» is on;
-// the buyer rates its answers 👍 / 👎 (rateAnswer: a 👎 calls a manager in). Thread messages keep their Telegram
-// copies in tg («chat:message,…»), so a manager's «/kb» reply to one saves it to «База знань» (saveFromTelegram).
+// the buyer rates its answers 👍 / 👎 (rateAnswer: a 👎 calls a manager in).
 // The managers' side (admin answers, status, Telegram replies, /kb) is lib/chat/managers.server, re-exported here;
 // shared helpers in lib/chat/kit.
 // Payload Local API, node:crypto.
@@ -19,16 +19,15 @@ import type { Payload } from 'payload'
 import type { ChatThread } from '@/payload-types'
 
 import { workingNow } from './chatHours'
-import { siteUrl } from './checkout/drafts.server'
 import { BOT, logBlocked, outboundOff } from './notify.server'
 import { esc } from './html'
 import { rateLimit } from './http.server'
 import { phone380 } from './phone'
-import { cleanText, tgKeys, type TgRef } from './chat/kit'
-import { postToManagers } from './chat/managers.server'
+import { AI_NAME, cleanText } from './chat/kit'
+import { pingManagers, postToManagers, syncCard } from './chat/telegram.server'
 
-export type { TgRef } from './chat/kit'
-export { linkChatReplies, managerReply, postToManagers, setStatus } from './chat/managers.server'
+export { linkChatReplies, managerReply, setStatus } from './chat/managers.server'
+export { postToManagers, waitsForPerson } from './chat/telegram.server'
 
 export type ChatMessage = {
   id?: string | null
@@ -40,8 +39,6 @@ export type ChatMessage = {
 }
 export type ChatView = { id: string; status: 'open' | 'closed'; messages: ChatMessage[] }
 
-/** Same as lib/chat/ai.server AI_NAME (not imported: that module loads the Claude SDK only when the assistant is on). */
-const AI_NAME = 'AI-помічник'
 const BOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless/i
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(ru|com|net|xyz|top|io|ua)\b\/?)/i
 
@@ -114,24 +111,6 @@ async function byKey(payload: Payload, key: string, token: string) {
   })
   const t = docs[0]
   return t && t.token && sameToken(t.token, token) ? t : null
-}
-
-// ── Telegram ──
-function headText(
-  t: Pick<ChatThread, 'name' | 'contact' | 'page' | 'productTitle' | 'cart'>,
-  first: string,
-) {
-  const page = t.page ? `${siteUrl()}${t.page}` : ''
-  return [
-    `💬 <b>Новий чат: ${esc(t.name)}</b>, ${esc(t.contact)}`,
-    ...(page ? [`Сторінка: ${esc(page)}`] : []),
-    ...(t.productTitle ? [`Товар: ${esc(t.productTitle)}`] : []),
-    ...(t.cart ? [`Кошик: ${esc(t.cart)}`] : []),
-    '',
-    esc(first),
-    '',
-    '<i>Відповідайте реплаєм на це повідомлення — відповідь побачить покупець на сайті.</i>',
-  ].join('\n')
 }
 
 // ── Starting and writing ──
@@ -228,7 +207,7 @@ export async function startThread(
           },
         ]),
   ]
-  let t = await payload.create({
+  const t = await payload.create({
     collection: 'chat-threads',
     overrideAccess: true,
     data: {
@@ -247,18 +226,8 @@ export async function startThread(
       tgMessages: [],
     },
   })
-  const refs = await postToManagers(payload, t, headText(t, text))
-  if (refs.length)
-    t = await payload.update({
-      collection: 'chat-threads',
-      id: t.id,
-      data: {
-        tgMessages: refs,
-        messages: (t.messages ?? []).map((m, i) => (i === 0 ? { ...m, tg: tgKeys(refs) } : m)),
-      },
-      overrideAccess: true,
-    })
-  void answerWithAIIfOn(payload, t)
+  await syncCard(payload, t.id)
+  void afterBuyer(payload, t, true)
   return { ok: true, token, thread: view(t) }
 }
 
@@ -280,7 +249,6 @@ export async function buyerSend(
   const text = cleanText(raw)
   if (text.length < 1) return { ok: false, message: 'Напишіть повідомлення.', status: 400 }
   const now = new Date().toISOString()
-  const refs = await postToManagers(payload, t, `💬 <b>${esc(t.name)}</b>: ${esc(text)}`)
   const next = await payload.update({
     collection: 'chat-threads',
     id: t.id,
@@ -289,14 +257,10 @@ export async function buyerSend(
       status: 'open',
       needsReply: true,
       lastMessageAt: now,
-      messages: [
-        ...(t.messages ?? []),
-        { from: 'buyer', text, at: now, ...(refs.length ? { tg: tgKeys(refs) } : {}) },
-      ],
-      tgMessages: [...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]), ...refs],
+      messages: [...(t.messages ?? []), { from: 'buyer', text, at: now }],
     },
   })
-  void answerWithAIIfOn(payload, next)
+  void afterBuyer(payload, next, false)
   return { ok: true, thread: view(next) }
 }
 
@@ -337,13 +301,6 @@ export async function rateAnswer(
   const m = (t.messages ?? []).find((x) => x.id === String(msgId ?? '') && x.by === AI_NAME)
   if (!m || !rating) return { ok: false, message: 'Немає такої відповіді.', status: 400 }
   if (m.rating === rating) return { ok: true, thread: view(t) }
-  let refs: TgRef[] = []
-  if (rating === 'down')
-    refs = await postToManagers(
-      payload,
-      t,
-      `👎 <b>${esc(t.name)}</b>: відповідь помічника не допомогла — «${esc(m.text.slice(0, 300))}». Відповідайте реплаєм.`,
-    )
   const next = await payload.update({
     collection: 'chat-threads',
     id: t.id,
@@ -351,16 +308,17 @@ export async function rateAnswer(
     data: {
       ...(rating === 'down' ? { needsReply: true } : {}),
       messages: (t.messages ?? []).map((x) => (x.id === m.id ? { ...x, rating } : x)),
-      ...(refs.length
-        ? {
-            tgMessages: [
-              ...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]),
-              ...refs,
-            ],
-          }
-        : {}),
     },
   })
+  if (rating === 'down') {
+    await postToManagers(
+      payload,
+      next,
+      `👎 <b>${esc(t.name)}</b>: відповідь помічника не допомогла — «${esc(m.text.slice(0, 300))}». Відповідайте реплаєм.`,
+      true,
+    )
+    await syncCard(payload, t.id)
+  }
   return { ok: true, thread: view(next) }
 }
 
@@ -372,16 +330,31 @@ async function pullTelegram(payload: Payload) {
   await (await import('./buyerTelegram.server')).linkBuyers(payload).catch(() => [])
 }
 
-// The AI assistant (lib/chat/ai.server), when the chat's «AI-помічник» is on: its answer goes into the thread (the
-// thread still waits for a manager: needsReply stays) and, marked 🤖, to the managers' Telegram under the thread
-async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
-  if (!(await chatSettings(payload)).ai) return
+// After a buyer's line: the assistant answers when it is on (its answer goes into the thread; needsReply stays, the
+// admin still shows the thread as waiting) and the Telegram card is redrawn silently. A person is called when the
+// assistant is off, silent or hands over — except about the very first line: the new card has just rung.
+async function afterBuyer(payload: Payload, t: ChatThread, first: boolean) {
+  try {
+    const a = await assistantAnswer(payload, t)
+    if (a === 'outdated') return
+    if (a ? a.handoff : !first) await pingManagers(payload, t.id, !!a)
+    if (a || !first) await syncCard(payload, t.id)
+  } catch (e) {
+    payload.logger.error({ err: e }, `chat ${t.id}: telling the managers failed`)
+  }
+}
+
+/** Its answer, saved; null — none (off, a person has taken over, no key…); outdated — a newer turn answers. */
+async function assistantAnswer(
+  payload: Payload,
+  t: ChatThread,
+): Promise<{ handoff: boolean } | null | 'outdated'> {
+  if (!(await chatSettings(payload)).ai) return null
   const { answerWithAI } = await import('./chat/ai.server')
   const a = await answerWithAI(payload, t).catch((e) => {
     payload.logger.warn(`chat AI failed: ${(e as Error).message}`)
     return null
   })
-  if (!a) return
   const fresh = await payload.findByID({
     collection: 'chat-threads',
     id: t.id,
@@ -389,13 +362,9 @@ async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
     overrideAccess: true,
   })
   // The buyer wrote again or a manager answered while the assistant was thinking: the newer turn answers
-  if ((fresh.messages ?? []).length !== (t.messages ?? []).length) return
+  if ((fresh.messages ?? []).length !== (t.messages ?? []).length) return 'outdated'
+  if (!a) return null
   const now = new Date().toISOString()
-  const refs = await postToManagers(
-    payload,
-    fresh,
-    `🤖 <b>${AI_NAME}</b>${a.handoff ? ' (передав вам)' : ''}: ${esc(a.text)}`,
-  )
   await payload.update({
     collection: 'chat-threads',
     id: t.id,
@@ -410,13 +379,9 @@ async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
           text: a.text,
           at: now,
           by: AI_NAME,
-          ...(refs.length ? { tg: tgKeys(refs) } : {}),
         },
-      ],
-      tgMessages: [
-        ...((Array.isArray(fresh.tgMessages) ? fresh.tgMessages : []) as TgRef[]),
-        ...refs,
       ],
     },
   })
+  return { handoff: a.handoff }
 }
