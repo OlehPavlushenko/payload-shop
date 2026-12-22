@@ -30,6 +30,7 @@ import { defaultTheme } from '@/providers/Theme/shared'
 import { fontClasses } from '@/themes/fonts'
 import { themeAttrs, themeCss } from '@/lib/theme'
 import { VARIANT_FLAG_SCRIPT } from '@/components/product/variantFlag'
+import { EARLY_PRESS_SCRIPT } from '@/utilities/earlyPress'
 import { AbTrack } from '@/components/AbTrack'
 import { abScript } from '@/lib/ab'
 import { getAb } from '@/lib/ab.server'
@@ -114,6 +115,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             while rendering React component» (dev-only, harmless there: the flag is for product pages). next/script
             beforeInteractive renders the same tag and the same warning. */}
         <script dangerouslySetInnerHTML={{ __html: VARIANT_FLAG_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_PRESS_SCRIPT }} />
         {abTests.length > 0 && <script dangerouslySetInnerHTML={{ __html: abScript(abTests) }} />}
       </head>
       <body>

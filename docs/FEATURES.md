@@ -728,3 +728,6 @@
      - checkout recovery: `routes/draft.js`, `services/notify.js` (Telegram);
    - the React dashboard in `bioharmony/api/dashboard` → Payload custom admin views (Recovery, Orders with «Створити ТТН», Analytics);
    - fiscalization later (Checkbox).
+- **Header buttons before the code is loaded** (2026-12-22): a press on the cart, menu or search while the page's code is
+  still coming (slow phone, right after an update) is remembered by a small script in <head> (utilities/earlyPress,
+  `data-early`) and done once the button works (utilities/useEarlyPress). Check: smoke early-press.spec (JS held back).

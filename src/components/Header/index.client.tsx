@@ -62,9 +62,10 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
 
 // The ☰ / search icon as the server draws it: both buttons read the address (useSearchParams), so a cached page
 // renders their Suspense fallback first — the same icon, not an empty square, so nothing blinks on hydration
-function IconSlot({ icon: Icon, size }: { icon: LucideIcon; size: string }) {
+// (data-early: a press on it is replayed by the real button, utilities/earlyPress)
+function IconSlot({ icon: Icon, size, early }: { icon: LucideIcon; size: string; early: string }) {
   return (
-    <div aria-hidden className="grid size-11 place-items-center text-heading">
+    <div aria-hidden className="grid size-11 place-items-center text-heading" data-early={early}>
       <Icon className={size} strokeWidth={1.75} />
     </div>
   )
@@ -93,7 +94,7 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
           <div className="header-row container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8 md:py-4">
             <div className="header-start flex items-center gap-2">
               <div className="md:hidden">
-                <Suspense fallback={<IconSlot icon={MenuIcon} size="size-6" />}>
+                <Suspense fallback={<IconSlot early="menu" icon={MenuIcon} size="size-6" />}>
                   <MobileMenu
                     help={help}
                     logo={<Logo logo={header.logo} siteName={siteName} />}
@@ -103,7 +104,7 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
                 </Suspense>
               </div>
               <div className="md:hidden">
-                <Suspense fallback={<IconSlot icon={SearchIcon} size="size-5" />}>
+                <Suspense fallback={<IconSlot early="search" icon={SearchIcon} size="size-5" />}>
                   <Search mode="sheet" terms={terms} thumbs={thumbs} trigger="icon" />
                 </Suspense>
               </div>

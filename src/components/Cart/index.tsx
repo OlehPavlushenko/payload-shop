@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Cart as CartType } from '@/payload-types'
+import { useEarlyPress } from '@/utilities/useEarlyPress'
 import { useIdle } from '@/utilities/useIdle'
 
 import { CART_ADDED_EVENT, CART_OPEN_EVENT } from './cartDrawer'
@@ -52,6 +53,9 @@ export function Cart() {
     // After this render: the stand-in's listeners are gone, the drawer's are on
     setTimeout(() => queued.forEach((e) => window.dispatchEvent(e)), 0)
   }, [])
+
+  // After the listener above: a press the page couldn't answer yet opens the drawer now
+  useEarlyPress('cart', () => window.dispatchEvent(new Event(CART_OPEN_EVENT)))
 
   const mount = idle || wanted
   return (

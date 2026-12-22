@@ -19,6 +19,7 @@ import { rememberSearch, searchHref } from '@/components/SearchPanel/recent'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 import { useSearchData } from '@/components/SearchPanel/useSearchData'
 import { cn } from '@/utilities/cn'
+import { useEarlyPress } from '@/utilities/useEarlyPress'
 import { useIdle } from '@/utilities/useIdle'
 import { closeOnLink } from '@/utilities/closeOnLink'
 
@@ -281,6 +282,8 @@ function SheetSearch({
   const input = useRef<HTMLInputElement>(null)
 
   // The phone menu's search field
+  // The header's phone icon, pressed before this code came
+  useEarlyPress(trigger === 'icon' ? 'search' : '', () => setOpen(true))
   useEffect(() => {
     const onOpen = () => setOpen(true)
     window.addEventListener('search:open', onOpen)
@@ -305,6 +308,7 @@ function SheetSearch({
           aria-haspopup="dialog"
           aria-label="Пошук"
           className="grid size-11 place-items-center rounded-lg text-heading transition-colors hover:bg-muted"
+          data-early="search"
           onClick={() => setOpen(true)}
           type="button"
         >

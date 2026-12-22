@@ -11,6 +11,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 import type { Header } from '@/payload-types'
+import { useEarlyPress } from '@/utilities/useEarlyPress'
 import { useIdle } from '@/utilities/useIdle'
 
 export type MenuHelp = {
@@ -61,6 +62,12 @@ export function MobileMenu(props: Props) {
     setIsOpen(false)
   }
 
+  const openMenu = () => {
+    setUsed(true)
+    setIsOpen(true)
+  }
+  useEarlyPress('menu', openMenu)
+
   return (
     <>
       <button
@@ -68,10 +75,8 @@ export function MobileMenu(props: Props) {
         aria-haspopup="dialog"
         aria-label="Меню"
         className="flex size-11 items-center justify-center rounded-lg text-heading transition-colors hover:bg-muted"
-        onClick={() => {
-          setUsed(true)
-          setIsOpen(true)
-        }}
+        data-early="menu"
+        onClick={openMenu}
         onPointerDown={() => void load()}
         ref={button}
         type="button"
