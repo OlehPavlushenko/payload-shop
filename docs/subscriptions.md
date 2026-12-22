@@ -76,7 +76,8 @@ are said to keep people (vendor data).
 6. **Skip / move / pause / cancel:** built, every delivery is confirmed by the buyer.
 
 **CHOICE products can't be discounted (user 2026-12-22).** There a subscription sells convenience: 0%, a reminder in time,
-free cancelling. An empty «Знижка за підписку» means 10%, so 0 has to be typed.
+free cancelling. An empty «Знижка за підписку» means 10%, so 0 has to be typed. The demo shows 3% and 5% on purpose (user, the
+same day): the percent per product is «Підписка» in the product.
 
 **No code is needed now.** v2 (auto-charge) waits for WayForPay to switch tokens on for the merchant.
 
