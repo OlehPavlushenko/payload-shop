@@ -34,7 +34,7 @@ const ids = (v: unknown): (number | string)[] =>
         .filter((x) => x != null)
     : []
 /** Text of any Lexical states inside a document (pages keep theirs in blocks). */
-function deepText(v: unknown, out: string[] = [], depth = 0): string[] {
+export function deepText(v: unknown, out: string[] = [], depth = 0): string[] {
   if (depth > 8 || !v || typeof v !== 'object') return out
   if ('root' in (v as object)) {
     out.push(lexicalText(v as never))

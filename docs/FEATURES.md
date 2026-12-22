@@ -743,3 +743,6 @@
   login printed by `serve` (scripts/demo-shop/owner.mjs). For videos and to look at the numbers; staff and contacts of the dev
   DB are removed from the copy. Run `fill` again on the day of a recording. Never touches the dev or live DB.
 - **«Повідомлення з сайту» list** shows who wrote and what (admin/FormSummaryCell, a ui column in plugins/index).
+- **«Готовність до продажів» notices samples** (2026-12-22): admin/Dashboard/SetupChecklist + lib/admin/readiness — WayForPay's test
+  merchant, a test Checkbox key («test…»), the offer (the page of «Сторінка оферти») and /privacy-policy when missing, unpublished,
+  short or about a demo shop, reviews made by seed-demo (@demo.local). Check: tests/int/readiness.int.spec.ts, the admin home as owner.
