@@ -63,8 +63,8 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
             className="relative block aspect-square overflow-hidden rounded-lg bg-muted"
             href={`/products/${p.slug}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             {img?.url && (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 alt={img.alt || p.title}
                 className="absolute inset-0 size-full object-cover"

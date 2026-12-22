@@ -102,6 +102,7 @@ export const BlogCover: React.FC = () => {
       {/* The new list cover; the space is kept so the card doesn't jump */}
       <div className="blog-cover__preview">
         {preview ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img alt="" src={preview} />
         ) : (
           <span className="op-muted">Тут зʼявиться обкладинка</span>

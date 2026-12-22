@@ -27,7 +27,7 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   updates» in deploy/README.md. Next lever: cache catalogue / category pages like the product page.
 
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
-- [ ] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
+- [x] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
   1. ✓ 2026-12-16 Local API: explicit overrideAccess / depth in 60 calls (same behaviour, written out; 60b2e66).
   2. Browser fetch: ✓ utilities/api (`api`, `tryApi`, `useJson` with AbortController) + `useDebounced`; 9 admin
      wrappers replaced (0332e86); useJson in Discounts Summary, SearchStatus, VariantTypeSelect, BranchPicker,
@@ -76,6 +76,11 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      Step 5 done; left from the list: «Later» below.
   ✓ 2026-12-20 typed lint no-floating-promises in `pnpm lint` (CI, /check; ESLINT_TYPED=1, ~50 s): 22 places, all in
   browser code (none on the server / money path) → `void`, a failed e-mail confirmation no longer cached.
+  ✓ 2026-12-22 no code file over 400 lines by lint’s count (max-lines skips blanks and comments; Form/Country/options is
+  data), `pnpm lint` 0 errors and 0 warnings. Reviews of the admin splits: code-review — no bugs; admin-ux (7 jobs, desktop
+  + phone) — nothing broke; its findings fixed the same day (24de379: React #418 in «Незавершені» on a phone, sums in
+  discounts, «Заповніть поле», empty search and counts in «Категорії», a note about new variants left off sale).
+  Later, when a file is touched anyway: fetch-in-effect places of step 2.
   ✗ noUncheckedIndexedAccess (decided 2026-12-20): 221 places in src/lib (706 in all), nearly all parallel arrays
   of one length (lines[i] / values[i]) — `!` everywhere would be noise, and TS can't turn it on for one folder. The
   real case it showed is fixed: Nova Poshta «success» with an empty list → a readable error (tests/int/npWaybill).

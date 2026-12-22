@@ -130,7 +130,12 @@ export function NewOrderForm() {
             placeholder="Назва або артикул товару…"
             render={(o) => (
               <span className="no-product">
-                {o.value.image ? <img alt="" src={o.value.image} /> : <i aria-hidden />}
+                {o.value.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt="" src={o.value.image} />
+                ) : (
+                  <i aria-hidden />
+                )}
                 <span>
                   <span>{o.label}</span>
                   <small>{o.hint}</small>
@@ -147,7 +152,12 @@ export function NewOrderForm() {
                 )
                 return (
                   <li key={l.key}>
-                    {l.image ? <img alt="" src={l.image} /> : <i aria-hidden />}
+                    {l.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img alt="" src={l.image} />
+                    ) : (
+                      <i aria-hidden />
+                    )}
                     <span className="no-lines__name">
                       <b>{l.title}</b>
                       <small>

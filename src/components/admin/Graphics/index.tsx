@@ -19,8 +19,8 @@ export async function ShopLogo() {
   }
   const name = process.env.SITE_NAME || 'Магазин'
   if (logo?.url) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         alt={name}
         src={logo.url}

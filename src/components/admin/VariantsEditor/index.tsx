@@ -277,7 +277,7 @@ export const VariantsEditor: React.FC = () => {
       window.removeEventListener('beforeunload', warn)
       document.removeEventListener('click', onLink, true)
     }
-  }, [dirty])
+  }, [dirty, leaveTo])
 
   if (!id)
     return (

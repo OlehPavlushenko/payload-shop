@@ -201,8 +201,14 @@ function dress() {
       if (v) insGv.run(i, v, img, uid)
     }
     const purposes = [...new Set([pick(PURPOSES), ...(rnd() < 0.5 ? [pick(PURPOSES)] : [])])]
-    purposes.forEach((p, i) => (insP.run(i + 1, id, p), v && insPv.run(i + 1, v, p)))
-    if (rnd() < 0.4) (insF.run(1, id, pick(FEATURES)), v && insFv.run(1, v, pick(FEATURES)))
+    purposes.forEach((p, i) => {
+      insP.run(i + 1, id, p)
+      if (v) insPv.run(i + 1, v, p)
+    })
+    if (rnd() < 0.4) {
+      insF.run(1, id, pick(FEATURES))
+      if (v) insFv.run(1, v, pick(FEATURES))
+    }
     const form = pick(FORMS)
     setForm.run(form, id)
     if (v) setFormV.run(form, v)

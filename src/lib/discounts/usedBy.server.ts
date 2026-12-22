@@ -11,7 +11,8 @@ export async function discountUsers(payload: Payload): Promise<Record<string, st
   const add = (code: unknown, who: string) => {
     if (typeof code !== 'string' || !code.trim() || code.trim() === '-') return
     const k = code.trim().toUpperCase()
-    ;(out[k] ??= []).includes(who) || out[k].push(who)
+    const list = (out[k] ??= [])
+    if (!list.includes(who)) list.push(who)
   }
   const [promo, quiz, settings] = await Promise.all([
     payload.findGlobal({ slug: 'promo', depth: 0, overrideAccess: true }).catch(() => null),
