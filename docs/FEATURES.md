@@ -746,3 +746,6 @@
 - **«Готовність до продажів» notices samples** (2026-12-22): admin/Dashboard/SetupChecklist + lib/admin/readiness — WayForPay's test
   merchant, a test Checkbox key («test…»), the offer (the page of «Сторінка оферти») and /privacy-policy when missing, unpublished,
   short or about a demo shop, reviews made by seed-demo (@demo.local). Check: tests/int/readiness.int.spec.ts, the admin home as owner.
+- **Offer and privacy policy from templates** (2026-12-22): docs/legal/*.md + the seller's details in data/legal.json →
+  scripts/legal-pages.ts saves drafts of /terms-and-conditions and /privacy-policy, the owner publishes. The law they follow and
+  what to re-check: docs/legal/README.md. A new outside service or storage time → update privacy-policy.md.

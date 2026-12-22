@@ -608,7 +608,8 @@ Do NOT start these before the user names a real client. Then go through them in 
     key of the FOP and the sending branch; CHOICE certificates; real stock (49 of 63 products have exactly 100); Start Box
     prices; a decision on the 4 drafts; a yes to remove the 83 demo reviews (57 say «Перевірений покупець» with no order,
     they feed Google's aggregateRating) and /reviews-about-us; whether the promises hold (answer in 15 min, sent the same day).
-  - Ours, before the keys: full text of the offer and the privacy policy (now stubs; name SendPulse, Telegram, AI, Checkbox);
+  - Ours, before the keys: full text of the offer and the privacy policy: ✓ 2026-12-22 written as templates
+    (docs/legal, scripts/legal-pages.ts), left: the FOP data, a lawyer's look, publish;
     «Кожне нове замовлення» to Telegram on; backup files 644 → 600. (Done 2026-12-22: the setup checklist
     notices test WayForPay / Checkbox keys, a stub offer or privacy policy and demo reviews.)
   - On the launch day, in this order: .env keys → backup → `pnpm clean:test` (it sets stock to 100) → real stock → «демо» words
