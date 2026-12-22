@@ -3,7 +3,7 @@
 // filled form starts the thread — the question shows as the buyer's bubble and the message box appears. The server
 // refuses bot user agents («headless») and forms sent within 2 s, so the test uses a desktop Chrome UA and waits.
 // Desktop and phone (a full-screen sheet there); telegram notices are blocked by OUTBOUND_OFF.
-import { expect, test } from './fixtures'
+import { expect, needsApp, test } from './fixtures'
 
 test.use({
   userAgent:
@@ -11,6 +11,7 @@ test.use({
 })
 
 test('chat: the start form checks its fields and starts a thread', async ({ page }) => {
+  needsApp('chat')
   // An info page: on the home page the phone's button steps aside over the story circles (utilities/useFloatingLift)
   await page.goto('/delivery-and-payment')
   await page.getByRole('button', { name: 'Напишіть нам' }).click()

@@ -1,10 +1,11 @@
 // Smoke — «Швидкий перегляд» from a product card (desktop; components/ProductCard/QuickView + useQuickView): the eye
 // opens the window with the product's title and price, «Більше» raises the quantity, «У кошик» adds that many and
 // the cart drawer opens with the line at that quantity.
-import { expect, isPhone, test } from './fixtures'
+import { expect, isPhone, needsDefaultCard, test } from './fixtures'
 
 test('quick view: open from a card, quantity, add to cart', async ({ page }) => {
   test.skip(isPhone(page), 'the eye button is desktop only')
+  needsDefaultCard()
   await page.goto('/shop')
   const eye = page.getByRole('button', { name: /^Швидкий перегляд: / }).first()
   const title = (await eye.getAttribute('aria-label'))!.replace(/^Швидкий перегляд: /, '')

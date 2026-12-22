@@ -22,6 +22,7 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:smoke",
     "test:smoke": "cross-env NODE_OPTIONS=--no-deprecation playwright test --config=playwright.config.ts",
+    "test:smoke:clients": "node scripts/smoke-clients.mjs",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "shopify:export": "node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs",
     "shopify:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-shopify.ts",

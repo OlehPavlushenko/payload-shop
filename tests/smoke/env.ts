@@ -2,6 +2,8 @@
 // DB copy) and the test staff with narrower roles (access/roles), the copy's path. Used by playwright.config.ts, tests/smoke/*.spec.ts and tests/smoke/prepare.ts.
 export const SMOKE_PORT = 3100
 export const SMOKE_URL = `http://localhost:${SMOKE_PORT}`
+/** What the shop under test has: its apps that are on and its own components (written by tests/smoke/prepare.ts). */
+export const SMOKE_SHOP_FILE = 'data/smoke/shop.json'
 export const SMOKE_DB = 'data/smoke/smoke.db'
 export const SMOKE_ADMIN = { email: 'smoke-admin@example.test', password: 'smoke-test-password-1' }
 export const SMOKE_STAFF = {

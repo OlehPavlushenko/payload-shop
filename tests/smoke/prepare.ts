@@ -6,15 +6,16 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 
-import { FEATURES } from '@/features/catalog'
+import { FEATURES, type FeatureKey } from '@/features/catalog'
+import { clientConfig } from '@/lib/features'
 import { placeOrder } from '@/lib/checkout/placeOrder.server'
 import { reorderLink } from '@/lib/reorder.server'
 import { reviewLink } from '@/lib/reviewAsk.server'
 import { ensureDemoAb } from '../../scripts/lib/demo-ab'
 
-import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_STAFF } from './env'
+import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_SHOP_FILE, SMOKE_STAFF } from './env'
 
 if (!/data[\/](smoke|scale)[\/]/.test(process.env.DATABASE_URL ?? '')) {
   console.error(
@@ -24,6 +25,7 @@ if (!/data[\/](smoke|scale)[\/]/.test(process.env.DATABASE_URL ?? '')) {
 }
 
 const payload = await getPayload({ config })
+const smokeClient = process.env.SMOKE_CLIENT
 const context = { disableRevalidate: true, buyerTelegramSkip: true, skipHooks: true }
 
 const cs = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
@@ -49,8 +51,33 @@ await payload.updateGlobal({
   slug: 'shop-apps',
   overrideAccess: true,
   context,
-  data: { enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) },
+  data: {
+    enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])),
+    // Another client's shop: its own config decides, not the choice saved in the copied database
+    ...(smokeClient ? { offered: null } : {}),
+  },
 })
+if (smokeClient) {
+  await payload.updateGlobal({
+    slug: 'site-theme',
+    overrideAccess: true,
+    context,
+    data: { preset: null },
+  })
+}
+const { offered } = await payload.findGlobal({ slug: 'shop-apps', depth: 0, overrideAccess: true })
+const offer = (offered ?? {}) as Partial<Record<FeatureKey, boolean>>
+// For the tests: what this shop has (fixtures needsApp / needsDefault)
+writeFileSync(
+  SMOKE_SHOP_FILE,
+  JSON.stringify({
+    client: smokeClient || null,
+    apps: (Object.keys(FEATURES) as FeatureKey[]).filter(
+      (k) => offer[k] ?? clientConfig.features[k],
+    ),
+    ownCard: !!smokeClient && existsSync(`clients/${smokeClient}/theme/ProductCard.tsx`),
+  }),
+)
 
 await payload.delete({
   collection: 'users',

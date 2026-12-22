@@ -10,6 +10,9 @@
 //    A production build, not a second `next dev`: dev mode compiles each page on first visit (5–20 s) and reloads
 //    the open pages whenever someone edits src/ (Fast Refresh) — tests then fail at random. SMOKE_BUILD=1 skips the
 //    type check in that build (next.config). SMOKE_SKIP_BUILD=1 reuses the last build (only when src/ is unchanged).
+// Another client's shop (`pnpm test:smoke:clients`, scripts/smoke-clients.mjs sets SMOKE_CLIENT): the same with
+//    CLIENT=<client> — its apps, theme preset and own components — built into .next/smoke-<client>; afterwards
+//    src/themes/active is linked back to the main client, so `pnpm dev` keeps its look.
 // The server's output goes to data/smoke/server.log (tests/smoke/teardown.ts sums up its «[OUTBOUND_OFF]» lines).
 // Uses node:sqlite, node:child_process.
 import { spawn, spawnSync } from 'node:child_process'
@@ -31,6 +34,8 @@ const dir = path.join(root, 'data/smoke')
 const copy = path.join(dir, 'smoke.db')
 const PORT = '3100'
 const URL = `http://localhost:${PORT}`
+const client = process.env.SMOKE_CLIENT || ''
+const distDir = client ? `.next/smoke-${client}` : '.next/smoke'
 
 mkdirSync(dir, { recursive: true })
 const logFile = path.join(dir, 'server.log')
@@ -47,6 +52,7 @@ console.log(`[smoke] dev DB copied to data/smoke/smoke.db (dev orders: ${orders}
 
 const env = {
   ...process.env,
+  ...(client ? { CLIENT: client } : {}),
   NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000',
   SMOKE_BUILD: '1',
   OUTBOUND_OFF: '1',
@@ -54,7 +60,7 @@ const env = {
   DATABASE_URL: 'file:./data/smoke/smoke.db',
   NEXT_PUBLIC_SERVER_URL: URL,
   PAYLOAD_PUBLIC_SERVER_URL: URL,
-  NEXT_DIST_DIR: '.next/smoke',
+  NEXT_DIST_DIR: distDir,
   NEXT_TSCONFIG: 'tsconfig.smoke.json',
   // The copy already has the current schema (and production never pushes anyway)
   PAYLOAD_PUSH: 'false',
@@ -85,6 +91,18 @@ const env = {
 
 delete env.NODE_ENV
 
+// The storefront's slots for the client (src/themes/active; CLIENT from the environment or .env)
+const link = (vars) =>
+  spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], {
+    cwd: root,
+    env: vars,
+    stdio: 'inherit',
+  }).status === 0
+const linkBack = () => {
+  if (client) link(process.env)
+}
+if (!link(env)) process.exit(1)
+
 const prep = spawnSync(
   process.execPath,
   [path.join(root, 'node_modules/payload/bin.js'), 'run', 'tests/smoke/prepare.ts'],
@@ -95,26 +113,18 @@ const prep = spawnSync(
   },
 )
 if (prep.status !== 0) {
+  linkBack()
   console.error('[smoke] prepare failed, see data/smoke/server.log')
   process.exit(1)
 }
 
 const nextBin = path.join(root, 'node_modules/next/dist/bin/next')
-if (process.env.SMOKE_SKIP_BUILD !== '1' || !existsSync(path.join(root, '.next/smoke/BUILD_ID'))) {
+if (process.env.SMOKE_SKIP_BUILD !== '1' || !existsSync(path.join(root, distDir, 'BUILD_ID'))) {
   const started = Date.now()
   // The build points next-env.d.ts (git-ignored) at .next/smoke; put the main server's version back afterwards
   const nextEnv = path.join(root, 'next-env.d.ts')
   const nextEnvBefore = existsSync(nextEnv) ? readFileSync(nextEnv, 'utf8') : null
-  // The storefront's slots for the client (src/themes/active; CLIENT from the environment or .env)
-  if (
-    spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], {
-      cwd: root,
-      env,
-      stdio: 'inherit',
-    }).status !== 0
-  )
-    process.exit(1)
-  console.log('[smoke] building into .next/smoke …')
+  console.log(`[smoke] building into ${distDir} …`)
   const build = spawnSync(process.execPath, [nextBin, 'build'], {
     cwd: root,
     env,
@@ -122,11 +132,15 @@ if (process.env.SMOKE_SKIP_BUILD !== '1' || !existsSync(path.join(root, '.next/s
   })
   if (nextEnvBefore !== null) writeFileSync(nextEnv, nextEnvBefore)
   if (build.status !== 0) {
+    linkBack()
     console.error('[smoke] next build failed, see data/smoke/server.log')
     process.exit(1)
   }
   console.log(`[smoke] build: ${Math.round((Date.now() - started) / 1000)} s`)
 }
+linkBack()
+// Pages kept by the previous run belong to its database copy (a reused build served them to the first visitor)
+rmSync(path.join(root, distDir, 'server/route-cache'), { recursive: true, force: true })
 
 const next = spawn(process.execPath, [nextBin, 'start', '-p', PORT], {
   cwd: root,

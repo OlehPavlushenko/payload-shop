@@ -616,7 +616,8 @@ Do NOT start these before the user names a real client. Then go through them in 
      watching), then 1–2 quiet clients, then the rest at night, one at a time; a failed one stops nothing else.
   3. **One list of versions**: shop → version + commit → the last update's result (the fleet summary saved, or each
      shop's «Для розробника» version read over HTTP).
-  4. **Smoke on every client theme**: today only BioHarmony; run the smoke (or its storefront part) with CLIENT=each.
+  4. ✓ 2026-12-22 **Smoke on every client theme**: `pnpm test:smoke:clients` (demo-clay green; BioHarmony stays in
+     `pnpm test:smoke`).
   5. Later, with many clients: their folders in a separate private repo, so client A never sees client B's code.
   Payload / Next updates stay as in «How updates work» below: a branch, generate:types / importmap, migrate:create,
   checks + screenshots, the fragile list first (admin nav, custom.scss, the beta ecommerce plugin), then a release

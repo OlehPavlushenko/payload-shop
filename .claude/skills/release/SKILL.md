@@ -8,7 +8,7 @@ argument-hint: "patch|minor|major"
 
 # /release
 
-1. `/check` must be green on HEAD.
+1. `/check` must be green on HEAD, and `pnpm test:smoke:clients` (the storefront of every other client).
 2. `pnpm release $ARGUMENTS --trailer "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"` (patch = fixes,
    minor = features, major = a change a client must act on).
 3. Show the new version and the tag; push the commit and the tag only after the user says yes.

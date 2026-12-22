@@ -75,11 +75,12 @@ test('roles: each staff role gets only its own part of the admin', async ({ page
   expect((await request.patch(product, { headers: { ...d, ...json }, data: {} })).status()).toBe(
     200,
   )
+  // «feeds» shows nothing on the storefront, so the other tests still see the client's own set of apps
   expect(
     (
       await request.post('/api/globals/shop-apps/toggle', {
         headers: { ...d, ...json },
-        data: { key: 'quiz', offer: true },
+        data: { key: 'feeds', offer: true },
       })
     ).status(),
   ).toBe(200)
@@ -87,7 +88,7 @@ test('roles: each staff role gets only its own part of the admin', async ({ page
     (
       await request.post('/api/globals/shop-apps/toggle', {
         headers: { ...m, ...json },
-        data: { key: 'quiz', offer: true },
+        data: { key: 'feeds', offer: true },
       })
     ).status(),
   ).toBe(403)

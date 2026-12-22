@@ -284,6 +284,10 @@
   proof go through lib/orders/periodOrders.server ordersSince (SQL on SQLite); Kyiv days via lib/analytics.server kyivDay
   (one shared Intl formatter — never toLocaleDateString({ timeZone }) in a loop); order-driven caches are marked stale
   with revalidateTag(tag, 'max'), not expire 0. One process ≈ 8 rendered pages/s.
+- Smoke for the other clients' shops (2026-12-22): `pnpm test:smoke:clients [client …]` (scripts/smoke-clients.mjs) builds
+  each client's shop (its apps, theme, own components) and runs the storefront smoke on it, ~4 min each; tests of an app
+  the client doesn't have are skipped (tests/smoke/fixtures needsApp / needsDefaultCard); tests/smoke/client.spec checks
+  that such apps are really gone. Run it before a release and after changes to slots, themes or features.
 - Backups on the server (deploy/backup.sh, 2026-12-22): one copy a day for 14 days (KEEP) + the newest 5 (KEEP_LAST), so
   a few updates in one evening don't push the earlier days out; each copy is checked (quick_check, archives read) before
   it gets its name, a failed one deletes nothing. Check: tests/int/backup (the real script in bash).

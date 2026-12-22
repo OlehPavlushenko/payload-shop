@@ -1,9 +1,10 @@
 // Smoke — «Підбір за 30 секунд» (desktop): the quiz runs to a result with products (the rule-based pick: the smoke
 // server has no AI key, so the AI pick is off and must not hold the result back), the AI endpoint answers «no pick»
 // without a key and to other sites, and the quiz's shop note for the AI isn't public over the API.
-import { expect, test } from './fixtures'
+import { expect, needsApp, test } from './fixtures'
 
 test('quiz gives a pick without the AI', async ({ page }) => {
+  needsApp('quiz')
   await page.goto('/quiz')
   await page.getByRole('button', { name: 'Почати' }).click()
   const card = page.locator('section[aria-labelledby="quiz-title"]')
@@ -19,6 +20,7 @@ test('quiz gives a pick without the AI', async ({ page }) => {
 })
 
 test('quiz AI endpoint stays closed', async ({ request, baseURL }) => {
+  needsApp('quiz')
   const own = await request.post('/next/quiz/ai', {
     headers: { Origin: baseURL! },
     data: { answers: [0, 0, 0] },
