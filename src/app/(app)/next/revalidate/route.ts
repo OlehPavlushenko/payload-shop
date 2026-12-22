@@ -5,6 +5,8 @@ import { timingSafeEqual } from 'node:crypto'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import type { NextRequest } from 'next/server'
 
+import { dropPages } from '@/lib/pageCache'
+
 const sameSecret = (given: string | null) => {
   const secret = process.env.PAYLOAD_SECRET
   if (!secret || !given) return false
@@ -28,6 +30,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   for (const tag of tags) revalidateTag(tag, { expire: 0 })
   for (const path of paths) revalidatePath(path, path === '/' ? 'layout' : undefined)
+  dropPages()
 
   return Response.json({ revalidated: { tags, paths } })
 }

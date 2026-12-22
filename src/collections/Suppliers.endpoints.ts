@@ -69,7 +69,7 @@ export const apply: Endpoint = {
     })
     if (summary.applied || summary.created) {
       try {
-        const { revalidatePath } = await import('next/cache')
+        const { revalidatePath } = await import('@/lib/revalidate')
         revalidatePath('/', 'layout')
       } catch {
         /* outside a request: pages refresh on their own schedule */

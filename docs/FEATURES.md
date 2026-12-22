@@ -284,6 +284,9 @@
   proof go through lib/orders/periodOrders.server ordersSince (SQL on SQLite); Kyiv days via lib/analytics.server kyivDay
   (one shared Intl formatter — never toLocaleDateString({ timeZone }) in a loop); order-driven caches are marked stale
   with revalidateTag(tag, 'max'), not expire 0. One process ≈ 8 rendered pages/s.
+- Ready catalogue pages (2026-12-22): /shop, categories and brands without filters come from memory — lib/pageCache,
+  src/proxy.ts, dropped by lib/revalidate. Check: `curl -sI -H 'Accept: text/html' <site>/shop` twice → X-Page-Cache: HIT;
+  tests/int/pageCache, tests/smoke/page-cache.
 - Product page cache (2026-12-09): /products/[slug] is ISR (generateStaticParams [] + revalidate 600). Anything that
   shows on it must drop it: lib/productPages.server refreshProductPages / refreshProductOf / refreshAllProductPages
   (wired on products, variants, reviews, categories, discounts, shared-content, revalidateGlobal). Client parts read

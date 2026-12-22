@@ -456,7 +456,11 @@ Prom portal categories.
   settings globals), by time (10 min) for other products' cards. A cached product page: 9–15 ms instead of ~140 ms;
   144 cached pages a second at 20 shoppers instead of ~8. Disk: ~700 KB a visited product page (10 000 → up to 7 GB).
   ?variant= reaches the client parts through components/product/ProductParams (useSearchParams would make it dynamic).
-- [ ] **Catalogue / category pages** stay rendered per request (~150 ms of CPU: their filters are in the address). If a
+- [x] **Catalogue cache** (2026-12-22, lib/pageCache): /shop, /catalog/<slug>, /brands/<slug> without filters answer from
+  ready HTML in memory (src/proxy.ts) — the page's own HTML, not another route, so the first filter click remounts
+  nothing. Smoke build: 90–133 → 8–13 ms a page, 14 → 276 requests a second; the HTML is the same byte for byte. Dropped by
+  every change in the admin, a minute at most otherwise. Pages with filters still render per request.
+- [x] **Catalogue / category pages** (history of the item above) stay rendered per request (~150 ms of CPU: their filters are in the address). If a
   big shop needs more: cache the unfiltered page (no query) separately, or a second process with the rate limits and
   the stock queue moved to the database.
   Measured 2026-12-20: live /shop, /catalog, /brands answer in 0.16–0.25 s (cached product page / home 0.08 s);

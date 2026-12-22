@@ -6,10 +6,12 @@
 // stays) unless the browser has the signed `bh-preview` cookie (lib/storeAccess); the state comes from
 // /next/store-access and is kept for 30 s. /admin, /api, /next/* (payment answers, tracking) and files stay open.
 // «Режим демо» (hideFromSearch, same state): every storefront page answers with X-Robots-Tag: noindex, nofollow.
+// The catalogue's unfiltered pages answer from ready HTML in memory (lib/pageCache; header X-Page-Cache: HIT / MISS).
 // The admin's /admin/collections/products/create (Payload saves an empty draft the moment it opens) goes to the
 // products list's «Новий товар» dialog (?new=1, components/admin/ProductsList/NewProduct).
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { cachedPage, cacheKey, isFill, pageCacheOn } from '@/lib/pageCache'
 import { PREVIEW_COOKIE, previewToken, sameToken } from '@/lib/storeAccess'
 
 type Map = Record<string, { to: string; permanent: boolean }>
@@ -93,7 +95,11 @@ export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname.replace(/\/+$/, '') || '/'
   const hit = kept.map[path]
   if (hit) return NextResponse.redirect(new URL(hit.to, req.url), hit.permanent ? 301 : 302)
-  const res = NextResponse.next()
+  // The page without filters: ready HTML (the same for everyone), rendered once and kept until something changes
+  const key = pageCacheOn() && !isFill(req) ? cacheKey(req) : null
+  const page = key && (await cachedPage(key, self(req), req.headers.get('user-agent') ?? ''))
+  const res = page ? new NextResponse(page.body, { headers: page.headers }) : NextResponse.next()
+  if (page) res.headers.set('X-Page-Cache', page.hit ? 'HIT' : 'MISS')
   if (access.hidden) res.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return res
 }
