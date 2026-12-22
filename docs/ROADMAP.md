@@ -226,7 +226,7 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
 пройти по пунктам, посмотреть функционал, протестировать, докрутить, отключить лишнее»).** One section at a time, together:
 I prepare each section first (screenshots at 1680, what every field does, what is unclear / duplicated / unused, test
 result, proposal: keep / simplify / merge / switch off), the user goes through it, then I rework it. Order:
-- [ ] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
+- [x] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
   і як»): which letters go out, from which address, SMTP / a mail service on the client's domain (SPF, DKIM), the
   managers' list, how they look; explain it simply first, then set it up.
   Done 2026-12-14: Cloudflare DNS (one SPF = Cloudflare + SendPulse, DKIM sign._domainkey, DMARC p=none), Email Routing
