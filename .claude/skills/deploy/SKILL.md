@@ -20,7 +20,7 @@ ssh root@173.242.56.171 'cd /srv/shop && rm -f /root/shop-update.done; sudo -u s
 2. Wait for `/root/shop-update.done` (`cat` it; `tail /root/shop-update.log` while running). EXIT=0 expected (90–160 s).
 3. Clean up and check:
 ```
-ssh root@173.242.56.171 'rm -f /srv/shop/data/update-run.sh /root/update-run.sh; for p in / /shop /admin/login /checkout; do curl -s -o /dev/null -w "$p %{http_code}\n" https://bioharmony.com.ua$p; done; journalctl -u shop --since "-4 min" | grep -ci error; cd /srv/shop && sudo -u shop timeout 300 node scripts/warm.mjs https://bioharmony.com.ua 2>&1 | tail -1'
+ssh root@173.242.56.171 'rm -f /srv/shop/data/update-run.sh /root/update-run.sh; timeout 90 bash -c "until [ \$(curl -s -o /dev/null -w %{http_code} https://bioharmony.com.ua/) = 200 ]; do sleep 2; done"; for p in / /shop /admin/login /checkout; do curl -s -o /dev/null -w "$p %{http_code}\n" https://bioharmony.com.ua$p; done; journalctl -u shop --since "-4 min" | grep -ci error; cd /srv/shop && sudo -u shop timeout 300 node scripts/warm.mjs https://bioharmony.com.ua 2>&1 | tail -1'
 ```
 4. Report: EXIT and time, page codes, error lines, warm result. Schema change → also `pnpm migrate:status` there.
 
@@ -28,6 +28,8 @@ ssh root@173.242.56.171 'rm -f /srv/shop/data/update-run.sh /root/update-run.sh;
 
 - After the swap the OLD process serves NEW files with errors until the restart — so stop + start sit in the same
   root command; never poll and restart later.
+- 502 in the first seconds after the restart = the shop is still starting (2026-12-22): step 3 waits for a 200 before
+  it checks and warms; a warm run against a 502 does nothing («1 failed»), run it again.
 - Never warm before the restart: old pages land in the new route-cache and are served as HIT.
 - «Invalid Server Actions request» / «Server Reference ID did not match» right after = browser tabs on the old build.
 - /tmp/update-run.sh is not writable (old file) — the script goes through /root and data/.
