@@ -24,7 +24,8 @@ import { discountRowsOf, lineOptions, pricingItems, useCartLines } from '@/compo
 import { useCartPricing } from '@/components/Discount/useCartPricing'
 import { useSubs } from '@/components/subscription/useSubs'
 import { track } from '@/lib/analytics'
-import { adEvent } from '@/lib/ads/browser'
+import { adEvent, adReady } from '@/lib/ads/browser'
+import { hideOrderKey } from '@/lib/ads/privateUrl'
 import { readAttribution } from '@/lib/attribution'
 import { clearClaims } from '@/lib/bundles'
 import { type Carrier, type CheckoutForm, type PaymentType } from '@/lib/checkout/options'
@@ -249,7 +250,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
         setSending('pay')
         postToPayment(data.payment.action, data.payment.fields)
       } else {
-        router.push(data.redirect)
+        // The ad tags on this page see the next address: without the order's key (lib/ads/privateUrl)
+        router.push(adReady() ? hideOrderKey(data.redirect) : data.redirect)
       }
     } catch {
       setMessage('Немає зв’язку з сервером. Перевірте інтернет і спробуйте ще раз.')

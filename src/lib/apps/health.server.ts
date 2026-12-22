@@ -56,9 +56,14 @@ export async function appHealth(payload: Payload): Promise<Record<string, string
   }
   if (!serviceKey()) notes.merchant = `Google Merchant ще не підключено — ${DEV}.`
   const a = (k: string, f: string) => filled(group(ads, k)[f])
-  if (!a('ga4', 'measurementId') && !a('googleAds', 'conversionId') && !a('meta', 'pixelId'))
+  if (
+    !a('ga4', 'measurementId') &&
+    !a('googleAds', 'conversionId') &&
+    !a('meta', 'pixelId') &&
+    !a('tiktok', 'pixelId')
+  )
     notes.ads =
-      'Не вказано жодного рекламного кабінету (GA4, Google Ads, піксель Meta) — нічого не відстежується.'
+      'Не вказано жодного рекламного кабінету (GA4, Google Ads, піксель Meta чи TikTok) — нічого не відстежується.'
   if (!cardLive) {
     notes.giftCards =
       'Оплата карткою ще не підключена (немає ключів WayForPay): сертифікат зараз не купити.'

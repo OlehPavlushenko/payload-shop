@@ -7640,7 +7640,7 @@ export interface GoogleMerchant {
   createdAt?: string | null;
 }
 /**
- * Покупки потрапляють у Google Analytics, Google Ads і Meta прямо з сервера магазину — їх не губить блокувальник реклами чи iOS. Працює лише для відвідувачів, які погодились на cookies.
+ * Покупки потрапляють у Google Analytics, Meta і TikTok прямо з сервера магазину — їх не губить блокувальник реклами чи iOS. Працює лише для відвідувачів, які погодились на cookies.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ad-tracking".
@@ -7678,6 +7678,20 @@ export interface AdTracking {
     accessToken?: string | null;
     /**
      * Events Manager → «Тестування подій» (TEST…). Поки заповнений, покупки з сервера йдуть як тестові — очистіть після перевірки.
+     */
+    testCode?: string | null;
+  };
+  tiktok?: {
+    /**
+     * TikTok Ads Manager → Events Manager → ваш піксель → код під назвою (великі літери й цифри).
+     */
+    pixelId?: string | null;
+    /**
+     * Там само → налаштування пікселя → Events API → створити маркер доступу. Покупки йдуть із сервера.
+     */
+    accessToken?: string | null;
+    /**
+     * Events Manager → ваш піксель → «Test Events». Поки заповнений, покупки з сервера йдуть як тестові — очистіть після перевірки.
      */
     testCode?: string | null;
   };
@@ -8429,6 +8443,13 @@ export interface AdTrackingSelect<T extends boolean = true> {
         purchaseLabel?: T;
       };
   meta?:
+    | T
+    | {
+        pixelId?: T;
+        accessToken?: T;
+        testCode?: T;
+      };
+  tiktok?:
     | T
     | {
         pixelId?: T;

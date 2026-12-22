@@ -3,7 +3,8 @@
 // paid (card), accepted (cash on delivery), accepted + bank details to pay (bank transfer), waiting for the bank
 // (re-reads itself), or a declined card with «Спробувати ще раз» / «Оплачу при отриманні». Below: the order's
 // lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers, without what was just bought).
-// The ad pixels' purchase (app «ads», components/AdPixels/Purchase) once the order counts as a sale.
+// The ad pixels' purchase (app «ads», components/AdPixels/Purchase) once the order counts as a sale; for them the token
+// leaves the address for a cookie (lib/ads/privateUrl), so the page takes it from either.
 // Between them: «Статус у Telegram» and «Фіскальний чек» (components/checkout/OrderUpdates) — for buyers without email.
 // An order of a subscription links to its page («Керувати підпискою»). A gift certificate purchase says where the code went instead of the delivery words.
 // Uses the Payload Local API, lib/checkout, CheckoutSettings global, OrderActions, ProductList block, formatUAH.
@@ -11,6 +12,7 @@ import configPromise from '@payload-config'
 import { Check, Clock, X } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -19,6 +21,7 @@ import { ProductListBlock } from '@/blocks/ProductList/Component'
 import { PaymentRetry, WaitForPayment } from '@/components/checkout/OrderActions'
 import { OrderUpdates, type ReceiptState } from '@/components/checkout/OrderUpdates'
 import { AdPurchase } from '@/components/AdPixels/Purchase'
+import { orderKeyCookie } from '@/lib/ads/privateUrl'
 import { featureOn } from '@/lib/features'
 import { OrderDetails } from '@/components/order/OrderDetails'
 import { Button } from '@/components/ui/button'
@@ -38,7 +41,8 @@ type Props = { searchParams: Promise<{ order?: string; t?: string }> }
 export default async function ThankYou({ searchParams }: Props) {
   const { order: number, t } = await searchParams
   const payload = await getPayload({ config: configPromise })
-  const order = await orderByToken(payload, number, t)
+  const key = t ?? (await cookies()).get(orderKeyCookie(String(number)))?.value
+  const order = await orderByToken(payload, number, key)
   if (!order) notFound()
 
   const [settings, { docs: hits }] = await Promise.all([

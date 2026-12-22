@@ -537,7 +537,10 @@
 - Ads tracking (2026-12-08, app «ads»): global ad-tracking (owner; GA4 id + MP secret, Google Ads AW + label, Meta
   pixel + CAPI token + test code, server GTM url); components/AdPixels loads tags after the cookie choice (public ids
   only), lib/ads/browser adEvent / adPurchase (thank-you); lib/ads/server: adContextOf at checkout → orders.ads
-  (hidden), sendPurchase on placed (cash/bank) or paid (card), once; docs/ads-tracking.md.
+  (hidden), sendPurchase on placed (cash/bank) or paid (card), once; docs/ads-tracking.md. TikTok (2026-12-22): pixel +
+  Events API the same way (lib/ads/tiktok.server); check: tests/int/ads.
+  Addresses with a private key get no pixels, the thank-you page's key goes from the address to a cookie
+  (lib/ads/privateUrl); one shape check of the ids for the shop, server and panel (lib/ads/ids).
 - Shop move (2026-12-08, app «migration»): global shop-import (owner; panel components/admin/ShopImportPanel; file in
   data/imports/source.bin), lib/migration read.server (YML / Prom / Horoshop / WooCommerce / table → catalogue) and
   import.server (planImport report, runImport in the background: importKey on products / categories, variants via

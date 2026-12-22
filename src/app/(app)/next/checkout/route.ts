@@ -5,7 +5,8 @@
 //   card       → { ok, payment: { action, fields } } — the page posts them to WayForPay
 //   cod / bank → { ok, redirect } — the thank-you page (number + secret token)
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
-// App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta from the server (lib/ads/server).
+// App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta / TikTok from the server
+// (lib/ads/server).
 // App «abTests»: the A/B tests the buyer saw (cookie bh-abx) go on the order (orders.ab).
 // Subscribed lines (body.subscribe + subscribeConsent) start subscriptions (lib/subscriptionStart.server).
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
@@ -107,11 +108,13 @@ export async function POST(req: NextRequest): Promise<Response> {
       // App «ads»: keep the browser's cookie choice and ids for the server-side purchase (lib/ads/server)
       if (featureOn('ads')) {
         const last = (
-          body.attribution as { last?: { fbclid?: string; gclid?: string } } | undefined
+          body.attribution as
+            { last?: { fbclid?: unknown; gclid?: unknown; ttclid?: unknown } } | undefined
         )?.last
         const ads = adContextOf(req.headers, {
           fbclid: last?.fbclid,
           gclid: last?.gclid,
+          ttclid: last?.ttclid,
           page: req.headers.get('referer') ?? undefined,
         })
         order = await payload

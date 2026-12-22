@@ -1,7 +1,7 @@
 // The «Реклама й конверсії» page's panel (globals/AdTracking): reads GET /api/globals/ad-tracking/state and shows
-// a card per account — Google Analytics 4, Google Ads, Meta — whether it works in the browser only or from the
+// a card per account — Google Analytics 4, Google Ads, Meta, TikTok — whether it works in the browser only or from the
 // server too, how many purchases the server sent and the last error; the server GTM address; «Перевірити» sends a
-// test purchase (POST /test: Meta's test events, GA4's validation server) and shows the answers in a reserved
+// test purchase (POST /test: Meta's and TikTok's test events, GA4's validation server) and shows the answers in a reserved
 // line. Client component; styles ./index.scss.
 'use client'
 
@@ -13,9 +13,10 @@ import './index.scss'
 type Stat = { sent: number; failed: number; lastAt?: string; lastError?: string | null }
 type State = {
   on: boolean
-  ga4: Stat & { ready: boolean; browser: boolean }
-  meta: Stat & { ready: boolean; browser: boolean; test: boolean }
-  googleAds: { ready: boolean }
+  ga4: Stat & { ready: boolean; browser: boolean; wrongId: boolean }
+  meta: Stat & { ready: boolean; browser: boolean; wrongId: boolean; test: boolean }
+  tiktok: Stat & { ready: boolean; browser: boolean; wrongId: boolean; test: boolean }
+  googleAds: { ready: boolean; wrongId: boolean }
   serverGtm: string | null
   outboundOff: boolean
 }
@@ -51,6 +52,9 @@ function Card({
     </div>
   )
 }
+
+const notConnected = (wrongId: boolean) =>
+  wrongId ? 'Ідентифікатор не схожий на справжній — перевірте його нижче.' : 'Не підключено.'
 
 function served(s: Stat) {
   if (!s.sent && !s.failed) return <p>З сервера ще нічого не надсилалось.</p>
@@ -90,7 +94,11 @@ export function AdTrackingPanel() {
       setAnswer(
         res.blocked
           ? [res.blocked]
-          : [`Meta: ${res.meta ?? '—'}`, `Google Analytics: ${res.ga4 ?? '—'}`],
+          : [
+              `Meta: ${res.meta ?? '—'}`,
+              `TikTok: ${res.tiktok ?? '—'}`,
+              `Google Analytics: ${res.ga4 ?? '—'}`,
+            ],
       )
     } catch {
       setAnswer(['Не вдалося надіслати перевірку.'])
@@ -113,10 +121,10 @@ export function AdTrackingPanel() {
     <div className="ad-panel">
       <p className="ad-panel__intro">
         Пікселі вмикаються лише для відвідувачів, які погодились на cookies («Аналітика» — Google
-        Analytics, «Маркетинг» — Google Ads і Meta). Покупку магазин ще й сам надсилає зі свого
-        сервера, тож рекламні кабінети бачать продажі навіть тоді, коли блокувальник реклами чи iOS
-        не дали пікселю спрацювати. Дублів не буде: Google і Meta зводять подію з браузера й сервера
-        за номером замовлення.
+        Analytics, «Маркетинг» — Google Ads, Meta і TikTok). Покупку магазин ще й сам надсилає зі
+        свого сервера, тож рекламні кабінети бачать продажі навіть тоді, коли блокувальник реклами
+        чи iOS не дали пікселю спрацювати. Дублів не буде: кабінети зводять подію з браузера й
+        сервера за номером замовлення.
       </p>
       <div className="ad-panel__cards">
         <Card title="Google Analytics 4" tone={tone(state.ga4.ready, state.ga4.browser, state.ga4)}>
@@ -125,7 +133,7 @@ export function AdTrackingPanel() {
               ? 'Сайт + покупки з сервера.'
               : state.ga4.browser
                 ? 'Лише на сайті — додайте секрет, щоб покупки йшли й із сервера.'
-                : 'Не підключено.'}
+                : notConnected(state.ga4.wrongId)}
           </p>
           {state.ga4.browser && served(state.ga4)}
         </Card>
@@ -133,7 +141,7 @@ export function AdTrackingPanel() {
           <p>
             {state.googleAds.ready
               ? 'Конверсія «Покупка» з розширеними конверсіями (e-mail і телефон покупця, Google шифрує їх сам).'
-              : 'Не підключено.'}
+              : notConnected(state.googleAds.wrongId)}
           </p>
         </Card>
         <Card
@@ -145,7 +153,7 @@ export function AdTrackingPanel() {
               ? 'Піксель + Conversions API.'
               : state.meta.browser
                 ? 'Лише піксель — додайте маркер Conversions API.'
-                : 'Не підключено.'}
+                : notConnected(state.meta.wrongId)}
           </p>
           {state.meta.test && (
             <p className="ad-panel__err">
@@ -153,6 +161,21 @@ export function AdTrackingPanel() {
             </p>
           )}
           {state.meta.browser && served(state.meta)}
+        </Card>
+        <Card title="TikTok" tone={tone(state.tiktok.ready, state.tiktok.browser, state.tiktok)}>
+          <p>
+            {state.tiktok.ready
+              ? 'Піксель + Events API.'
+              : state.tiktok.browser
+                ? 'Лише піксель — додайте маркер Events API.'
+                : notConnected(state.tiktok.wrongId)}
+          </p>
+          {state.tiktok.test && (
+            <p className="ad-panel__err">
+              Увімкнено код тестових подій — покупки йдуть як тестові.
+            </p>
+          )}
+          {state.tiktok.browser && served(state.tiktok)}
         </Card>
       </div>
       <p className="ad-panel__intro">
@@ -166,7 +189,7 @@ export function AdTrackingPanel() {
       </p>
       <div className="ad-panel__actions">
         <button
-          disabled={busy || (!state.ga4.ready && !state.meta.ready)}
+          disabled={busy || (!state.ga4.ready && !state.meta.ready && !state.tiktok.ready)}
           onClick={test}
           type="button"
         >

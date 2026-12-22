@@ -87,6 +87,7 @@ import * as migration_20261214_103525_search_terms from './20261214_103525_searc
 import * as migration_20261218_203147_media_folders from './20261218_203147_media_folders'
 import * as migration_20261219_120528_chat_reminded_at from './20261219_120528_chat_reminded_at'
 import * as migration_20261219_183457_landing_builder_draft from './20261219_183457_landing_builder_draft'
+import * as migration_20261222_130255_tiktok_ads from './20261222_130255_tiktok_ads'
 
 export const migrations = [
   {
@@ -533,5 +534,10 @@ export const migrations = [
     up: migration_20261219_183457_landing_builder_draft.up,
     down: migration_20261219_183457_landing_builder_draft.down,
     name: '20261219_183457_landing_builder_draft',
+  },
+  {
+    up: migration_20261222_130255_tiktok_ads.up,
+    down: migration_20261222_130255_tiktok_ads.down,
+    name: '20261222_130255_tiktok_ads',
   },
 ]

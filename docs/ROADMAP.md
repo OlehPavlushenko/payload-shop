@@ -263,7 +263,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
 - The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
   this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS). The user wants to test the whole
   marketing loop on it before selling to clients — in this order once demo mode is off:
-  - [ ] Speed first (in progress 2026-12-10): Lighthouse phone 90+ (images via the optimizer ✓, inline CSS ✓, warm-up after
+  - [x] Speed first (2026-12-10 – 2026-12-22): Lighthouse phone 90+ (images via the optimizer ✓, inline CSS ✓, warm-up after
     a deploy ✓, click feedback ✓; client code on demand ✓ (product page JS 248 → 116 KB gz); building on GitHub Actions ✓ 2026-12-11 — compile there,
     `generate` on the VPS with the real DB (deploy/fetch-build.sh; read-only token /etc/shop/github-token in place 2026-12-13:
     a whole update now takes ~65 s instead of 10–15 min; on this VPS run update.sh as shop with RESTART=: and restart `shop` as root)).
@@ -285,7 +285,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     sees — the cards' hover photo, the desktop menu's promo tiles, the footer logo at 828 px: /shop 28 → 15 pictures,
     269 → 112 KB; home 222 → 158 KB. That alone left /shop at 74–91: the kept page still held React's streamed order
     (skeleton, then the catalogue in a hidden block, shown up to 0.3 s after the first paint). lib/settleHtml puts the
-    parts in place when a page is kept: locally 7 of 7 runs 93–96, no jumps (before 81–95). Measure live after the deploy.
+    parts in place when a page is kept: locally 7 of 7 runs 93–96, no jumps (before 81–95). Live after the
+    deploy: /shop 87–93 (5 of 5, was 74–91), category 92–93, home 85–92; no late photo in any run.
     Taps measured 2026-12-20 (smoke build, phone 412, CPU ×4; INP «good» ≤ 200 ms): checkout typing p50 24 ms, menu
     56–72, filter tile 88–112, card «+» / stepper 120–130 — fine. Opening the cart drawer ~290 ms and the filter sheet
     ~300 ms: our components render in ~20–30 ms, the rest is the browser restyling / laying out the page under a Radix
@@ -341,8 +342,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     by the reload loop before the publish.
   - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
   - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
-  - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI. TikTok pixel +
-    Events API is NOT built yet — add it to lib/ads (browser + server purchase) and the ad-tracking global.
+  - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI, TikTok pixel +
+    Events API (built 2026-12-22, tested on a stand-in: the first live test needs the client's keys and test codes).
   - [ ] Analytics: our «Аналітика» against GA4 / ad cabinets (orders, ROAS by channel from orders.ads / utm).
 - [ ] SendPulse SMTP «click tracking» must be OFF (user's account): it rewrote links in our transactional letters to
   http://devtest.sendpulse.net/... (password reset, order, review, reorder links blocked by browsers). Our own letters'
@@ -409,7 +410,7 @@ Prom portal categories.
      блокувальники й iOS»): app «ads», global ad-tracking — GA4, Google Ads (Enhanced Conversions), Meta pixel, an
      optional server GTM; the purchase also goes from the server (GA4 Measurement Protocol, Meta Conversions API,
      deduplicated by the order number), only with the cookie choice; docs/ads-tracking.md. Live test with a client's
-     accounts («є клієнт»). Later if asked: TikTok Events API, Google Ads offline upload via the Ads API.
+     accounts («є клієнт»). TikTok: 2026-12-22. Later if asked: Google Ads offline upload via the Ads API.
      AI features asked together (semantic search, SEO / descriptions in the admin) were already there: lib/ai/search,
      the SEO generator, AiWriters — show them in the sales pitch.
    - [x] **Developer level** (done 2026-12-08: role developer «Розробник» = content + jobs setup / develop; «Додатки» shows
@@ -597,7 +598,14 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **Managers' e-mails** («Оформлення й доставка → Менеджерам»): decided 2026-12-20 (user: «на своє усмотрение»)
   — empty on the demo, Telegram already alerts the managers; the client adds their own (each gets a confirmation letter).
 
-- [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
+- [ ] **BioHarmony launch: what the user decided (2026-12-22).** The domain stays bioharmony.com.ua, the Telegram bot and
+  the mail (shop@ through SendPulse) stay as they are — nothing to replace. The user finds out about the keys and the
+  FOP (WayForPay, Nova Poshta, Checkbox). Merchant and Search Console start after the user's last pass over the products.
+- [ ] **BioHarmony launch: no discounts on CHOICE products** (user 2026-12-22: «запускать скидки для чойса нельзя»; what is on
+  the site now were experiments). Before the launch switch off everything that lowers a price: old prices / «Зі знижкою»,
+  sets and «Купують разом» discounts, promo codes, wheel, popup promise, subscription discount, bonuses, cart goals
+  with a discount. List what is on, agree with the user, then change; check that prices equal the official choice.ua ones.
+- [ ] **Real keys and data**: for another client: own Telegram bot, SMTP, Checkbox; real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
   test data (test data cleared 2026-12-02: `pnpm clean:test`, run it again before going live).
 - [ ] **Postgres option** (`@payloadcms/db-postgres`): SQLite is fine for a small shop (up to ~2–3 thousand

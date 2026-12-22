@@ -213,7 +213,7 @@ export const deliveryTab: Tab = {
       },
     },
     {
-      // App «ads»: the buyer's cookie choice and browser ids until the purchase goes to GA4 / Meta (lib/ads/server)
+      // App «ads»: the buyer's cookie choice and browser ids until the purchase goes to the ad accounts (lib/ads/server)
       name: 'ads',
       type: 'json',
       access: { read: () => false, update: () => false },

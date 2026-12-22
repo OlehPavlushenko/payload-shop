@@ -1,6 +1,7 @@
 // Endpoints of «Реклама й конверсії» (globals/AdTracking), owner / developer only, for the page's panel
 // (components/admin/AdTrackingPanel): GET /api/globals/ad-tracking/state — what was sent and the accounts' state;
-// POST /api/globals/ad-tracking/test — a test purchase to Meta (with the test code) and to GA4's validation server.
+// POST /api/globals/ad-tracking/test — a test purchase to Meta and TikTok (with the test code) and to GA4's validation
+// server.
 // Uses access/roles, lib/api.server, lib/ads/server.
 import type { Endpoint, PayloadRequest } from 'payload'
 

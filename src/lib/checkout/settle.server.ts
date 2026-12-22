@@ -213,7 +213,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   if (status === 'ok' && !paid) {
     void orderPlaced(payload, updated)
     smsOrderPlaced(payload, updated)
-    // The sale to GA4 / Meta from the server (app «ads»)
+    // The sale to GA4 / Meta / TikTok from the server (app «ads»)
     void sendPurchase(payload, updated)
     // The fiscal receipt for the card payment (Checkbox), if switched on
     if (!prepayOrder)

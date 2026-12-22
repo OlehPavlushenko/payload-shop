@@ -1,4 +1,4 @@
-// «Реклама й конверсії» panel (./index.tsx) on Payload's admin tokens: three account cards in a row (one on phones)
+// «Реклама й конверсії» panel (./index.tsx) on Payload's admin tokens: four account cards, two in a row (one on phones)
 // with a status dot and the server's counts, a note on what the server does, «Перевірити» and its answer lines.
 .ad-panel {
   display: grid;
@@ -17,7 +17,7 @@
   }
   &__cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     @media (max-width: 800px) {
       grid-template-columns: 1fr;

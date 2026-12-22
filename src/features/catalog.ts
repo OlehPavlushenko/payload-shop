@@ -73,7 +73,7 @@ export const FEATURES = {
   },
   ads: {
     label: 'Реклама й конверсії',
-    text: 'Google Analytics 4, Google Ads і піксель Meta на сайті, а покупки — ще й прямо з сервера (Conversions API, Measurement Protocol, розширені конверсії, серверний GTM): реклама бачить продажі, навіть коли блокувальник чи iOS ріжуть піксель.',
+    text: 'Google Analytics 4, Google Ads, пікселі Meta й TikTok на сайті, а покупки — ще й прямо з сервера (Conversions API, Events API, Measurement Protocol, розширені конверсії, серверний GTM): реклама бачить продажі, навіть коли блокувальник чи iOS ріжуть піксель.',
     defaultOn: false,
     manage: { href: '/admin/globals/ad-tracking', label: 'Підключити рекламні кабінети' },
     globals: ['ad-tracking'],

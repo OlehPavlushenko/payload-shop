@@ -1,14 +1,17 @@
 'use client'
 // Loads the ad tags after the visitor's cookie choice (components/CookieBanner: «analytics» → GA4, «marketing» →
-// Google Ads and Meta) and again when it changes; nothing loads before a choice. Google's tag uses Consent Mode v2
-// (denied by default, then the choice) and, when the shop has a server GTM, loads from it and sends through it.
-// Meta's PageView follows client-side navigation. Hands the ids and the choice to lib/ads/browser. Renders nothing.
+// Google Ads, Meta and TikTok) and again when it changes; nothing loads before a choice. Google's tag uses Consent
+// Mode v2 (denied by default, then the choice) and, when the shop has a server GTM, loads from it and sends through it.
+// Meta's PageView and TikTok's page() follow client-side navigation. Hands the ids and the choice to lib/ads/browser.
+// Pages whose address carries a private key get no tags; the thank-you page's key is hidden first (lib/ads/privateUrl).
+// Renders nothing.
 // Nothing loads in the admin's page builder frame (utilities/builderFrame).
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { readCookieConsent } from '@/components/CookieBanner'
-import { setAdState, type AdIds } from '@/lib/ads/browser'
+import { adReady, setAdState, type AdIds, type Ttq } from '@/lib/ads/browser'
+import { hideOrderKey, isPrivateUrl } from '@/lib/ads/privateUrl'
 import { inBuilderFrame } from '@/utilities/builderFrame'
 
 function addScript(src: string) {
@@ -19,10 +22,13 @@ function addScript(src: string) {
   document.head.appendChild(s)
 }
 
-function loadGoogle(ids: AdIds, analytics: boolean, marketing: boolean) {
+type Choice = { analytics: boolean; marketing: boolean }
+
+function loadGoogle(ids: AdIds, { analytics, marketing }: Choice, was: Choice) {
   const id = ids.ga4 ?? ids.ads
   if (!id) return
   if (!window.gtag) {
+    if (!analytics && !marketing) return
     window.dataLayer = window.dataLayer ?? []
     window.gtag = function gtag() {
       // gtag.js reads the `arguments` object itself
@@ -47,9 +53,11 @@ function loadGoogle(ids: AdIds, analytics: boolean, marketing: boolean) {
     ad_user_data: m,
     ad_personalization: m,
   })
-  if (ids.ga4 && analytics)
+  // «config» counts a page view: once per account
+  if (ids.ga4 && analytics && !was.analytics)
     window.gtag('config', ids.ga4, { ...(ids.gtm && { server_container_url: ids.gtm }) })
-  if (ids.ads && marketing) window.gtag('config', ids.ads, { allow_enhanced_conversions: true })
+  if (ids.ads && marketing && !was.marketing)
+    window.gtag('config', ids.ads, { allow_enhanced_conversions: true })
 }
 
 function loadMeta(pixel: string) {
@@ -61,6 +69,8 @@ function loadMeta(pixel: string) {
     push: unknown
     loaded: boolean
     version: string
+    disablePushState: boolean
+    allowDuplicatePageViews: boolean
   }
   const n = function fbq(...args: unknown[]) {
     if (n.callMethod) n.callMethod(...args)
@@ -70,15 +80,50 @@ function loadMeta(pixel: string) {
   n.push = n
   n.loaded = true
   n.version = '2.0'
+  // AdPixelsClient reports page changes: Meta's own watch of the history would also report private addresses, and
+  // without it Meta drops every PageView after the first unless told that repeats are meant
+  n.disablePushState = true
+  n.allowDuplicatePageViews = true
   window.fbq = n
   ;(window as unknown as { _fbq?: unknown })._fbq = n
   addScript('https://connect.facebook.net/en_US/fbevents.js')
   n('init', pixel)
 }
 
+function loadTiktok(pixel: string) {
+  if (window.ttq) return window.ttq.grantConsent()
+  // TikTok's own snippet: an array that keeps the calls until events.js loads and replays them
+  type Queue = unknown[] & Record<string, unknown>
+  const q = [] as unknown as Queue
+  const w = window as unknown as Record<string, unknown>
+  w.TiktokAnalyticsObject = 'ttq'
+  const names =
+    'page track identify instances debug on off once ready alias group enableCookie disableCookie holdConsent revokeConsent grantConsent'
+  q.methods = names.split(' ')
+  q.setAndDefer = (to: Queue, name: string) => {
+    to[name] = (...args: unknown[]) => void to.push([name, ...args])
+  }
+  for (const name of names.split(' ')) (q.setAndDefer as (t: Queue, n: string) => void)(q, name)
+  const src = 'https://analytics.tiktok.com/i18n/pixel/events.js'
+  // The library may ask the snippet for one pixel's own queue
+  q.instance = (id: string) => {
+    const own = (q._i as Record<string, Queue>)[id] ?? ([] as unknown as Queue)
+    for (const name of names.split(' ')) (q.setAndDefer as (t: Queue, n: string) => void)(own, name)
+    return own
+  }
+  q._i = { [pixel]: Object.assign([], { _u: src }) }
+  q._t = { [pixel]: Date.now() }
+  q._o = { [pixel]: {} }
+  window.ttq = q as unknown as Ttq
+  addScript(`${src}?sdkid=${encodeURIComponent(pixel)}&lib=ttq`)
+}
+
+type Seen = { path: string; analytics: boolean; marketing: boolean }
+
 export function AdPixelsClient({ ids }: { ids: AdIds }) {
   const pathname = usePathname()
-  const [metaOn, setMetaOn] = useState(false)
+  // What was already done: a refresh of the same page or the same choice again loads and reports nothing twice
+  const seen = useRef<Seen>({ path: '', analytics: false, marketing: false })
 
   useEffect(() => {
     if (inBuilderFrame()) return
@@ -86,26 +131,53 @@ export function AdPixelsClient({ ids }: { ids: AdIds }) {
       const c = readCookieConsent()
       const analytics = !!c?.analytics
       const marketing = !!c?.marketing
-      setAdState(ids, { analytics, marketing })
-      if (!c) return
-      if (analytics || marketing) loadGoogle(ids, analytics, marketing)
-      if (marketing && ids.pixel) {
-        loadMeta(ids.pixel)
-        setMetaOn(true)
-      } else if (window.fbq) {
-        window.fbq('consent', 'revoke')
-        setMetaOn(false)
+      if (analytics || marketing) {
+        const clean = hideOrderKey(location.pathname + location.search)
+        if (clean !== location.pathname + location.search)
+          window.history.replaceState(null, '', clean)
       }
-    }
-    apply()
-    window.addEventListener('cookie-consent', apply)
-    return () => window.removeEventListener('cookie-consent', apply)
-  }, [ids])
+      if (isPrivateUrl(location.href)) return setAdState(null, { analytics, marketing })
+      setAdState(ids, { analytics, marketing })
+      const was = seen.current
+      seen.current = { path: pathname, analytics, marketing }
+      const newPage = was.path !== pathname
 
-  // Meta's PageView on the first load and on every client-side page change (GA4 counts history changes itself)
+      if (was.analytics !== analytics || was.marketing !== marketing)
+        loadGoogle(ids, { analytics, marketing }, was)
+      if (marketing && ids.pixel) {
+        if (!was.marketing) loadMeta(ids.pixel)
+        if (newPage || !was.marketing) window.fbq?.('track', 'PageView')
+      } else if (was.marketing) window.fbq?.('consent', 'revoke')
+      if (marketing && ids.tiktok) {
+        if (!was.marketing) loadTiktok(ids.tiktok)
+        if (newPage || !was.marketing) window.ttq?.page()
+      } else if (was.marketing) window.ttq?.revokeConsent()
+    }
+    // After Next's router has taken over history (its effects run after this one): else it puts the old address back
+    const timer = window.setTimeout(apply)
+    window.addEventListener('cookie-consent', apply)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('cookie-consent', apply)
+    }
+  }, [ids, pathname])
+
+  // Loaded tags watch the address and the clicks themselves: a link to a private page opens as a full load, where no
+  // tag is, and the click is not passed on to them (this listener stands before theirs)
   useEffect(() => {
-    if (metaOn && window.fbq) window.fbq('track', 'PageView')
-  }, [metaOn, pathname])
+    const open = (e: MouseEvent) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !adReady()) return
+      const a = (e.target as Element | null)?.closest?.('a')
+      if (!a || a.target === '_blank' || a.origin !== location.origin || !isPrivateUrl(a.href))
+        return
+      if (!seen.current.analytics && !seen.current.marketing) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      location.assign(a.href)
+    }
+    window.addEventListener('click', open, true)
+    return () => window.removeEventListener('click', open, true)
+  }, [])
 
   return null
 }

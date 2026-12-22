@@ -1,64 +1,67 @@
 // Server-side conversions (app «ads», global ad-tracking): the purchase goes to Google Analytics 4 (Measurement
-// Protocol) and Meta (Conversions API) from the shop's server, so an ad blocker, Safari / iOS limits or a closed
-// tab don't lose it. At checkout adContextOf() keeps what the browser had — the cookie choice, GA's client id, Meta's
+// Protocol), Meta (Conversions API) and TikTok (Events API, ./tiktok.server) from the shop's server, so an ad blocker,
+// Safari / iOS limits or a closed tab don't lose it. At checkout adContextOf() keeps what the browser had — the cookie choice, GA's client id, Meta's
 // _fbp / _fbc, the IP and the browser line — in the order's hidden `ads` field; sendPurchase() runs when the order
 // counts as a sale (cash / transfer: placed; card: paid) and only for what the buyer agreed to (GA4: «analytics»,
-// Meta: «marketing»). Meta dedupes it with the browser pixel's Purchase by event_id «purchase-<number>», GA4 by
-// transaction_id. Each order is sent once (ads.sent); after sending, the IP and browser line are dropped.
-// Contacts go to Meta only hashed (SHA-256). OUTBOUND_OFF=1 blocks the calls (smoke tests). Also adState()
+// Meta, TikTok: «marketing»). These two dedupe it with the pixel's Purchase by event_id «purchase-<number>», GA4 by
+// transaction_id. Each order is sent once (ads.sent), a failed call is
+// tried once more; after sending, the IP and browser line are dropped.
+// Contacts go to Meta and TikTok only hashed (SHA-256). OUTBOUND_OFF=1 blocks the calls (smoke tests). Also adState()
 // for the admin panel and sendTest(). Uses node:crypto and fetch; read by app/(app)/next/checkout and settle.server.
-import { createHash, randomInt } from 'node:crypto'
+import { randomInt } from 'node:crypto'
 import type { Payload } from 'payload'
 
 import { featureOn } from '@/lib/features'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
-import { digits, phone380 } from '@/lib/phone'
+import { oneAtATime } from '@/lib/stock.server'
 import type { Order } from '@/payload-types'
 
-export type AdContext = {
-  consent?: { analytics: boolean; marketing: boolean }
-  gaClientId?: string
-  gaSessionId?: string
-  fbp?: string
-  fbc?: string
-  gclid?: string
-  ip?: string
-  ua?: string
-  page?: string
-  sent?: { ga4?: string; meta?: string }
-}
-
-type Settings = {
-  ga4?: { measurementId?: string | null; apiSecret?: string | null } | null
-  googleAds?: { conversionId?: string | null; purchaseLabel?: string | null } | null
-  meta?: { pixelId?: string | null; accessToken?: string | null; testCode?: string | null } | null
-  serverGtm?: { url?: string | null } | null
-  stats?: Stats | null
-}
-type Stat = { sent: number; failed: number; lastAt?: string; lastError?: string | null }
-type Stats = { ga4?: Stat; meta?: Stat }
+import {
+  clean,
+  itemId,
+  linesOf,
+  phoneDigits,
+  sha,
+  uah,
+  type AdContext,
+  type Settings,
+  type Stats,
+} from './kit.server'
+import { adId } from './ids'
+import { postTiktok, tiktokBody, tiktokReady } from './tiktok.server'
 
 const META_API = 'https://graph.facebook.com/v21.0'
 const GA_API = 'https://www.google-analytics.com'
-
-const clean = (s?: string | null) => (s ?? '').trim()
+const RETRY_MS = 5_000
 
 function cookieMap(header: string | null) {
   const out = new Map<string, string>()
   for (const part of (header ?? '').split(';')) {
     const i = part.indexOf('=')
-    if (i > 0) out.set(part.slice(0, i).trim(), decodeURIComponent(part.slice(i + 1).trim()))
+    if (i <= 0) continue
+    const value = part.slice(i + 1).trim()
+    // Any site script can leave a cookie like «x=100%»: it must not break the order
+    try {
+      out.set(part.slice(0, i).trim(), decodeURIComponent(value))
+    } catch {
+      out.set(part.slice(0, i).trim(), value)
+    }
   }
   return out
 }
+
+/** An ad click's id from the browser (untrusted): only its own characters, no longer than the real ones get. */
+const clickId = (v: unknown) =>
+  typeof v === 'string' && /^[\w.~-]{1,1000}$/.test(v) ? v : undefined
 
 /** What the browser had at checkout, kept on the order until the purchase is sent. `fbclid` from the visit's ad
  * click (lib/attribution) makes _fbc when the pixel's own cookie is missing. */
 export function adContextOf(
   headers: Headers,
-  extra: { fbclid?: string; gclid?: string; page?: string } = {},
+  extra: { fbclid?: unknown; gclid?: unknown; ttclid?: unknown; page?: string } = {},
 ): AdContext {
   const c = cookieMap(headers.get('cookie'))
+  const fbclid = clickId(extra.fbclid)
   const flags = new Map(
     (c.get('cookie_consent') ?? '').split(',').map((p) => p.split(':') as [string, string]),
   )
@@ -66,7 +69,7 @@ export function adContextOf(
   const ga = c.get('_ga')?.split('.').slice(-2).join('.')
   const gs = [...c.entries()].find(([k]) => /^_ga_[A-Z0-9]+$/.test(k))?.[1]
   const session = gs?.match(/^GS1\.\d\.(\d+)/)?.[1] ?? gs?.match(/^GS2\.\d\.s(\d+)/)?.[1]
-  const fbc = c.get('_fbc') ?? (extra.fbclid ? `fb.1.${Date.now()}.${extra.fbclid}` : undefined)
+  const fbc = c.get('_fbc') ?? (fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined)
   const ip =
     (headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ||
     headers.get('x-real-ip') ||
@@ -80,17 +83,15 @@ export function adContextOf(
     gaSessionId: session,
     fbp: c.get('_fbp'),
     fbc,
-    gclid: extra.gclid,
+    ttp: c.get('_ttp'),
+    ttclid: clickId(extra.ttclid) ?? clickId(c.get('ttclid')),
+    gclid: clickId(extra.gclid),
     ip,
     ua: headers.get('user-agent')?.slice(0, 400) ?? undefined,
-    page: extra.page,
+    // Without the query: it may hold a private key (/checkout?resume=…)
+    page: extra.page?.split(/[?#]/)[0],
   }
 }
-
-const sha = (s: string) => createHash('sha256').update(s).digest('hex')
-/** Ukrainian numbers as Meta wants them: digits with the country code (380XXXXXXXXX). */
-/** 380XXXXXXXXX for a Ukrainian number, else the digits as typed (a foreign buyer) */
-const phoneDigits = (p?: string | null) => phone380(p) ?? digits(p)
 
 async function settings(payload: Payload): Promise<Settings> {
   return (await payload.findGlobal({
@@ -99,21 +100,6 @@ async function settings(payload: Payload): Promise<Settings> {
     overrideAccess: true,
   })) as Settings
 }
-
-type Line = {
-  product: number
-  variant: number | null
-  title: string
-  options?: string
-  price: number
-  quantity: number
-  total?: number
-  gift?: boolean
-}
-const linesOf = (order: Order) =>
-  ((order.lines as Line[] | null) ?? []).filter((l) => l && l.quantity > 0)
-const itemId = (l: Line) => (l.variant ? `${l.product}-${l.variant}` : String(l.product))
-const uah = (kop: number) => Math.round(kop) / 100
 
 function metaBody(order: Order, ctx: AdContext, site: string, testCode?: string) {
   const [first, ...rest] = clean(order.contact?.fullName).toLowerCase().split(/\s+/)
@@ -230,29 +216,41 @@ async function postGa(s: Settings, body: unknown, debug = false) {
   return json
 }
 
-const metaReady = (s: Settings) => !!clean(s.meta?.pixelId) && !!clean(s.meta?.accessToken)
-const gaReady = (s: Settings) =>
-  /^G-[A-Z0-9]+$/.test(clean(s.ga4?.measurementId)) && !!clean(s.ga4?.apiSecret)
+const metaReady = (s: Settings) => !!adId('meta', s.meta?.pixelId) && !!clean(s.meta?.accessToken)
+const gaReady = (s: Settings) => !!adId('ga4', s.ga4?.measurementId) && !!clean(s.ga4?.apiSecret)
 
-async function count(payload: Payload, key: keyof Stats, error: string | null) {
-  const s = await settings(payload)
-  const was = s.stats?.[key] ?? { sent: 0, failed: 0 }
-  const now = {
-    sent: was.sent + (error ? 0 : 1),
-    failed: was.failed + (error ? 1 : 0),
-    lastAt: new Date().toISOString(),
-    lastError: error ?? was.lastError ?? null,
+/** One more try a little later: a timeout or a hiccup at their side. A repeat is counted once (event / order id). */
+async function twice(post: () => Promise<unknown>) {
+  try {
+    await post()
+  } catch {
+    await new Promise((r) => setTimeout(r, RETRY_MS))
+    await post()
+  }
+}
+
+/** The panel's counters: one write for an order's accounts, orders one after another (else they lose each other's). */
+async function count(payload: Payload, results: Map<keyof Stats, string | null>) {
+  const stats: Stats = { ...(await settings(payload)).stats }
+  for (const [key, error] of results) {
+    const was = stats[key] ?? { sent: 0, failed: 0 }
+    stats[key] = {
+      sent: was.sent + (error ? 0 : 1),
+      failed: was.failed + (error ? 1 : 0),
+      lastAt: new Date().toISOString(),
+      lastError: error ?? was.lastError ?? null,
+    }
   }
   await payload.updateGlobal({
     slug: 'ad-tracking',
     overrideAccess: true,
-    data: { stats: { ...s.stats, [key]: now } },
+    data: { stats },
     context: { disableRevalidate: true },
   })
 }
 
-/** The order is a sale now (cash / transfer placed, card paid): send it once to GA4 and Meta, as far as the buyer
- * agreed. Never throws; failures are counted on the panel and logged. */
+/** The order is a sale now (cash / transfer placed, card paid): send it once to GA4, Meta and TikTok, as far as the
+ * buyer agreed. Never throws; failures are counted on the panel and logged. */
 export async function sendPurchase(payload: Payload, order: Order): Promise<void> {
   try {
     if (!featureOn('ads')) return
@@ -261,43 +259,51 @@ export async function sendPurchase(payload: Payload, order: Order): Promise<void
     const s = await settings(payload)
     const sent = { ...ctx.sent }
     const { siteUrl } = await import('@/lib/seo')
-    const jobs: Promise<void>[] = []
-    if (ctx.consent.marketing && metaReady(s) && !sent.meta) {
-      jobs.push(
-        (async () => {
-          if (outboundOff()) return logBlocked(`Meta Purchase №${order.orderNumber}`)
-          try {
-            await postMeta(s, metaBody(order, ctx, siteUrl(), clean(s.meta?.testCode) || undefined))
-            sent.meta = new Date().toISOString()
-            await count(payload, 'meta', null)
-          } catch (e) {
-            payload.logger.error(`ads meta №${order.orderNumber}: ${(e as Error).message}`)
-            await count(payload, 'meta', (e as Error).message)
-          }
-        })(),
-      )
-    }
-    if (ctx.consent.analytics && gaReady(s) && !sent.ga4) {
-      jobs.push(
-        (async () => {
-          if (outboundOff()) return logBlocked(`GA4 purchase №${order.orderNumber}`)
-          try {
-            await postGa(s, gaBody(order, ctx))
-            sent.ga4 = new Date().toISOString()
-            await count(payload, 'ga4', null)
-          } catch (e) {
-            payload.logger.error(`ads ga4 №${order.orderNumber}: ${(e as Error).message}`)
-            await count(payload, 'ga4', (e as Error).message)
-          }
-        })(),
-      )
-    }
-    if (!jobs.length) return
-    await Promise.all(jobs)
+    const { marketing, analytics } = ctx.consent
+    const accounts: {
+      key: keyof Stats
+      label: string
+      wanted: boolean
+      post: () => Promise<unknown>
+    }[] = [
+      {
+        key: 'meta',
+        label: 'Meta Purchase',
+        wanted: marketing && metaReady(s),
+        post: () =>
+          postMeta(s, metaBody(order, ctx, siteUrl(), clean(s.meta?.testCode) || undefined)),
+      },
+      {
+        key: 'tiktok',
+        label: 'TikTok Purchase',
+        wanted: marketing && tiktokReady(s),
+        post: () => postTiktok(s, tiktokBody(s, order, ctx, siteUrl())),
+      },
+      {
+        key: 'ga4',
+        label: 'GA4 purchase',
+        wanted: analytics && gaReady(s),
+        post: () => postGa(s, gaBody(order, ctx)),
+      },
+    ]
+    const due = accounts.filter((a) => a.wanted && !sent[a.key])
+    if (!due.length) return
+    const results = new Map<keyof Stats, string | null>()
+    await Promise.all(
+      due.map(async ({ key, label, post }) => {
+        if (outboundOff()) return logBlocked(`${label} №${order.orderNumber}`)
+        try {
+          await twice(post)
+          sent[key] = new Date().toISOString()
+          results.set(key, null)
+        } catch (e) {
+          payload.logger.error(`ads ${key} №${order.orderNumber}: ${(e as Error).message}`)
+          results.set(key, (e as Error).message)
+        }
+      }),
+    )
     // Sent: what identified the browser isn't needed any more
-    const done =
-      (!ctx.consent.marketing || !metaReady(s) || sent.meta) &&
-      (!ctx.consent.analytics || !gaReady(s) || sent.ga4)
+    const done = accounts.every((a) => !a.wanted || sent[a.key])
     const next: AdContext = done ? { consent: ctx.consent, sent } : { ...ctx, sent }
     await payload.update({
       collection: 'orders',
@@ -306,10 +312,16 @@ export async function sendPurchase(payload: Payload, order: Order): Promise<void
       data: { ads: next },
       context: { disableRevalidate: true },
     })
+    // After the order: a failed counter must not make a sent purchase look unsent
+    if (results.size) await oneAtATime(() => count(payload, results))
   } catch (e) {
     payload.logger.error(`ads №${order.orderNumber}: ${(e as Error).message}`)
   }
 }
+
+/** Filled, but the storefront won't load a pixel with it */
+const wrong = (account: Parameters<typeof adId>[0], v?: string | null) =>
+  !!clean(v) && !adId(account, v)
 
 /** The panel: which accounts are filled, what was sent, the server container. */
 export async function adState(payload: Payload) {
@@ -318,23 +330,35 @@ export async function adState(payload: Payload) {
     on: featureOn('ads'),
     ga4: {
       ready: gaReady(s),
-      browser: !!clean(s.ga4?.measurementId),
+      browser: !!adId('ga4', s.ga4?.measurementId),
+      wrongId: wrong('ga4', s.ga4?.measurementId),
       ...(s.stats?.ga4 ?? { sent: 0, failed: 0 }),
     },
     meta: {
       ready: metaReady(s),
-      browser: !!clean(s.meta?.pixelId),
+      browser: !!adId('meta', s.meta?.pixelId),
+      wrongId: wrong('meta', s.meta?.pixelId),
       test: !!clean(s.meta?.testCode),
       ...(s.stats?.meta ?? { sent: 0, failed: 0 }),
     },
-    googleAds: { ready: !!clean(s.googleAds?.conversionId) && !!clean(s.googleAds?.purchaseLabel) },
+    tiktok: {
+      ready: tiktokReady(s),
+      browser: !!adId('tiktok', s.tiktok?.pixelId),
+      wrongId: wrong('tiktok', s.tiktok?.pixelId),
+      test: !!clean(s.tiktok?.testCode),
+      ...(s.stats?.tiktok ?? { sent: 0, failed: 0 }),
+    },
+    googleAds: {
+      ready: !!adId('ads', s.googleAds?.conversionId) && !!clean(s.googleAds?.purchaseLabel),
+      wrongId: wrong('ads', s.googleAds?.conversionId),
+    },
     serverGtm: clean(s.serverGtm?.url) || null,
     outboundOff: outboundOff(),
   }
 }
 
-/** «Перевірити»: a made-up purchase to Meta (only with the test code, so real stats stay clean) and to GA4's
- * validation server (it checks the request and records nothing). */
+/** «Перевірити»: a made-up purchase to Meta and TikTok (only with the test code, so real stats stay clean) and to
+ * GA4's validation server (it checks the request and records nothing). */
 export async function sendTest(payload: Payload) {
   const s = await settings(payload)
   const { siteUrl } = await import('@/lib/seo')
@@ -364,6 +388,14 @@ export async function sendTest(payload: Payload) {
         (e: Error) => e.message,
       )
   } else out.meta = 'Не заповнено піксель і маркер.'
+  if (!tiktokReady(s)) out.tiktok = 'Не заповнено піксель і маркер.'
+  else if (!clean(s.tiktok?.testCode))
+    out.tiktok = 'Заповніть «Код тестових подій», щоб перевірка не потрапила в справжню статистику.'
+  else
+    out.tiktok = await postTiktok(s, tiktokBody(s, order, ctx, siteUrl())).then(
+      () => 'Подію прийнято — дивіться «Test Events» в TikTok Events Manager.',
+      (e: Error) => e.message,
+    )
   if (gaReady(s))
     out.ga4 = await postGa(s, gaBody(order, ctx), true).then(
       () => 'Запит правильний — Google прийме покупки.',
