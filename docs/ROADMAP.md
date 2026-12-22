@@ -448,14 +448,8 @@ Prom portal categories.
   closest to the question (lib/ai/catalogueRank: words in the title, sections, purpose, description; quiz filter values;
   «до 1000 грн»), then the best rated of every section and the list of sections. ~0.3 s at 10 000 products (first ~1 s).
   Left if a big client needs it: a question in words the shop never uses («млявість») gets only the best of each section.
-- [ ] **Subscriptions: research before going further** (backlog, user 2026-12-10: «проаналізувати, як правильно
-  налаштовувати, як використовують інші магазини зі схожою тематикою, як інший товар налаштовувати з підпискою, періоди
-  налаштовувати окремо?»). Questions: how supplement / cosmetics DTC shops (UA + abroad) set subscriptions up — which
-  products, intervals per product or per category, discount size vs the volume discount (today they don't add up, so
-  «Раз на 90 днів · 3 уп.» costs the same as the one-off 90-day course — decide: stack, a bigger subscription percent,
-  or a subscription-only gift), first-order incentive, skip / pause rules; where the periods are set (shop default,
-  category, product) and how a manager sets up a new product in 1 minute. Output: a short report + a proposal before
-  any code.
+- [x] 2026-12-22 **Subscriptions: research** → docs/subscriptions.md «Research 2026-12-22»: periods come from the product's supply
+  (built), the bigger discount wins, no first-order percent; no code needed now.
 - [ ] **Subscriptions v2 («Підписка», an app)** (user 2026-12-09: «плагін підписок… як автоматом знімати гроші й
   відправляти товар»; design: docs/subscriptions.md). Our own scheduler + WayForPay token CHARGE (variable amount, no
   CVV/3DS), retries +1/+3/+7 then pause; COD = an order to confirm 3 days before. Buy box «Разова / Підписка −10 %»,
@@ -530,7 +524,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   to 5% of an order, for registered buyers; codes REPEAT and PHOTO stay, all the other codes and automatic discounts off;
   sprouted grains ×3 = 1399 ← 1407 (3 × the official 469; the ×6 / ×9 / ×12 drafts the same way); no old prices on the
   Start Boxes (not on choice.ua, nothing to compare with). Set builders without a discount (live, no
-  percents or free gift). Left for the launch: the Start Box prices (the user knows the official ones), and
+  percents or free gift). **Found 2026-12-22, waits for the user's yes:** subscriptions on live still give 10% on 7 products
+  (the empty setting = 10%) → type 0. Left for the launch: the Start Box prices (the user knows the official ones), and
   whether 3% / 1% / the 5% and 10% of REPEAT / PHOTO are fine with CHOICE for real sales.
 - [ ] **Real keys and data**: for another client: own Telegram bot, SMTP, Checkbox; real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
@@ -569,7 +564,7 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **Run the launch-check agent** on the client's VPS before buyers come (.claude/agents/launch-check.md). On the
   demo (2026-12-09) it lists what a real launch must replace: WayForPay test merchant, demo bank requisites and the
   «Демо-магазин» checkout notice, demo legal pages (offer without the seller's details), managers not notified of orders,
-  83 demo reviews (57 «Перевірений покупець» with no orders), demo users incl. the owner, a weak PAYLOAD_SECRET, localhost
+  83 demo reviews (57 «Перевірений покупець» with no orders), demo users incl. the owner, a weak PAYLOAD_SECRET (✓ live is random, checked 2026-12-22), localhost
   addresses, «Demo» in the shop name, DEMO10 and wheel test codes, stock 100 placeholders, test Checkbox licence, SMS on
   without a key, SMTP_FROM on gmail, no Turnstile, a Telegram bot shared with another project, STRIPE_* / TWITTER_* in .env.
 

@@ -44,6 +44,47 @@ Why this suits v1:
 - every charge is confirmed by the buyer, which is the simplest consent;
 - fewer parcels refused at the branch.
 
+## Research 2026-12-22: how others set subscriptions up, and what we do
+
+Sources are shop pages and vendor blogs found by web search (search summaries, pages not read in full): a direction, not
+exact numbers.
+
+| Who | Intervals | Discount |
+|---|---|---|
+| Instytutum (UA skincare) | 30 / 60 / 90 days | 20 / 15 / 10%, low-price line 10%; less while a general sale runs |
+| Liki24 (UA pharmacy, vitamins) | every 1–4 months | up to 10% |
+| Synergy Company (supplements) | 30 / 45 / 60 / 90 | 15% |
+| Seeking Health (supplements) | 30 / 60 / 90 | not checked |
+| Pure Encapsulations | not checked | 10% |
+| Res-Q (supplements) | 90 days for the 3-pack | 25% usual, 40% on 3-packs |
+
+Churn: 5–9% a month for supplements by different sources, 20–30% of subscribers leave in the first months; skip and pause
+are said to keep people (vendor data).
+
+**Answers to the questions of 2026-12-10**
+
+1. **Which products:** what runs out and is taken all the time (supplements, collagen, omega, household refills). Not for
+   sets, one-off courses and gifts. Ours: «Лише позначені в товарі» — keep.
+2. **Where the periods come from:** the product, not the shop. A pack for 15 days → every 15 / 30 / 45 days with 1 / 2 / 3
+   packs. Built (subPlans). The shop's 30 / 45 / 60 is only for products without a supply.
+3. **A new product in a minute:** fill «Одна упаковка на, днів» and choose «Дозволити». Nothing else.
+4. **The discount against the volume discount:** they don't add up, the bigger wins. Keep: two discounts at once are hard to
+   explain and eat the margin. When a shop has both, the subscription percent must be at least the 3-pack percent, else
+   subscribing saves nothing.
+5. **First order:** no extra percent (people subscribe for it and leave). A small gift with the 2nd or 3rd delivery is better;
+   build it only when a client asks.
+6. **Skip / move / pause / cancel:** built, every delivery is confirmed by the buyer.
+
+**CHOICE products can't be discounted (user 2026-12-22).** There a subscription sells convenience: 0%, a reminder in time,
+free cancelling. An empty «Знижка за підписку» means 10%, so 0 has to be typed.
+
+**No code is needed now.** v2 (auto-charge) waits for WayForPay to switch tokens on for the merchant.
+
+Sources: [Instytutum](https://instytutum.ua/uk/auto-replenishment/), [Liki24](https://liki24.com/about/autoship-and-save/),
+[Synergy](https://thesynergycompany.com/pages/subscribe-save), [Seeking Health](https://www.seekinghealth.com/pages/subscribe-and-save),
+[Pure Encapsulations](https://pureforyou.com/pages/personalized-supplement-subscription), [Res-Q](https://www.res-q.com/auto-shipping.html),
+[churn, eightx](https://eightx.co/blog/supplement-subscription-churn-rate-benchmark).
+
 ## How it works with auto-charge (v2, after WayForPay enables tokens)
 
 1. **Signing up.** The buyer picks «Підписка −10 % · кожні 30 днів» on the product page and pays the first order
