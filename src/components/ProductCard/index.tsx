@@ -151,11 +151,12 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
               src={first.url!}
             />
           )}
+          {/* The second photo shows on hover: without a mouse it isn't laid out, so a phone never downloads it */}
           {second && (
             <Image
               alt=""
               aria-hidden
-              className="object-cover opacity-0 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
+              className="hidden object-cover opacity-0 [@media(hover:hover)]:block transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
               fill
               sizes={sizes ?? '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw'}
               src={second.url!}

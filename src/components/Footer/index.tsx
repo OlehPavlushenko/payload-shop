@@ -95,9 +95,10 @@ export async function Footer() {
                     <Image
                       alt={logo.alt || siteName}
                       className="h-12 w-auto"
-                      height={logo.height}
+                      // Its size on the page (48 px high), so the copy fits it and not the upload's own width
+                      height={48}
                       src={logo.url}
-                      width={logo.width}
+                      width={Math.round((logo.width / logo.height) * 48)}
                     />
                   ) : (
                     <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>

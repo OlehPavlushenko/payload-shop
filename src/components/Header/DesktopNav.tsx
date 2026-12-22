@@ -121,7 +121,8 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
                   <img
                     alt=""
                     className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/promo:scale-105"
-                    loading="eager"
+                    // Lazy: a phone (the row is display: none) skips it; a desktop loads it before the panel opens
+                    loading="lazy"
                     src={sizedImage(promoImage.url, 640)}
                   />
                 )}
