@@ -345,7 +345,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI, TikTok pixel +
     Events API (built 2026-12-22, tested on a stand-in: the first live test needs the client's keys and test codes).
   - [ ] Analytics: our «Аналітика» against GA4 / ad cabinets (orders, ROAS by channel from orders.ads / utm).
-- [ ] SendPulse SMTP «click tracking» must be OFF (user's account): it rewrote links in our transactional letters to
+- [x] SendPulse SMTP «click tracking» is OFF (the user switched it off 2026-12-22 and says letters arrive; the links in a new
+  letter were not looked at by us). It used to rewrite links in our transactional letters to
   http://devtest.sendpulse.net/... (password reset, order, review, reorder links blocked by browsers). Our own letters'
   links carry utm and «Аналітика → Повернення покупців» counts what they bring back. Campaign stats (sent / opened /
   clicked per newsletter) in our admin through the SendPulse API — idea (user 2026-12-10), when SENDPULSE keys are on the server.
