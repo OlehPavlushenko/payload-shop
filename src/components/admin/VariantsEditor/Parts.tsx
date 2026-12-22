@@ -189,7 +189,7 @@ export function VariantsTable({
   )
 }
 
-export type Fill = { price: string; compareAt: string; inventory: string }
+type Fill = { price: string; compareAt: string; inventory: string }
 
 /** «Для всіх: ціна · стара ціна · залишок → Застосувати до всіх». */
 export function FillRow({

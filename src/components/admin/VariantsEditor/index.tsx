@@ -165,6 +165,8 @@ export const VariantsEditor: React.FC = () => {
   const dups = duplicateSkus(rows.map((v) => cell(v).sku))
   const anyOld = rows.some((v) => !!cell(v).compareAt)
   const emptySku = rows.some((v) => !cell(v).sku.trim())
+  // New combinations left off sale aren't stored (variantsEndpoint skips them): say so before the save
+  const newOff = rows.filter((v) => !(keyOf(v) in bases) && !cell(v).active).length
 
   /** «Застосувати до всіх»: each typed field fills its column; nothing typed → the cursor goes to the price */
   const applyFill = () => {
@@ -367,6 +369,8 @@ export const VariantsEditor: React.FC = () => {
               `${emptyOnSale} у продажу із залишком 0 — на сайті «Немає в наявності». `}
             {lowOld > 0 &&
               `${lowOld} зі старою ціною не вищою за ціну — закресленої ціни там не буде. `}
+            {newOff > 0 &&
+              `${newOff} нових без «Продається» не збережуться — позначте ті, що продаєте. `}
             {dups.size > 0 && (
               <b className="variants-editor__error">
                 Однакові артикули ({[...dups].join(', ')}) — зробіть їх різними.{' '}

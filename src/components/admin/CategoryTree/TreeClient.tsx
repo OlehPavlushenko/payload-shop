@@ -76,6 +76,12 @@ export function TreeClient({
   const hit = (n: CatNode) =>
     !needle || n.title.toLowerCase().includes(needle) || n.slug.includes(needle)
   const canDrag = canEdit && !needle
+  // A search that finds nothing in the open tab says so (an empty page read as broken)
+  const found =
+    !needle ||
+    (tab === 'catalog'
+      ? sections.some((s) => hit(s) || kids(s.id).some(hit)) || orphans.some(hit)
+      : (tab === 'brands' ? brands : sets).some(hit))
 
   const switchTab = (t: Tab) => {
     setTab(t)
@@ -369,6 +375,8 @@ export function TreeClient({
           )}
         </>
       )}
+
+      {!found && <p className="orders-list__empty">Нічого не знайдено.</p>}
 
       {tab === 'brands' && <BrandsTab brands={brands.filter(hit)} />}
 

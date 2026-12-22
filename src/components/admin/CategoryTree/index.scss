@@ -233,7 +233,8 @@
     &__row,
     &__row:not([draggable='true']),
     .is-flat > &__row {
-      grid-template-columns: 36px auto minmax(0, 1fr) auto;
+      // The count never narrower than its longest piece: at 360 px it wraps under itself, never over the badge
+      grid-template-columns: 36px auto minmax(min-content, 1fr) auto;
       grid-template-areas: 'pic title title site' 'pic info count arrows';
       row-gap: 4px;
       padding: 10px 12px;
@@ -260,7 +261,20 @@
         grid-area: count;
         justify-self: end;
         text-align: right;
+        // Breaks only between «23 товари» and «· на сайті 22» (each kept whole), never over the badge
         white-space: normal;
+        small {
+          white-space: nowrap;
+        }
+      }
+    }
+    // A section's wide «У верхньому меню» badge leaves no room: its count goes on a line of its own
+    &__row.cat-tree__row--section,
+    &__row.cat-tree__row--section:not([draggable='true']) {
+      grid-template-areas: 'pic title title site' 'pic info info arrows' 'pic count count count';
+      > .cat-tree__count {
+        justify-self: start;
+        text-align: left;
       }
     }
     .cat-tree__kids:not(.is-flat) > .cat-tree__row {

@@ -5,6 +5,7 @@
 // /api/discounts/:id/codes (lib/discounts/adminEndpoints). Uses @payloadcms/ui (useDocumentInfo, useFormFields, toast).
 'use client'
 
+import { pluralUk } from '@/lib/plural'
 import { toast, useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useState } from 'react'
 
@@ -57,7 +58,7 @@ export const CodesPanel: React.FC = () => {
       })
       const d = await r.json()
       if (!r.ok) throw new Error(d.message || 'Не вдалося створити коди')
-      toast.success(`Створено ${d.created} кодів`)
+      toast.success(`Створено ${d.created} ${pluralUk(d.created, ['код', 'коди', 'кодів'])}`)
       load()
     } catch (e) {
       toast.error((e as Error).message)

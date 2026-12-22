@@ -329,6 +329,11 @@ export default buildConfig({
           charactersTooMany: ', на {{characters}} задовго',
           charactersLeftOver: ', у межах',
         },
+        error: {
+          // «Наступне поле невірне: Відсоток» read as an accusation; the field's own message says what to write
+          followingFieldsInvalid_one: 'Заповніть поле:',
+          followingFieldsInvalid_other: 'Заповніть поля',
+        },
         general: {
           // Payload's «Ви бажаєте видалити {{label}} …» needs the label in the accusative; this form fits any label
           aboutToDelete: '{{label}} «<1>{{title}}</1>» буде видалено. Продовжити?',

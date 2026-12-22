@@ -1,6 +1,6 @@
 // Shared pieces of «Навчання помічника»: a knowledge entry, a 👎 answer, a product, the editor's draft, a Kyiv
 // date-time and «[Назва](/products/slug)» links as the chat window shows them. Used by ./Board and ./Knowledge.
-import { KYIV_TZ } from '@/lib/dates'
+import { kyivTime } from '@/lib/admin/format'
 import React from 'react'
 
 export type Entry = {
@@ -33,14 +33,7 @@ export type Draft = {
   source: string
 }
 
-export const when = (iso: string) =>
-  new Date(iso).toLocaleString('uk-UA', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: KYIV_TZ,
-  })
+export const when = (iso: string) => kyivTime(iso, 'long')
 
 /** «[Назва](/products/slug)» → a link to the storefront, as the chat window shows it. */
 export function withLinks(text: string): React.ReactNode {

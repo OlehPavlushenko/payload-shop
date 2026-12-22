@@ -16,6 +16,7 @@ import {
 } from '@/lib/checkout/contactLog'
 import { kyivTime } from '@/lib/admin/format'
 import { tryApi } from '@/utilities/api'
+import { useMediaQuery } from '@/utilities/useBrowser'
 
 export type Props = {
   kind: 'draft' | 'order'
@@ -33,7 +34,7 @@ export type Props = {
 }
 
 const SHOP = 'BioHarmony'
-const when = (s: string) => kyivTime(s)
+const when = (s: string) => kyivTime(s, 'long')
 const soon = (h: number) => new Date(Date.now() + h * 36e5)
 const tomorrow10 = () => {
   const d = new Date()
@@ -79,7 +80,8 @@ export function ContactDialog({
   onSaved: () => void
 }) {
   const digits = p.phone.replace(/\D/g, '')
-  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+  // Known only in the browser: false on the server and in hydration, then the real answer (no React #418)
+  const touch = useMediaQuery('(pointer: coarse)')
   const first = p.firstName
   const firstItem = p.items.split(', ')[0]?.replace(/ × \d+$/, '')
   const message =

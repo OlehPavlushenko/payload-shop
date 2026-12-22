@@ -10,7 +10,7 @@ import type { CatNode } from '@/lib/categories/tree.server'
 
 export const EDIT = (id: number) => `/admin/collections/categories/${id}`
 
-export const goods = (n: number) => `${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}`
+export const goods = (n: number) => `${n}\u00a0${pluralUk(n, ['товар', 'товари', 'товарів'])}`
 
 export function Thumb({ n, logo = false }: { n: CatNode; logo?: boolean }) {
   return n.image ? (
@@ -37,7 +37,12 @@ export function Count({ n }: { n: CatNode }) {
       }
     >
       {goods(n.products)}
-      {n.live !== n.products && <small> · на сайті {n.live}</small>}
+      {n.live !== n.products && (
+        <>
+          {' '}
+          <small>· на сайті {n.live}</small>
+        </>
+      )}
     </span>
   )
 }

@@ -3,11 +3,23 @@
 // who may use it, what it combines with. Shown per template through ./template `is`; amounts via plugin-ecommerce
 // amountField in UAH. Used by ./index.
 import { amountField } from '@payloadcms/plugin-ecommerce'
-import type { Field } from 'payload'
+import type { Field, NumberField } from 'payload'
 
 import { normalizeCode } from '@/lib/discount'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { BENEFITS, is, SCOPED, templateOf } from './template'
+
+/** A sum in UAH (kopecks stored, the plugin's amountField) typed as «50», not the plugin's «₴ 50.00». */
+const money = (name: string, label: string, admin: NumberField['admin']) =>
+  amountField({
+    currenciesConfig,
+    currency: UAH,
+    overrides: {
+      name,
+      label,
+      admin: { ...admin, components: { Field: '@/components/admin/HryvniaField#HryvniaField' } },
+    },
+  })
 
 export const discountFields: Field[] = [
   {
@@ -243,39 +255,16 @@ export const discountFields: Field[] = [
       },
     ],
   },
-  amountField({
-    currenciesConfig,
-    currency: UAH,
-    overrides: {
-      name: 'amount',
-      label: 'Сума знижки',
-      admin: {
-        condition: (data) =>
-          is('products', 'order')(data) &&
-          (data?.type === 'fixed' || data?.type === 'fixedPerItem'),
-      },
-    },
+  money('amount', 'Сума знижки', {
+    condition: (data) =>
+      is('products', 'order')(data) && (data?.type === 'fixed' || data?.type === 'fixedPerItem'),
   }),
-  amountField({
-    currenciesConfig,
-    currency: UAH,
-    overrides: {
-      name: 'fixedPrice',
-      label: 'Ціна за одиницю',
-      admin: { condition: (data) => is('products')(data) && data?.type === 'fixedPrice' },
-    },
+  money('fixedPrice', 'Ціна за одиницю', {
+    condition: (data) => is('products')(data) && data?.type === 'fixedPrice',
   }),
-  amountField({
-    currenciesConfig,
-    currency: UAH,
-    overrides: {
-      name: 'minSubtotal',
-      label: 'Мінімальна сума',
-      admin: {
-        description:
-          'Знижка спрацює, коли в кошику товарів, на які вона діє, на цю суму або більше. Для знижки на замовлення й доставку — вже з урахуванням інших знижок.',
-      },
-    },
+  money('minSubtotal', 'Мінімальна сума', {
+    description:
+      'Знижка спрацює, коли в кошику товарів, на які вона діє, на цю суму або більше. Для знижки на замовлення й доставку — вже з урахуванням інших знижок.',
   }),
   {
     name: 'minQuantity',

@@ -220,7 +220,7 @@ export const CheckPanel: React.FC = () => {
           </ul>
         )}
         <button
-          className="btn btn--style-primary btn--size-small"
+          className={`btn btn--style-primary btn--size-small${busy || !lines.length ? ' btn--disabled' : ''}`}
           disabled={busy || !lines.length}
           onClick={run}
           type="button"
