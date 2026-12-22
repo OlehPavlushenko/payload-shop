@@ -267,7 +267,7 @@
 - «Зауваження» (2026-12-08): role tester «Тестувальник» (job remarks = every staff role; a tester's /admin → /admin/remarks).
   Collection remarks (text, status new/progress/fixed/wontfix, path, pin json = CSS path + fx/fy in the element + page
   point, screen, device, authorName, replies; author / reply names set in its hook; Telegram alert on create). Storefront:
-  components/Remarks (gate: staff only, not in frames; ./Layer is its own chunk: right-edge tab, picker, pins, ?remark=<id>),
+  components/Remarks (gate: staff only, not in frames; ./Layer is its own chunk: right-edge tab, below 1024 px a slim one in the left margin so prices stay visible (2026-12-22), picker, pins, ?remark=<id>),
   REST /api/remarks. Admin: components/admin/Remarks (tabs, cards, status, replies), menu badge = new ones.
 - Chat assistant training (2026-12-09): collection chat-knowledge «База знань» (question → answer, product, active,
   source) read FIRST by lib/chat/ai.server (all entries up to 80, else word-stem matches pickKnowledge; the answer

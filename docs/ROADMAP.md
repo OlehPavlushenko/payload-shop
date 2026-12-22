@@ -105,7 +105,7 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   a pick; phones: a chosen quick chip runs off the edge and duplicates «Ви обрали»; 360 «Для чого» tiles cramped;
   chips / «Скинути все» h-8, «Фільтри» h-9 (< 40 px); no «N товарів» on 360–402; double focus ring in the list
   search; chip case «до 500 ₴» vs «Від 4★».
-- [ ] Before launch: REMARKS_PUBLIC off (the «Зауваження» tab covers content for every visitor on the demo).
+- [ ] Before launch: REMARKS_PUBLIC off (✓ 2026-12-22 on phones and tablets the tab is slim, in the left margin: covers nothing).
 
 **Admin UX and page builder (user 2026-12-16: «юі експіріенс адмінки печальний… готові рішення… білдер окремо»).**
 Audit docs/admin-pass/9-ux-audit.md (top 10, builder, 14 quick wins), research docs/admin-ux-research.md (Payload 3

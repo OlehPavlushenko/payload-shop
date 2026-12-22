@@ -5,7 +5,7 @@
 // (POST /api/remarks, collections/Remarks). Numbered pins mark the open remarks on the page (fixed ones on request);
 // a pin opens the remark: text, replies, a reply box and the status buttons (PATCH /api/remarks/:id). ?remark=<id>
 // (the Telegram alert and the admin page link here) opens the panel with that remark shown. Used on the storefront
-// (./index) and in the admin (./Admin, with compactTab). `guest`: a visitor on a demo with REMARKS_PUBLIC (./index) —
+// (./index) and in the admin (./Admin). `guest`: a visitor on a demo with REMARKS_PUBLIC (./index) —
 // may add remarks and read them, but sees no status buttons, reply box or admin link (those stay with the team).
 // While a native modal <dialog> is open (the promo popup, the wheel, stories) the page outside it is inert, so the
 // layer moves into that dialog (useModalHost) and comes back to <body> when it closes.
@@ -26,13 +26,10 @@ import { UI, useModalHost, toneOf, when, type Place, pinPoint, type Draft } from
 import { Composer, RemarkCard } from './RemarkCard'
 import { useKeepFocus, usePicker, useRemarkList, useTucked } from './useLayer'
 
-/** `compactTab`: below 1024 px the tab is a slim translucent tab on the left edge, in the page's side margin (the admin
- * keeps controls on the right edge; a round corner button covered first-screen content on phones). */
-export function RemarksLayer({
-  compactTab = false,
-  guest = false,
-}: { compactTab?: boolean; guest?: boolean } = {}) {
-  const tucked = useTucked(compactTab)
+/** Below 1024 px the tab is a slim translucent one on the left edge, in the page's side margin: the wide tab on the right
+ * covered the prices of the product page on phones, and the admin keeps controls on that edge. */
+export function RemarksLayer({ guest = false }: { guest?: boolean } = {}) {
+  const tucked = useTucked()
   const pathname = usePathname()
   const params = useSearchParams()
   const wanted = Number(params.get('remark')) || null
@@ -136,13 +133,10 @@ export function RemarksLayer({
       onPointerDown={(e) => e.nativeEvent.stopImmediatePropagation()}
       style={{ pointerEvents: 'auto' }}
     >
-      {/* The tab on the right edge: always there for the team, with the count of open remarks of this page */}
+      {/* The tab on the right edge (from 1024 px): always there for the team, with the count of open remarks of this page */}
       {!open && !picking && !draft && (
         <button
-          className={cn(
-            'fixed top-1/2 right-0 z-75 flex -translate-y-1/2 items-center gap-1.5 rounded-l-[10px] bg-[#1c2a1d] px-2 py-3 text-xs font-semibold text-white shadow-lg [writing-mode:vertical-rl] hover:bg-black',
-            compactTab && 'max-lg:hidden',
-          )}
+          className="fixed top-1/2 right-0 z-75 flex -translate-y-1/2 items-center gap-1.5 rounded-l-[10px] bg-[#1c2a1d] px-2 py-3 text-xs font-semibold text-white shadow-lg [writing-mode:vertical-rl] hover:bg-black max-lg:hidden"
           onClick={() => setOpen(true)}
           type="button"
         >
@@ -150,11 +144,11 @@ export function RemarksLayer({
           Зауваження{openCount ? ` · ${openCount}` : ''}
         </button>
       )}
-      {compactTab && !open && !picking && !draft && (
+      {!open && !picking && !draft && (
         <button
           aria-label={`Зауваження${openCount ? ` (відкритих: ${openCount})` : ''}`}
           className={cn(
-            // 14 px to see (inside the admin's 16 px gutter), a 32 × 56 px place to tap (::before, in the side margin); a light edge, lighter in the dark theme
+            // 14 px to see (inside the page's 16 px margin), a 32 × 56 px place to tap (::before, in the side margin); a light edge, lighter in the dark theme
             "fixed top-[58%] left-0 z-75 grid h-12 w-3.5 place-items-center rounded-r-[10px] border border-l-0 border-white/40 bg-[#1c2a1d]/75 text-white shadow-md transition-transform duration-200 before:absolute before:-inset-y-1 before:left-0 before:-right-4.5 before:content-[''] hover:bg-black lg:hidden [[data-theme=dark]_&]:bg-[#5b7a5d]/90",
             tucked && '-translate-x-full',
           )}
