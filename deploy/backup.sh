@@ -8,6 +8,8 @@
 # Needs: sqlite3, tar. Settings: APP_DIR (the shop folder), BACKUP_DIR, KEEP (days), KEEP_LAST (copies).
 # Test: tests/int/backup.int.spec.ts.
 set -euo pipefail
+# Buyers' names, phones and orders: only the shop's own user may read the copies
+umask 077
 
 APP_DIR="${APP_DIR:-/srv/shop}"
 BACKUP_DIR="${BACKUP_DIR:-/srv/backups}"

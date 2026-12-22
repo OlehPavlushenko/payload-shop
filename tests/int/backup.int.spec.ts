@@ -2,7 +2,15 @@
 // foreign folders are never deleted, and that a damaged or half-made copy fails loudly and removes nothing.
 // Runs the real script in bash on a temporary folder; sqlite3 is a stand-in (a copy; «damaged» if the file says BAD).
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -59,6 +67,14 @@ afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 // Each run starts a few dozen small processes: slow on Windows beside the other tests
 describe.skipIf(windows && !existsSync(bash))('deploy/backup.sh', { timeout: 30_000 }, () => {
+  // Windows has no owner / group / others bits: checked in CI (Linux)
+  it.skipIf(windows)('keeps the copy readable by the shop user only', () => {
+    expect(run().status).toBe(0)
+    const dir = at('backups', copies()[0]!)
+    for (const p of [dir, path.join(dir, 'shop.db'), path.join(dir, 'media.tar.gz')])
+      expect(statSync(p).mode & 0o077).toBe(0)
+  })
+
   it('makes a whole copy and names it on the last line (update.sh shows it)', () => {
     const r = run()
     expect(r.stderr).toBe('')

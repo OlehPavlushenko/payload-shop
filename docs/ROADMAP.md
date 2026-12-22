@@ -515,7 +515,8 @@ Do NOT start these before the user names a real client. Then go through them in 
     they feed Google's aggregateRating) and /reviews-about-us; whether the promises hold (answer in 15 min, sent the same day).
   - Ours, before the keys: full text of the offer and the privacy policy: ✓ 2026-12-22 written as templates
     (docs/legal, scripts/legal-pages.ts), left: the FOP data, a lawyer's look, publish;
-    «Кожне нове замовлення» to Telegram on; backup files 644 → 600. (Done 2026-12-22: the setup checklist
+    ✓ 2026-12-22 (user: yes) on live «Кожне нове замовлення» to
+    Telegram is on and the backup files are private (deploy/backup.sh umask 077). The 83 demo reviews stay for now (user). (Done 2026-12-22: the setup checklist
     notices test WayForPay / Checkbox keys, a stub offer or privacy policy and demo reviews.)
   - On the launch day, in this order: .env keys → backup → `pnpm clean:test` (it sets stock to 100) → real stock → «демо» words
     (checkout notice, header announcement, /return-policy, home title, COMPANY_NAME) → demo mode and REMARKS_PUBLIC off → one real
