@@ -235,6 +235,26 @@ describe('splitDiscounts', () => {
     ])
   })
 
+  it('a line in a discounted set and in a plain one keeps the discounted set, so an edit keeps the discount', async () => {
+    const lines = [line(1, 50000), line(2, 50000), line(3, 50000)]
+    const free = { discounts: [], total: 50000 }
+    const r = {
+      lines: [1, 2, 3].map((product) => ({ product, variant: null, ...free })),
+      sets: [
+        { claim: 1, title: 'Купують разом', percent: 3, lines: [{ index: 0 }, { index: 1 }] },
+        { claim: 0, title: 'Детокс', percent: 0, lines: [{ index: 0 }, { index: 2 }] },
+      ],
+    }
+    await splitDiscounts(fakePayload(catalogue()), lines, [], r as never)
+    expect(lines.map((l) => l.set?.key)).toEqual([1, 1, 0])
+    tagSets(lines, [
+      { slug: 'detox', products: [1, 3] },
+      { slug: 'together-1', products: [1, 2] },
+    ])
+    expect(lines[0].set?.claim).toEqual({ slug: 'together-1', products: [1, 2] })
+    expect(lines[2].set?.claim).toEqual({ slug: 'detox', products: [1, 3] })
+  })
+
   it('gives the gift without taking stock below zero', async () => {
     const lines = [line(5, 3000)]
     const stock: StockLine[] = [{ collection: 'products', id: 5, qty: 1 }]

@@ -124,9 +124,20 @@ export type LineProps = {
   priced?: CartPrice['lines'][number]
   /** Units of this line shown in a set card (./CartSets): the line shows only the rest. */
   inSets?: number
+  /** What those units cost on the set cards (kopecks), taken out of the line's total. */
+  inSetsTotal?: number
 }
 
-export function CartLine({ item, product, variant, price, old, priced, inSets = 0 }: LineProps) {
+export function CartLine({
+  item,
+  product,
+  variant,
+  price,
+  old,
+  priced,
+  inSets = 0,
+  inSetsTotal = 0,
+}: LineProps) {
   const flashRef = useRef<HTMLSpanElement>(null)
   // «Додано» over the photo for a few seconds (remark №3: among the gift and the recommendations the new line was hard
   // to find); over the photo, so nothing moves
@@ -172,10 +183,8 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
   const quantity = item.quantity - inSets
   const all = priced?.discounts ?? []
   const discounts = inSets ? all.filter((d) => d.id !== 'bundle') : all
-  const setPart =
-    inSets * price - all.filter((d) => d.id === 'bundle').reduce((s, d) => s + d.amount, 0)
   // After the line's own discounts; crossed out: the old price, or the price when only a discount lowers it
-  const lineTotal = priced ? priced.total - (inSets ? setPart : 0) : price * quantity
+  const lineTotal = priced ? priced.total - inSetsTotal : price * quantity
   const crossed = old ? old * quantity : discounts.length ? price * quantity : null
 
   return (

@@ -118,6 +118,7 @@ export function TileControls({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
       {product.variants.length > 0 && (
         <select
+          data-floating-avoid=""
           aria-label={`Варіант: ${product.title}`}
           className="h-9 w-full max-w-full min-w-0 truncate rounded-lg border bg-card pr-1 pl-2 text-xs text-heading sm:text-sm"
           onChange={(e) => onVariant(Number(e.target.value))}
@@ -162,7 +163,10 @@ export function TileControls({
         </button>
       ) : units > 0 ? (
         // − N +: «+» adds the chosen variant, «−» takes the last added unit of this product out
-        <div className="flex h-10 items-center justify-between gap-1 rounded-lg bg-primary text-primary-foreground">
+        <div
+          data-floating-avoid=""
+          className="flex h-10 items-center justify-between gap-1 rounded-lg bg-primary text-primary-foreground"
+        >
           <button
             aria-label={`Прибрати одну: ${product.title}`}
             className="grid h-full w-9 shrink-0 place-items-center rounded-l-(--radius) hover:bg-primary-hover sm:w-10"
@@ -192,6 +196,7 @@ export function TileControls({
         </div>
       ) : (
         <button
+          data-floating-avoid=""
           className={cn(
             'flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',
             canAdd

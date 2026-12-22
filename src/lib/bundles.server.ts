@@ -6,7 +6,7 @@
 import { featureOn } from '@/lib/features'
 import type { Payload } from 'payload'
 
-import { cleanTiers, type BundleDef } from './bundles'
+import { cleanTiers, givesDiscount, type BundleDef } from './bundles'
 
 type Builder = {
   slug?: string | null
@@ -57,8 +57,10 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
     })
     const tiers = cleanTiers(b.tiers)
     if (!tiers.length) continue
-    // The gift for a full set: a published product without variants, with a price; out of stock = not given
-    const giftId = (b.topGift ?? []).map(idOf).find((x): x is number => !!x)
+    // The gift for a full set (a discount too, so only with one): a published product without variants, with a price; out of stock = not given
+    const giftId = (givesDiscount(tiers) ? (b.topGift ?? []) : [])
+      .map(idOf)
+      .find((x): x is number => !!x)
     const gp = giftId
       ? ((await payload
           .findByID({ collection: 'products', id: giftId, depth: 1, overrideAccess: true })

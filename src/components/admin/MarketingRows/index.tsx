@@ -133,7 +133,9 @@ export function TierRow() {
   const count = data?.count ?? data?.quantity
   return (
     <span>
-      {count && data?.percent ? `від ${count} шт → −${data.percent}%` : `Сходинка ${n(rowNumber)}`}
+      {count && data?.percent != null
+        ? `від ${count} шт → ${data.percent ? `−${data.percent}%` : 'без знижки'}`
+        : `Сходинка ${n(rowNumber)}`}
     </span>
   )
 }

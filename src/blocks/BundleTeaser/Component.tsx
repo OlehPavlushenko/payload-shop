@@ -13,7 +13,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { Media } from '@/components/Media'
-import { cleanTiers } from '@/lib/bundles'
+import { cleanTiers, givesDiscount } from '@/lib/bundles'
 import type { BundleTeaserBlock as Props, Media as MediaDoc } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { Accent } from '@/components/Accent'
@@ -27,7 +27,9 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
   const g = await getCachedGlobal('bundles', 1)()
   const b = (g.builders ?? []).find((x) => x.slug === builder && x.enabled !== false)
   if (!b) return null
-  const tiers = cleanTiers(b.tiers)
+  const all = cleanTiers(b.tiers)
+  // A builder without a discount: no steps to show
+  const tiers = givesDiscount(all) ? all : []
   const slots = Math.max(3, Math.min(6, b.slots ?? 5))
   const filled = slots - 2
   const photos = b.image ? [] : await bundlePhotos(b, filled)
@@ -56,19 +58,21 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
         </h2>
         {b.text && <p className="max-w-[52ch] text-foreground">{b.text}</p>}
         {/* Phones: equal steps, the count over the discount (in one row they wrapped 2 + 1); wider: pills in a row */}
-        <ul
-          className="grid w-full gap-2 self-stretch sm:flex sm:w-auto sm:flex-wrap sm:self-auto"
-          style={{ gridTemplateColumns: `repeat(${Math.min(tiers.length, 4)}, minmax(0, 1fr))` }}
-        >
-          {tiers.map((t) => (
-            <li
-              className="flex flex-col items-center rounded-lg bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
-              key={t.count}
-            >
-              {t.count} шт. <b className="text-primary">−{t.percent}%</b>
-            </li>
-          ))}
-        </ul>
+        {tiers.length > 0 && (
+          <ul
+            className="grid w-full gap-2 self-stretch sm:flex sm:w-auto sm:flex-wrap sm:self-auto"
+            style={{ gridTemplateColumns: `repeat(${Math.min(tiers.length, 4)}, minmax(0, 1fr))` }}
+          >
+            {tiers.map((t) => (
+              <li
+                className="flex flex-col items-center rounded-lg bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
+                key={t.count}
+              >
+                {t.count} шт. <b className="text-primary">−{t.percent}%</b>
+              </li>
+            ))}
+          </ul>
+        )}
         {!paired && button}
       </div>
       {b.image && typeof b.image === 'object' ? (
@@ -118,7 +122,9 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
               style={{ width: `${Math.round((filled / slots) * 100)}%` }}
             />
           </div>
-          <p className="text-sm text-muted-foreground">Ще 1 товар — і знижка більша</p>
+          <p className="text-sm text-muted-foreground">
+            {tiers.length ? 'Ще 1 товар — і знижка більша' : 'Додайте те, що подобається'}
+          </p>
         </div>
       )}
       {paired && button}

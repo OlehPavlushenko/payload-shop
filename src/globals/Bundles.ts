@@ -17,7 +17,7 @@ export const Bundles: GlobalConfig = {
   access: { read: () => true, update: allow('content') },
   admin: {
     description:
-      '«Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.',
+      '«Збери свій набір»: покупець сам складає набір, зі знижкою, що росте з кількістю товарів, або без неї. Сторінка — /bundle/<адреса>.',
   },
   fields: [
     {
@@ -142,7 +142,8 @@ export const Bundles: GlobalConfig = {
           minRows: 1,
           maxRows: 5,
           admin: {
-            description: 'Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.',
+            description:
+              'Напр. 3 товари → −10%, 4 → −15%, 5 → −20%. Набір без знижки — одна сходинка: від скількох товарів і 0 %.',
             initCollapsed: true,
             components: { RowLabel: ROW('TierRow') },
           },
@@ -163,7 +164,7 @@ export const Bundles: GlobalConfig = {
                   type: 'number',
                   label: 'Знижка, %',
                   required: true,
-                  min: 1,
+                  min: 0,
                   max: 80,
                   admin: { width: '50%' },
                 },

@@ -27,7 +27,7 @@ import React from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
-import type { BundleDef } from '@/lib/bundles'
+import { givesDiscount, type BundleDef } from '@/lib/bundles'
 import type { GiftOffer } from '@/lib/bundles.server'
 
 import { LookDialog, PhoneBar } from './BuilderParts'
@@ -35,7 +35,7 @@ import { GiftDialog } from './GiftDialog'
 import { cn } from '@/utilities/cn'
 
 import { ProductTile, TileControls } from './ProductTile'
-import { SetSummary, TierLadder, TopGiftLine } from './SetSummary'
+import { DeliveryLine, SetSummary, TierLadder, TopGiftLine } from './SetSummary'
 import { type BundlePresetView, type BundleProduct, type BundleTab } from './bundleView'
 import { PresetList } from './PresetList'
 import { useBundleBuilder } from './useBundleBuilder'
@@ -98,6 +98,7 @@ export function BundleBuilder({
     top,
     topGift,
     total,
+    towardsDelivery,
     unitsOf,
     variantFor,
     wrap,
@@ -134,6 +135,7 @@ export function BundleBuilder({
       state={state}
       sum={sum}
       total={total}
+      towardsDelivery={towardsDelivery}
     />
   )
 
@@ -155,11 +157,17 @@ export function BundleBuilder({
           </p>
         )}
         {/* The rules first on phones (desktops see them in the panel beside) */}
-        <div className="rounded-lg border bg-card p-4 lg:hidden">
-          <p className="mb-3 text-sm text-muted-foreground">
-            Знижка росте з кожним новим товаром у наборі:
-          </p>
-          <TierLadder count={count} gift={!!topGift} tiers={def.tiers} />
+        <div className="rounded-lg border bg-card p-4 empty:hidden lg:hidden">
+          {givesDiscount(def.tiers) ? (
+            <>
+              <p className="mb-3 text-sm text-muted-foreground">
+                Знижка росте з кожним новим товаром у наборі:
+              </p>
+              <TierLadder count={count} gift={!!topGift} tiers={def.tiers} />
+            </>
+          ) : (
+            <DeliveryLine sum={towardsDelivery} />
+          )}
           {topGift && <TopGiftLine count={count} gift={topGift} top={top.count} />}
         </div>
         {presets.length > 0 && (
@@ -260,9 +268,7 @@ export function BundleBuilder({
           side="bottom"
         >
           <SheetTitle className="sr-only">Ваш набір</SheetTitle>
-          <SheetDescription className="sr-only">
-            Обрані товари, знижка й сума набору.
-          </SheetDescription>
+          <SheetDescription className="sr-only">Обрані товари й сума набору.</SheetDescription>
           <div className="mx-auto w-full max-w-xl">{summary}</div>
         </SheetContent>
       </Sheet>

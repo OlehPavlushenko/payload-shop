@@ -17,6 +17,21 @@ const line = (title: string, price: number, extra: Record<string, unknown> = {})
 const bundle = (amount: number) => ({ id: 'bundle', title: 'x', class: 'product', amount })
 
 describe('order composition', () => {
+  it('a gift set keeps its card when its first line went to «Підписка»', () => {
+    const set = { key: 0, title: 'Детокс', percent: 0 }
+    const c = orderComposition({
+      lines: [
+        line('A', 10000, {
+          discounts: [{ id: 'subscription', title: 'Підписка', amount: 500 }],
+          set: { ...set, card: 'Вітаю' },
+        }),
+        line('B', 20000, { set }),
+      ],
+      totals: {},
+      contact: {},
+    } as never)
+    expect(c.groups.find((g) => g.kind === 'set')?.card).toBe('Вітаю')
+  })
   it('new orders: one card per set, the rest after, discounts once', () => {
     const c = orderComposition({
       lines: [

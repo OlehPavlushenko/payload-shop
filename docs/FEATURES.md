@@ -441,6 +441,9 @@
 - Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (src/jobTasks
   jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
   collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.
+- Set without a discount (2026-12-22): a builder with one tier of 0% (lib/bundles givesDiscount): the set stays together in
+  the cart and the order (lib/discounts/engine plainSets, packaging and card work), no sum changes, other discounts and
+  codes apply to its goods, no topGift; the builder shows the way to free delivery. Check: tests/int/bundles.
 - Set as a gift (2026-12-06): Bundles global group gift (enabled, card, wraps = packaging products, hasMany → bundles_rels);
   lib/bundles.server bundleGift; components/bundles/GiftDialog; claim.gift { wrap, card } (lib/bundles cleanClaims /
   cleanCard — the server keeps nothing else); the packaging is an ordinary cart line (shown as the set card's last row,

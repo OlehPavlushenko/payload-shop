@@ -601,17 +601,14 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **BioHarmony launch: what the user decided (2026-12-22).** The domain stays bioharmony.com.ua, the Telegram bot and
   the mail (shop@ through SendPulse) stay as they are — nothing to replace. The user finds out about the keys and the
   FOP (WayForPay, Nova Poshta, Checkbox). Merchant and Search Console start after the user's last pass over the products.
-- [ ] **BioHarmony launch: no discounts on CHOICE products** (user 2026-12-22: «запускать скидки для чойса нельзя»; what is on
-  the site now were experiments). Before the launch switch off everything that lowers a price: old prices / «Зі знижкою»,
-  sets and «Купують разом» discounts, promo codes, wheel, popup promise, subscription discount, bonuses, cart goals
-  with a discount. List what is on, agree with the user, then change; check that prices equal the official choice.ua ones.
-  On the live site 2026-12-22 (read from the public pages): «Більше — вигідніше» on every product (2 = −5%, 3 = −10%);
-  «Купують разом» −10%; 4 set builders (detox, beauty, eco-home, slim: −5…−20%); the wheel (−5 / −10 / −15%, −100 ₴,
-  free delivery); bonuses 3% back, up to 10% of an order; codes REPEAT (reorder reminder) and PHOTO (photo review); old
-  prices: Start Box Multi Brand 2790 ← 3890, Start Box Healthy Slim 2490 ← 3590, «Пророщені зерна, набір з 3» 949 ← 1449,
-  Start Box Beauty Complex «3 місяці, Повний» (2 variants, −700 ₴). The welcome popup (−10%) is off. Automatic discounts
-  and other codes in «Знижки» are not public: look there too. Not a price cut, the user decides: free delivery from
-  2500 ₴, gift certificates.
+- [ ] **BioHarmony launch: no discounts on CHOICE products** (user 2026-12-22: «запускать скидки для чойса нельзя»). Agreed
+  and set on the live site the same day (backup /srv/shop/data/before-no-discounts-2026-12-22.db): «Більше — вигідніше»
+  off; «Купують разом» 3% (the demo looks livelier); the wheel gives only free delivery (3 sectors of 10); bonuses 1%, up
+  to 5% of an order, for registered buyers; codes REPEAT and PHOTO stay, all the other codes and automatic discounts off;
+  sprouted grains ×3 = 1399 ← 1407 (3 × the official 469; the ×6 / ×9 / ×12 drafts the same way); no old prices on the
+  Start Boxes (not on choice.ua, nothing to compare with). Set builders without a discount: the code is built, the live
+  settings change after its deploy. Left for the launch: the Start Box prices (the user knows the official ones), and
+  whether 3% / 1% / the 5% and 10% of REPEAT / PHOTO are fine with CHOICE for real sales.
 - [ ] **Real keys and data**: for another client: own Telegram bot, SMTP, Checkbox; real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
   test data (test data cleared 2026-12-02: `pnpm clean:test`, run it again before going live).

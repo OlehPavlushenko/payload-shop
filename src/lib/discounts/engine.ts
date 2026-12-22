@@ -16,6 +16,8 @@
 // Parts: ./engineTypes (types), ./engineMath (classes, allocate, whole percents), ./propose (one product discount),
 // ./explain (code texts, goals, hints, badges); this file evaluates a set of discounts and picks the best one.
 
+import { applyBundles } from '../bundles'
+
 import type {
   Applied,
   BundleSet,
@@ -222,6 +224,30 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
   }
 }
 
+/** Sets without a discount (a 0% tier) among the units no discounted set took: the cart and the order still show them
+ * together. They change no sum and leave their units to every other discount. */
+function plainSets(all: EngineDiscount[], lines: EngineLine[], paid: BundleSet[]): BundleSet[] {
+  const b = all.find((d) => d.benefit.type === 'bundle')?.benefit
+  if (b?.type !== 'bundle') return []
+  const taken = (i: number) =>
+    paid.reduce((n, s) => n + s.lines.filter((l) => l.index === i).length, 0)
+  const free = lines.map((l, i) => ({ ...l, quantity: l.quantity - taken(i) }))
+  // A claim keeps its place in the list: the cart edits and removes sets by it
+  const open = b.claims.map((c, k) =>
+    paid.some((s) => s.claim === k) ? { ...c, products: [], variants: undefined } : c,
+  )
+  const defs = b.defs.map((d) => ({ ...d, gift: undefined }))
+  return applyBundles(defs, open, free)
+    .groups.filter((g) => !g.percent)
+    .map((g) => ({
+      claim: g.claim,
+      slug: g.slug,
+      title: g.title,
+      percent: 0,
+      lines: g.products.map((p) => ({ index: p.line!, amount: 0 })),
+    }))
+}
+
 /** The discounts for a cart. */
 export function priceCart(input: EngineInput): EngineResult {
   const { lines, shippingThreshold } = input
@@ -327,6 +353,6 @@ export function priceCart(input: EngineInput): EngineResult {
       lines,
     ),
     goals: goalsFor(all, best.set),
-    sets: ev.sets,
+    sets: [...ev.sets, ...plainSets(all, lines, ev.sets)],
   }
 }

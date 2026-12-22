@@ -18,8 +18,10 @@ import { Accent, nbsp } from '@/components/Accent'
 import { Media } from '@/components/Media'
 import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { bundlePhotos } from '@/blocks/BundleTeaser/Component'
+import { givesDiscount } from '@/lib/bundles'
 import { bundleDefs, bundleGift } from '@/lib/bundles.server'
 import type { Media as MediaDoc } from '@/payload-types'
+import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const items = (n: number) => pluralUk(n, ['товар', 'товари', 'товарів'])
@@ -44,13 +46,14 @@ export default async function BundlesPage() {
     }),
   )
   if (!cards.length) notFound()
+  const discounts = cards.some((c) => givesDiscount(c.def.tiers))
 
   return (
     <>
       <div className="sec sec--flush" data-section="page-header">
         <PageHeaderBand
           heading="Збери свій набір"
-          text="Оберіть тему, складіть набір із того, що подобається, — і знижка росте з кожним новим товаром. Можна кілька наборів в одному замовленні."
+          text={`Оберіть тему, складіть набір із того, що подобається${discounts ? ', — і знижка росте з кожним новим товаром' : ''}. Можна кілька наборів в одному замовленні.`}
         />
       </div>
       <div className="sec">
@@ -74,7 +77,12 @@ export default async function BundlesPage() {
                           size="(min-width: 768px) 45vw, 100vw"
                         />
                       ) : (
-                        <div className="absolute inset-0 grid grid-cols-4 items-center gap-2.5 px-[6%] pt-10 pb-3 sm:gap-3">
+                        <div
+                          className={cn(
+                            'absolute inset-0 grid grid-cols-4 items-center gap-2.5 px-[6%] sm:gap-3',
+                            top.percent ? 'pt-10 pb-3' : 'py-3',
+                          )}
+                        >
                           {Array.from({ length: 4 }, (_, i) =>
                             photos[i] && i < 3 ? (
                               <span
@@ -99,9 +107,11 @@ export default async function BundlesPage() {
                           )}
                         </div>
                       )}
-                      <span className="absolute top-3 left-3 rounded-full bg-sale px-2.5 py-1 text-xs font-bold text-white">
-                        до −{top.percent}%
-                      </span>
+                      {top.percent > 0 && (
+                        <span className="absolute top-3 left-3 rounded-full bg-sale px-2.5 py-1 text-xs font-bold text-white">
+                          до −{top.percent}%
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
                       <h2 className="font-heading text-2xl leading-tight text-heading">
@@ -112,13 +122,22 @@ export default async function BundlesPage() {
                           {nbsp(text)}
                         </p>
                       )}
-                      <ul aria-label="Знижки" className="flex flex-wrap gap-1.5">
-                        {def.tiers.map((t) => (
+                      <ul
+                        aria-label={top.percent ? 'Знижки' : 'Розмір набору'}
+                        className="flex flex-wrap gap-1.5"
+                      >
+                        {(top.percent ? def.tiers : def.tiers.slice(0, 1)).map((t) => (
                           <li
                             className="rounded-full bg-secondary px-2.5 py-1 text-[13px] whitespace-nowrap text-heading max-[379px]:px-2 max-[379px]:text-xs"
                             key={t.count}
                           >
-                            {t.count} шт. <b className="text-primary">−{t.percent}%</b>
+                            {top.percent ? (
+                              <>
+                                {t.count} шт. <b className="text-primary">−{t.percent}%</b>
+                              </>
+                            ) : (
+                              `від ${t.count} до ${def.max} товарів`
+                            )}
                             {t === top && def.gift?.available && (
                               <>
                                 {' '}
@@ -132,7 +151,7 @@ export default async function BundlesPage() {
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2">
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-2">
                         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                           <span className="whitespace-nowrap">
                             {def.productIds.length} {items(def.productIds.length)} на вибір
@@ -166,5 +185,5 @@ export const generateMetadata = (): Promise<Metadata> =>
   staticPageMeta(
     '/bundle',
     'Збери свій набір',
-    'Набори-конструктори: складіть свій набір косметики, засобів для дому чи програму для схуднення — знижка росте з кожним товаром.',
+    'Набори-конструктори: складіть свій набір косметики, засобів для дому чи програму для схуднення.',
   )

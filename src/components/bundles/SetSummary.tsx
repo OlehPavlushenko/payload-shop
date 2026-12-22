@@ -1,5 +1,6 @@
 // The bundle builder's set panel (desktop aside and phone sheet): slots with ×, the tier ladder, the full-set gift
-// line, the hint, sums, the button and the gift row. Uses lib/bundles tiers, lib/currency formatUAH.
+// line, the hint, sums, the button and the gift row. A builder without a discount shows the way to free delivery
+// instead of the ladder. Uses lib/bundles tiers, lib/currency formatUAH, providers/ShopSettings (the threshold).
 'use client'
 
 import { Check, ChevronRight, Gift, X } from 'lucide-react'
@@ -7,9 +8,10 @@ import Link from 'next/link'
 import React from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
-import { nextTier, type BundleDef, type BundleTier } from '@/lib/bundles'
+import { givesDiscount, nextTier, type BundleDef, type BundleTier } from '@/lib/bundles'
 
 import { formatUAH } from '@/lib/currency'
+import { useFreeShipping } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 
@@ -67,6 +69,35 @@ export function TierLadder({
   )
 }
 
+/** A set without a discount: how far the cart with this set is from free delivery (one height, nothing jumps). */
+export function DeliveryLine({ sum }: { sum: number }) {
+  const from = useFreeShipping()
+  if (!from) return null
+  const got = sum >= from
+  return (
+    <div className="grid gap-2 text-sm">
+      <p className={got ? 'font-medium text-primary' : 'text-muted-foreground'}>
+        {got ? (
+          'Безкоштовно у відділення й поштомат ✓'
+        ) : (
+          <>
+            До безкоштовної доставки{' '}
+            <b className="font-semibold whitespace-nowrap text-heading tabular-nums">
+              {formatUAH(from - sum)}
+            </b>
+          </>
+        )}
+      </p>
+      <div aria-hidden className="h-2 overflow-hidden rounded-full bg-primary/15">
+        <span
+          className="block h-full rounded-full bg-primary transition-[width] duration-300"
+          style={{ width: `${Math.min(100, Math.round((sum / from) * 100))}%` }}
+        />
+      </div>
+    </div>
+  )
+}
+
 /** «За N товарів — <gift> у подарунок»: the full-set gift under the ladder (✓ once reached; one line, no jump). */
 export function TopGiftLine({
   gift,
@@ -114,6 +145,8 @@ export function SetSummary(props: {
   sum: number
   discount: number
   total: number
+  /** The goods in the cart together with this set */
+  towardsDelivery: number
   hint: string
   cta: string
   ctaOff: boolean
@@ -149,6 +182,7 @@ export function SetSummary(props: {
     editing,
     existing,
   } = props
+  const priced = givesDiscount(def.tiers)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {/* Room on the right in the phone sheet for its close button */}
@@ -197,7 +231,11 @@ export function SetSummary(props: {
         })}
       </ul>
       <div>
-        <TierLadder count={count} gift={!!def.gift} tiers={def.tiers} />
+        {priced ? (
+          <TierLadder count={count} gift={!!def.gift} tiers={def.tiers} />
+        ) : (
+          <DeliveryLine sum={props.towardsDelivery} />
+        )}
         {def.gift && (
           <TopGiftLine count={count} gift={def.gift} top={def.tiers[def.tiers.length - 1].count} />
         )}
@@ -227,6 +265,12 @@ export function SetSummary(props: {
                 змінити його
               </Link>
             </>
+          ) : !priced ? (
+            props.repeat > 1 ? (
+              `Один товар — до ${props.repeat} шт.`
+            ) : (
+              'Кожен товар — один раз.'
+            )
           ) : props.repeat > 1 ? (
             'Знижка на весь набір; рахуються всі штуки.'
           ) : (
@@ -239,12 +283,14 @@ export function SetSummary(props: {
           <dt className="text-muted-foreground">Товари</dt>
           <dd>{formatUAH(sum)}</dd>
         </div>
-        <div className="flex justify-between">
-          <dt className="text-muted-foreground">Знижка набору{percent ? ` −${percent}%` : ''}</dt>
-          <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>
-            {discount ? `−${formatUAH(discount)}` : '—'}
-          </dd>
-        </div>
+        {priced && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Знижка набору{percent ? ` −${percent}%` : ''}</dt>
+            <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>
+              {discount ? `−${formatUAH(discount)}` : '—'}
+            </dd>
+          </div>
+        )}
         {/* Always there when the builder gives a gift, so reaching it moves nothing */}
         {def.gift && (
           <div className="flex justify-between">
@@ -297,12 +343,12 @@ export function SetSummary(props: {
       )}
       {props.gift ? (
         <GiftRow {...props.gift} />
-      ) : (
+      ) : priced ? (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Gift aria-hidden className="size-4 shrink-0" />
           Знижка вже в ціні кошика й замовлення.
         </p>
-      )}
+      ) : null}
     </div>
   )
 }

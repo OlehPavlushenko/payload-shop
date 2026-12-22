@@ -134,7 +134,7 @@ export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], vo
       }))
     : groups
   // Two sets of one builder: «… (2-й набір)» so the rows don't look doubled
-  const setRows = list.map((g, i) => {
+  const named = list.map((g, i) => {
     const nth = list.slice(0, i + 1).filter((x) => x.slug === g.slug).length
     return {
       id: `set-${g.slug}-${g.claim}`,
@@ -142,6 +142,8 @@ export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], vo
       amount: g.discount,
     }
   })
+  // A set without a discount is a card in the cart, not a «−0 ₴» row
+  const setRows = named.filter((x) => x.amount > 0)
   if (!p)
     return [
       ...setRows,

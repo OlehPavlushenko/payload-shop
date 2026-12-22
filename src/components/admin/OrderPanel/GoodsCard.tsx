@@ -100,7 +100,7 @@ export function GoodsCard({
               <b>{g.title}</b>
               {g.kind === 'set' && (
                 <span>
-                  {g.percent ? `−${g.percent}% на набір` : 'знижка набору'}
+                  {g.percent ? `−${g.percent}% на набір` : g.saving > 0 ? 'знижка набору' : ''}
                   {g.saving > 0 && <em className="is-minus"> −{uah(g.saving)}</em>}
                 </span>
               )}

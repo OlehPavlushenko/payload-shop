@@ -4,7 +4,8 @@
 // too (a unit = product + the chosen variant). The buyer's set is a claim kept in the browser ({ slug, products,
 // variants? }, claimItems); the discount is counted from the cart's real lines: each unit takes one unit of a fitting
 // cart line, the cheapest (a unit counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
-// nothing (such a set is reported as partial, for «ще N — і −X%»). Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
+// nothing (such a set is reported as partial, for «ще N — і −X%»). A tier of 0% makes a set without a discount: kept
+// together in the cart and the order (packaging, card), its units open to every other discount. Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
 // A set can be a gift (claim.gift): the packaging is an ordinary product line in the cart (its own price and stock), the
 // card text goes with the order to the manager (lib/checkout/orderLines giftNoteOf).
 // The same pure functions price the cart drawer, the checkout and the order on the server. Amounts in kopecks.
@@ -56,8 +57,8 @@ export type BundleGroup = {
   discount: number
   /** The claim's index in the stored list (to edit or drop it from the cart). */
   claim: number
-  /** The units in the set with the unit price each one was counted at. */
-  products: { product: number; variant: number | null; price: number }[]
+  /** The units in the set with the unit price each one was counted at (line: its place in the cart's lines). */
+  products: { product: number; variant: number | null; price: number; line?: number }[]
   gift?: BundleGift
 }
 /** A set the buyer started but that is below the first tier now (a product left the cart): «ще N — і −X%». */
@@ -79,8 +80,11 @@ export const cleanTiers = (
       count: Math.floor(Number(t.count)),
       percent: Math.min(80, Math.max(0, Number(t.percent))),
     }))
-    .filter((t) => t.count >= 2 && t.percent > 0)
+    .filter((t) => t.count >= 2 && t.percent >= 0)
     .sort((a, b) => a.count - b.count)
+
+/** Does the builder give a discount at all (false: a set only for convenience)? */
+export const givesDiscount = (tiers: BundleTier[]) => tiers.some((t) => t.percent > 0)
 
 /** A set's discount in kopecks, rounded to whole hryvnias (the shop's prices are whole, so the total stays whole). */
 export const bundleDiscount = (sum: number, percent: number) =>
@@ -120,6 +124,8 @@ export function claimItems(
 export const lineFits = (l: { product: number; variant?: number | null }, i: BundleItem) =>
   l.product === i.product && (i.variant === null || (l.variant ?? null) === i.variant)
 
+const plain = (def?: BundleDef) => !!def && !givesDiscount(def.tiers)
+
 /** Sets in the cart: their discount and how many units of each product they used. */
 export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: BundleLine[]) {
   // Units left on each line; an item takes the cheapest fitting line
@@ -127,8 +133,12 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
   const used = new Map<number, number>()
   const groups: BundleGroup[] = []
   const partial: PartialSet[] = []
-  for (const [k, c] of claims.slice(0, 10).entries()) {
-    const def = defs.find((d) => d.slug === c.slug)
+  // Sets with a discount take their units first (as the engine counts them); a claim keeps its place in the list
+  const queue = claims
+    .slice(0, 10)
+    .map((c, k) => ({ c, k, def: defs.find((d) => d.slug === c.slug) }))
+    .sort((a, b) => Number(plain(a.def)) - Number(plain(b.def)))
+  for (const { c, k, def } of queue) {
     if (!def) continue
     const picked: number[] = []
     const take = left.slice()
@@ -144,7 +154,7 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
     // «Купують разом» without its main product is no set (a hand-made claim of two offered products)
     const holds = !def.must || lines.some((l) => l.product === def.must && l.quantity > 0)
     const percent = holds ? bundlePercent(def.tiers, picked.length) : 0
-    if (!percent) {
+    if (!holds || picked.length < (def.tiers[0]?.count ?? Infinity)) {
       const next = nextTier(def.tiers, picked.length)
       if (picked.length && next)
         partial.push({
@@ -163,9 +173,10 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
     for (const i of picked) {
       const l = lines[i]
       left[i]--
-      used.set(l.product, (used.get(l.product) ?? 0) + 1)
+      // Units of a set without a discount stay open to «Більше — вигідніше»
+      if (percent) used.set(l.product, (used.get(l.product) ?? 0) + 1)
       sum += l.price
-      products.push({ product: l.product, variant: l.variant ?? null, price: l.price })
+      products.push({ product: l.product, variant: l.variant ?? null, price: l.price, line: i })
     }
     groups.push({
       slug: def.slug,
@@ -183,7 +194,7 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
 
 /** «Збери свій детокс-набір: 4 шт. −15%» lines for the order and the receipt. */
 export const bundleNote = (groups: BundleGroup[]) =>
-  groups.map((g) => `${g.title}: ${g.count} шт. −${g.percent}%`).join('; ')
+  groups.map((g) => `${g.title}: ${g.count} шт.${g.percent ? ` −${g.percent}%` : ''}`).join('; ')
 
 // ── The buyer's sets in the browser ────────────────────────────────────────────────────────────────
 export const CLAIMS_KEY = 'bh-bundles'

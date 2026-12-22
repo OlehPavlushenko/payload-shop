@@ -283,6 +283,6 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   return staticPageMeta(
     `/bundle/${slug}`,
     b?.title ?? 'Збери свій набір',
-    b?.text ?? 'Складіть свій набір — і отримайте знижку, що росте з кожним товаром.',
+    b?.text ?? 'Складіть свій набір із того, що подобається, і замовте все разом.',
   )
 }

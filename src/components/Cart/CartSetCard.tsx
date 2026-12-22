@@ -43,6 +43,10 @@ export function SetCard({
   }
   // The card's sums include its packaging (the set as the buyer pays for it)
   const full = rows.reduce((s, r) => s + r.price, 0) + (wrap?.price ?? 0)
+  // A set without its own discount shows its goods after the other product discounts (./CartSets plainShares)
+  const now = group.percent
+    ? full - group.discount
+    : rows.reduce((s, r) => s + r.after, 0) + (wrap?.after ?? 0)
 
   // One unit of each product leaves the cart, then the set is forgotten
   const removeSet = async () => {
@@ -93,17 +97,22 @@ export function SetCard({
               {group.title.replace(/-/g, '\u2011')}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі · −{group.percent}%
+              {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі
+              {group.percent > 0 && <> · −{group.percent}%</>}
             </p>
           </div>
           <span className="flex flex-col items-end leading-tight tabular-nums">
-            <span className="text-[15px] font-semibold text-sale">
-              {formatUAH(full - group.discount)}
+            <span
+              className={cn('text-[15px] font-semibold', now < full ? 'text-sale' : 'text-heading')}
+            >
+              {formatUAH(now)}
             </span>
-            <s className="text-xs text-muted-foreground">
-              <span className="sr-only">Без знижки </span>
-              {formatUAH(full)}
-            </s>
+            {now < full && (
+              <s className="text-xs text-muted-foreground">
+                <span className="sr-only">Без знижки </span>
+                {formatUAH(full)}
+              </s>
+            )}
           </span>
         </div>
 
@@ -181,7 +190,7 @@ export function SetCard({
 
         <div className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs">
           <span className="text-muted-foreground tabular-nums">
-            Економія {formatUAH(group.discount)}
+            {group.discount > 0 && <>Економія {formatUAH(group.discount)}</>}
           </span>
           <span className="flex items-center gap-3">
             <Link
@@ -236,7 +245,13 @@ export function PartialHint({ set }: { set: PartialSet }) {
             : {set.count} з {set.count + set.need}.{' '}
             <span className="whitespace-nowrap text-muted-foreground">
               Додайте ще {set.need}
-              {'\u00a0— і\u00a0'}−{set.percent}%{'\u00a0'}на набір.
+              {set.percent > 0 ? (
+                <>
+                  {'\u00a0— і\u00a0'}−{set.percent}%{'\u00a0'}на набір.
+                </>
+              ) : (
+                '\u00a0— і набір готовий.'
+              )}
             </span>
           </p>
           <Link

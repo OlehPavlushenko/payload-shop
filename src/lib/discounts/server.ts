@@ -13,7 +13,7 @@ import type { Payload } from 'payload'
 
 import { bundleDefs } from '@/lib/bundles.server'
 import { togetherDefs } from '@/lib/together.server'
-import { cleanClaims, type BundleClaim } from '@/lib/bundles'
+import { cleanClaims, givesDiscount, type BundleClaim } from '@/lib/bundles'
 import { normalizeCode } from '@/lib/discount'
 import { tiersFor } from '@/lib/quantityBreaks'
 import { freeShippingKop } from '@/lib/shipping'
@@ -228,7 +228,9 @@ export async function priceCartOnServer(
     // «Збери набір» builders and «Купують разом» sets from product pages (lib/together.server)
     const defs = [...(await bundleDefs(payload)), ...(await togetherDefs(payload, claims))]
     const used = defs.filter((d) => claims.some((c) => c.slug === d.slug))
-    bundleTitle = [...new Set(used.map((d) => d.title))].join(', ') || 'Збери свій набір'
+    // Named after the builders that give a discount (a 0% set takes nothing off)
+    const paying = used.filter((d) => givesDiscount(d.tiers))
+    bundleTitle = [...new Set(paying.map((d) => d.title))].join(', ') || 'Збери свій набір'
     if (used.length)
       candidates.push({
         id: 'bundle',
@@ -290,6 +292,9 @@ export async function priceCartOnServer(
     .filter((c) => c.automatic && c.benefit.type === 'freeShipping' && c.scope.all)
     .map((c) => c.minSubtotal)
   const freeShippingFrom = Math.min(...[threshold || Infinity, ...autoShip.filter((x) => x > 0)])
+  // The order's note names only the sets that got a discount
+  const paidSets = result.sets.filter((s) => s.percent > 0).map((s) => s.title)
+  if (paidSets.length) bundleTitle = [...new Set(paidSets)].join(', ')
   const codeApplied = !!codeId && result.applied.some((a) => a.id === codeId)
   return {
     lines,

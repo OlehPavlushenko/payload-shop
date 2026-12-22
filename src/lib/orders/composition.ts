@@ -248,6 +248,8 @@ export function orderComposition(
       const wrap = own.find(([l]) => l.set!.wrap)
       own.forEach(([, i]) => used.add(i))
       const first = items[0]?.[0].set
+      // The card text sits on the set's first line, which may have gone to a «Підписка» group
+      const card = stored.find((l) => l.set?.key === key && l.set.card)?.set?.card
       groups.push({
         kind: 'set',
         title: setTitle(first?.title ?? 'Набір'),
@@ -255,9 +257,7 @@ export function orderComposition(
         saving: items.reduce((s, [l]) => s + bundleOff(l), 0),
         lines: items.map(([l, i]) => compLine(l, i)),
         ...(wrap ? { wrap: compLine(wrap[0], wrap[1]) } : {}),
-        ...(items.find(([l]) => l.set!.card)?.[0].set?.card
-          ? { card: items.find(([l]) => l.set!.card)![0].set!.card }
-          : {}),
+        ...(card ? { card } : {}),
       })
     }
   } else {

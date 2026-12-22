@@ -125,10 +125,11 @@ export async function splitDiscounts(
     lines[k].discounts = rl.discounts
     lines[k].total = rl.total
   })
-  // Which set each line is in (the engine's sets; index = the line's place before the gifts)
+  // Which set each line is in (the engine's sets; index = the line's place before the gifts). A line holds
+  // one tag: the discounted sets come first and keep theirs, or an edit of the order would lose their discount
   for (const set of r.sets ?? []) {
     for (const { index } of set.lines)
-      if (lines[index] && !lines[index].gift)
+      if (lines[index] && !lines[index].gift && !lines[index].set)
         lines[index].set = { key: set.claim, title: set.title, percent: set.percent }
   }
   for (const g of r.lines.filter((l) => l.gift)) {

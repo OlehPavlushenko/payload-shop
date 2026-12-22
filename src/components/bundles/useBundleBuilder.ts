@@ -14,6 +14,7 @@ import {
   addClaim,
   bundleDiscount,
   bundlePercent,
+  givesDiscount,
   nextTier,
   readClaims,
   updateClaim,
@@ -176,6 +177,21 @@ export function useBundleBuilder({
   const giftPrice = def.gift && count >= top.count ? 100 : 0
   const total = sum - discount + (wrap?.price ?? 0) + giftPrice
   const full = count >= def.max
+  // Free delivery counts the whole cart: what is there, plus this set unless it is there already. While the set is
+  // being added the cart grows product by product, so the number stands still (held)
+  const [held, setHeld] = useState<number | null>(null)
+  const priceOf = (i: BundleItem) => {
+    const p = byId.get(i.product)
+    return p?.variants.find((v) => v.id === i.variant)?.price ?? p?.price ?? 0
+  }
+  const wrapPrice = (id?: number | null) => offer?.wraps.find((w) => w.id === id)?.price ?? 0
+  const mine = sum + (wrap?.price ?? 0)
+  const inCart = editing
+    ? editing.items.reduce((s, i) => s + priceOf(i), 0) + wrapPrice(editing.gift?.wrap)
+    : state === 'done'
+      ? mine
+      : 0
+  const towardsDelivery = held ?? Math.max(0, (cart?.subtotal ?? 0) - inCart) + mine
 
   const savePicks = (list: BundleItem[]) => {
     if (editing) return
@@ -234,6 +250,7 @@ export function useBundleBuilder({
   })
 
   const add = async () => {
+    setHeld(towardsDelivery)
     setState('busy')
     try {
       if (editing) {
@@ -285,6 +302,8 @@ export function useBundleBuilder({
       openCartDrawer()
     } catch {
       setState('idle')
+    } finally {
+      setHeld(null)
     }
   }
 
@@ -303,13 +322,19 @@ export function useBundleBuilder({
     list.length === picked.length && !minus(list, picked).length
   const topGift = def.gift ?? null
   const plusGift = (last: boolean) => (topGift && last ? ' + подарунок' : '')
-  const hint = !count
-    ? repeat > 1
-      ? `Від ${first.count} ${items(first.count)} — −${first.percent}%`
-      : `Від ${first.count} різних товарів — −${first.percent}%`
-    : next
-      ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%${plusGift(next.count === top.count)}`
-      : `Максимальна знижка −${top.percent}%${plusGift(true)} ✓`
+  const hint = !givesDiscount(def.tiers)
+    ? count < first.count
+      ? `Оберіть від ${first.count} ${repeat > 1 ? '' : 'різних '}товарів`
+      : full
+        ? 'Набір зібрано ✓'
+        : 'Набір готовий — можна додати ще'
+    : !count
+      ? repeat > 1
+        ? `Від ${first.count} ${items(first.count)} — −${first.percent}%`
+        : `Від ${first.count} різних товарів — −${first.percent}%`
+      : next
+        ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%${plusGift(next.count === top.count)}`
+        : `Максимальна знижка −${top.percent}%${plusGift(true)} ✓`
 
   const cta = editing
     ? state === 'done' && unchanged
@@ -372,6 +397,7 @@ export function useBundleBuilder({
     top,
     topGift,
     total,
+    towardsDelivery,
     unitsOf,
     variantFor,
     wrap,

@@ -44,18 +44,44 @@ function takeWraps(sets: SetCardData[], lines: Line[], taken: number[]) {
   return sets
 }
 
+/** What each unit of a line in a set without a discount costs after the line's other discounts (a sale, «Більше —
+ * вигідніше»): an even share in whole hryvnias; the units left outside take the remainder, so card + line = total. */
+function plainShares(lines: Line[], priced: CartPrice) {
+  const paid = lines.map(() => ({ units: 0, sum: 0 }))
+  for (const s of priced.sets ?? [])
+    if (s.percent > 0)
+      for (const x of s.lines)
+        if (lines[x.index]) {
+          paid[x.index].units++
+          paid[x.index].sum += lines[x.index].price - x.amount
+        }
+  const given = lines.map(() => 0)
+  return (i: number) => {
+    const units = (lines[i].item.quantity || 0) - paid[i].units
+    const total = (priced.lines[i]?.total ?? lines[i].price * units + paid[i].sum) - paid[i].sum
+    const upTo = (n: number) => (n >= units ? total : Math.round((total * n) / units / 100) * 100)
+    return upTo(++given[i]) - upTo(given[i] - 1)
+  }
+}
+
 /** Split the cart into set cards and the units left as ordinary lines. */
 export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPrice | null) {
   const taken = lines.map(() => 0)
   // The engine's answer has the last word
   if (priced) {
+    const share = plainShares(lines, priced)
     const sets = (priced.sets ?? []).map((s) => {
       const rows: SetRow[] = s.lines
         .filter((x) => lines[x.index])
         .map((x) => {
           taken[x.index]++
           const price = lines[x.index].price
-          return { index: x.index, line: lines[x.index], price, after: price - x.amount }
+          return {
+            index: x.index,
+            line: lines[x.index],
+            price,
+            after: s.percent ? price - x.amount : share(x.index),
+          }
         })
       const discount = s.lines.reduce((sum, x) => sum + x.amount, 0)
       const group: BundleGroup = {
@@ -122,6 +148,14 @@ export function CartItems({
   cards?: { label: string; className: string }
 }) {
   const { sets, taken } = splitCart(lines, groups, priced)
+  // What the set cards already show of each line's total
+  const inCards = lines.map((_, i) =>
+    sets
+      .flatMap((s) => [...s.rows, ...(s.wrap ? [s.wrap] : [])])
+      .reduce((sum, r) => sum + (r.index === i ? r.after : 0), 0),
+  )
+  // A set the engine counted is a card, not also a «ще N» hint
+  const hints = partial.filter((p) => !priced?.sets?.some((s) => s.claim === p.claim))
   // Lines removed a moment ago: «Повернути» where they were (before the line that followed, else at the end)
   const { removed, pending } = useRemovedLines()
   const ids = new Set(lines.map((l) => String(l.item.id)))
@@ -132,7 +166,7 @@ export function CartItems({
       {sets.map(({ group, rows, wrap }) => (
         <SetCard group={group} key={`set-${group.claim}`} rows={rows} wrap={wrap ?? null} />
       ))}
-      {partial.map((s) => (
+      {hints.map((s) => (
         <PartialHint key={`partial-${s.claim}`} set={s} />
       ))}
     </>
@@ -143,7 +177,12 @@ export function CartItems({
         <React.Fragment key={line.item.id ?? i}>
           {before(line.item.id)}
           {(line.item.quantity || 0) - taken[i] > 0 && !pending.includes(String(line.item.id)) ? (
-            <CartLine {...line} inSets={taken[i]} priced={priced?.lines[i]} />
+            <CartLine
+              {...line}
+              inSets={taken[i]}
+              inSetsTotal={inCards[i]}
+              priced={priced?.lines[i]}
+            />
           ) : null}
         </React.Fragment>
       ))}
@@ -183,7 +222,7 @@ export function CartItems({
     !!priced?.gifts.length
   return (
     <>
-      {(sets.length > 0 || partial.length > 0) && (
+      {(sets.length > 0 || hints.length > 0) && (
         // The set cards' own <li> padding goes: the gap spaces them
         <ul
           aria-label="Набори в кошику"

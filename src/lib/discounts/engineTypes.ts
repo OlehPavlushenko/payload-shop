@@ -147,7 +147,7 @@ export type EngineResult = {
   hints: string[]
   /** Whole-cart goals for the cart's progress bar (./goals): automatic gifts and order discounts from a sum. */
   goals: CartGoal[]
-  /** «Збери свій набір» sets that got their discount. */
+  /** «Збери свій набір» sets: with their discount, then those of builders without one (percent 0). */
   sets: BundleSet[]
 }
 
