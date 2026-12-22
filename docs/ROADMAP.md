@@ -256,8 +256,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   (visual-qa 2026-12-12). 2026-12-13: titles take two lines there (prices on one line); the strip itself stays (moving the
   carousel down only moves the hole). The red order button vs a terracotta accent was the smoke DB theme; live is green.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
-  WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
-  one restore test, launch-check agent on the live domain.
+  WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups
+  (waits for the user's R2 bucket; restore tested 2026-12-22), launch-check agent on the live domain.
 - [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, remove REMARKS_PUBLIC=1 from
   /srv/shop/.env (the demo shows «Зауваження» to every visitor since 2026-12-11; rebuild after), then «Only when the user says «є клієнт»».
 - The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
@@ -653,7 +653,7 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] **Database migrations instead of the dev push** (2026-12-03: baseline in src/migrations, `pnpm migrate`). Today the dev server syncs the SQLite schema itself
   (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
   `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.
-- [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; off-server copy and a real restore test still to do on the first server): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
+- [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; 2026-12-22 a copy per day for 14 days, each checked, and a test restore of a nightly copy on the VPS: database whole, 363 of 363 photos; the off-server copy still waits for the user's R2 bucket): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
 - [x] **Deploy kit** (2026-12-03: deploy/ — README, systemd, pm2, Caddyfile, backup.sh, update.sh; .env.example): Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
   template, health check.
 - [x] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →

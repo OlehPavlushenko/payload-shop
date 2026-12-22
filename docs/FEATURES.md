@@ -284,6 +284,9 @@
   proof go through lib/orders/periodOrders.server ordersSince (SQL on SQLite); Kyiv days via lib/analytics.server kyivDay
   (one shared Intl formatter — never toLocaleDateString({ timeZone }) in a loop); order-driven caches are marked stale
   with revalidateTag(tag, 'max'), not expire 0. One process ≈ 8 rendered pages/s.
+- Backups on the server (deploy/backup.sh, 2026-12-22): one copy a day for 14 days (KEEP) + the newest 5 (KEEP_LAST), so
+  a few updates in one evening don't push the earlier days out; each copy is checked (quick_check, archives read) before
+  it gets its name, a failed one deletes nothing. Check: tests/int/backup (the real script in bash).
 - Ready catalogue pages (2026-12-22): /shop, categories and brands without filters come from memory — lib/pageCache,
   src/proxy.ts, dropped by lib/revalidate. Check: `curl -sI -H 'Accept: text/html' <site>/shop` twice → X-Page-Cache: HIT;
   tests/int/pageCache, tests/smoke/page-cache.

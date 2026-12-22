@@ -66,7 +66,7 @@ place orders, send e-mails / SMS / Telegram, or call payment APIs with money.
     SPF / DMARC); the Telegram bot is the shop's own (not shared with another project); TURNSTILE_* set; template
     leftovers in `.env` (STRIPE_*, TWITTER_*) — remove.
 11. **Operations** (on a VPS; locally say «not applicable»): `deploy/backup.sh` scheduled (crontab / systemd timer),
-    a backup newer than 24 h, free disk space (product page cache ≈ 0.7 MB per visited product), the service
+    a backup newer than 24 h (no «Backup failed» at the end of backup.log), free disk space (product page cache ≈ 0.7 MB per visited product), the service
     restarts on failure, HTTPS certificate valid > 14 days.
 
 ## Report
