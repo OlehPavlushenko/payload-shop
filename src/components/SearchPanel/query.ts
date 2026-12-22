@@ -59,13 +59,31 @@ export function productWhere(q: string, categoryIds: (number | string)[]): Where
   }
 }
 
-// Only what ProductCard reads: two images with url/alt/size, categories as {id, slug}.
+// Only what ProductCard reads: two images with url/alt/size and the first photo of each colour (the swatches under the
+// price, components/product/variantPhotos), categories as {id, slug}.
 export function trimCard(p: Partial<Product>) {
-  const gallery = (p.gallery ?? []).slice(0, 2).flatMap((g) => {
+  const seen = new Set<number>()
+  const gallery = (p.gallery ?? []).flatMap((g, i) => {
     const m = g.image as Media | number | null
     if (!m || typeof m !== 'object' || !m.url) return []
+    const o = g.variantOption && typeof g.variantOption === 'object' ? g.variantOption : null
+    const colour = !!p.enableVariants && !!o && !seen.has(o.id)
+    if (o && colour) seen.add(o.id)
+    if (i > 1 && !colour) return []
+    const image = {
+      id: m.id,
+      url: m.url,
+      alt: m.alt,
+      width: m.width,
+      height: m.height,
+      ...(colour ? { thumbnailURL: m.thumbnailURL } : {}),
+    }
     return [
-      { id: g.id, image: { id: m.id, url: m.url, alt: m.alt, width: m.width, height: m.height } },
+      {
+        id: g.id,
+        image,
+        ...(o && colour ? { variantOption: { id: o.id, label: o.label, swatch: o.swatch } } : {}),
+      },
     ]
   })
   const categories = (p.categories ?? []).map((c) =>
