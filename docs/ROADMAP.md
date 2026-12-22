@@ -10,14 +10,9 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: open work and decisions waiting for the user.
 
 **Claude Code process (user 2026-12-15: «бест практики… як правильно налаштувати процес», docs/claude-process.md).**
-- [x] CLAUDE.md cut to a 78-line core; the feature log → docs/FEATURES.md; traps by area → .claude/rules/*.md (paths);
-  .claude/settings.json (asks before git push / release, denies editing .env, the DB, src/themes/active) + hook
-  .claude/hooks/after-edit.mjs (prettier + eslint after every edit); skills /check /deploy /release /handoff
-  new-collection; agents get skills / model; closed queue items → docs/roadmap-done.md.
 - [ ] Try it for a few tasks: a rule should load by itself when its files are opened; `/doctor` shows the setup.
 
 **Nova Poshta statuses (user 2026-12-15: «де позначати, що відправив, чи воно саме оновить статус?»).**
-- [x] Hourly «Отримане» from NP tracking + Telegram alert on refusal / return (lib/checkout/npAutoStatus.server; user: «так»).
 - [x] 2026-12-20 A parcel NP still hasn't received a day after the ТТН (code 1) → one Telegram alert + a note line
   (hourly run; tests/int/npAutoStatus). Ukrposhta price estimate waits for a client with an Ukrposhta contract (API token).
 
@@ -250,8 +245,9 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   headers, post excerpts, stats and filter tiles (utilities/tieNumbers). Left: the about-us figure «2 500 ₴» has the label
   «безкоштовна доставка від» (ends in «від») — content, reword in the admin; the folded footer column on phones hides the
   current page's link (breadcrumbs and the title already say where you are: left as is).
-- [ ] Left from the item above: ✓ 2026-12-20 the goals message leads with what is won («Подарунок ваш · ще 140 ₴ — і
-  доставка 0 ₴», one line in the drawer); on a phone the move dialog → /checkout may paint once at the old scroll.
+- [x] Left from the item above: ✓ 2026-12-20 the goals message leads with what is won («Подарунок ваш · ще 140 ₴ — і
+  доставка 0 ₴», one line in the drawer); ✓ 2026-12-22 phone, scrolled page → cart → /checkout:
+  measured frame by frame, 4 of 4 paint at the top at once (the old-scroll frame is gone).
   Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles
   (visual-qa 2026-12-12). 2026-12-13: titles take two lines there (prices on one line); the strip itself stays (moving the
   carousel down only moves the hole). The red order button vs a terracotta accent was the smoke DB theme; live is green.
@@ -434,36 +430,7 @@ Prom portal categories.
 
 ## Next after «Купують разом» (user 2026-12-08: «примитивный конструктор как в Shopify»)
 
-- [x] **QA role + on-page remarks** (done 2026-12-08: role «Тестувальник», collection remarks, storefront layer components/Remarks, /admin/remarks; later: a screenshot with the remark) (user 2026-12-08, first: «даю комусь сайт, він пише й коментує по ходу, що ок, що
-  ні»): role «Тестувальник» (no orders / buyers / money); a «Зауваження» button on the storefront for testers and the
-  owner — click a spot → text (+ the page, screen size, device, element) → collection «Зауваження» (нове / в роботі /
-  виправлено / не баг, replies), a list page in the admin and a Telegram alert. Marker.io / BugHerd-like, built in.
 
-- [x] **Teach the chat AI** (done 2026-12-09: collection chat-knowledge, /admin/assistant, 👍/👎, «У базу знань», Telegram /kb, «Модель для чату»; later: embeddings once a base outgrows word matching) (user 2026-12-08: «відповідає зовсім тупо, як навчити?»; it runs on Haiku 5.5 with
-  catalogue lines + delivery facts only). No fine-tuning: a «База знань» collection (question → answer, free texts:
-  contraindications, how to take, returns) read first; «Зберегти як відповідь» on a manager's chat reply (admin
-  ChatPanel and Telegram) → a Q&A entry; an admin test page (ask → see the answer → «Виправити» saves it); 👍/👎 on AI
-  answers in the chat history; the viewed product's usage / actives / supply / reviews in the context; a model setting
-  for the chat (Sonnet for quality).
-- [x] **AI quiz picks** (user 2026-12-08, a paid app; done 2026-12-09): app «Підбір з ШІ у квізі» (quizAi, off by
-  default, the developer offers it); Quiz global group «Підбір за допомогою ШІ» (switch + a hint for the AI). After the
-  answers Claude picks from the catalogue (lib/ai/quiz.server: catalogue + filter values, price limit and stock checked
-  on the server) with a line about the pick and «чому саме вам» per product; each answer combination asked once (6 h
-  cache), 10 fresh ones an hour per visitor; no answer in 12 s = the rule-based pick. ~$0.003 a combination on Haiku.
-- [x] **Scale test: 10k+ products** (user 2026-12-08; done 2026-12-09, details and how to re-run: docs/scale-test.md).
-  `pnpm scale seed 10000` (a generated YML through the «Переїзд» importer into data/scale/shop.db, 18 min) · `serve` (:3300)
-  · `bench`. Fixed: SQLite statistics (lib/db/optimize.server: list queries 390 → 20 ms, admin product list 2.8 s →
-  0.13 s), sort indexes + tie-break direction, the filter scope by plain SQL (/shop 2 s → 0.27 s), category counts by
-  GROUP BY, «Показати ще» capped at 15 pages, an importer bug (categories under a non-section). Slow SQL log: SQL_SLOW_MS.
-- [x] **Scale test, round 2** (2026-12-09 evening, docs/scale-test.md): 30 000 orders (`pnpm scale orders`), many
-  shoppers at once (`pnpm scale load`), a buyer's walk in Chrome (scripts/scale/browse.mjs). Fixed: «Аналітика» 5.1 s →
-  0.5 s, admin home 1.6 → 0.55 s, every signed-in request −200 ms (orders index customer + date), the product page no
-  longer waits 3 s after an order changes (caches marked stale, recounted in the background). 0 errors at 50 shoppers.
-- [x] **Cache the product page** (done 2026-12-09): ISR, rendered on the first visit, dropped by every save that shows
-  on it (lib/productPages.server: product, variant — a sale's stock too —, review, category, discount, shared texts,
-  settings globals), by time (10 min) for other products' cards. A cached product page: 9–15 ms instead of ~140 ms;
-  144 cached pages a second at 20 shoppers instead of ~8. Disk: ~700 KB a visited product page (10 000 → up to 7 GB).
-  ?variant= reaches the client parts through components/product/ProductParams (useSearchParams would make it dynamic).
 - [x] **Catalogue cache** (2026-12-22, lib/pageCache): /shop, /catalog/<slug>, /brands/<slug> without filters answer from
   ready HTML in memory (src/proxy.ts) — the page's own HTML, not another route, so the first filter click remounts
   nothing. Smoke build: 90–133 → 8–13 ms a page, 14 → 276 requests a second; the HTML is the same byte for byte. Dropped by
@@ -477,17 +444,10 @@ Prom portal categories.
   first filter click (another route segment: filter state, the tuned «nothing jumps» behaviour). Not now: 0.2 s is
   fine and 1 core holds; when a shop needs it, first try a lighter page (fewer bytes per card / filter list) or
   Next cache components (prerendered shell + the filtered part streamed).
-- [x] **Search with typos** (2026-12-09): lib/search/fuzzy.server — an empty match retries with the shop's own words
-  (1–2 letters off, the start of a word, the wrong keyboard layout both ways); «Показуємо результати для «…»» in the
-  header panel, the /search heading. ~100 ms at 10 000 products.
 - [x] **AI on a big catalogue** (2026-12-22): up to 300 products the AI sees the whole shop as before; above that the 150
   closest to the question (lib/ai/catalogueRank: words in the title, sections, purpose, description; quiz filter values;
   «до 1000 грн»), then the best rated of every section and the list of sections. ~0.3 s at 10 000 products (first ~1 s).
   Left if a big client needs it: a question in words the shop never uses («млявість») gets only the best of each section.
-- [x] **Subscriptions v1 done (2026-12-09)**: app «subscriptions» — buy box, cart line, checkout consent, signed page
-  /subscription/<key>, «Мої підписки», reminders (Telegram / e-mail / SMS), nightly job, «Замовлення → Підписки», the
-  subscription panel, order badges; smoke subscription.spec. Left for v2 (below): the token auto-charge, changing the
-  address / branch from the buyer's page (now: through the shop), analytics «Підписки» (MRR, churn), dashboard tile.
 - [ ] **Subscriptions: research before going further** (backlog, user 2026-12-10: «проаналізувати, як правильно
   налаштовувати, як використовують інші магазини зі схожою тематикою, як інший товар налаштовувати з підпискою, періоди
   налаштовувати окремо?»). Questions: how supplement / cosmetics DTC shops (UA + abroad) set subscriptions up — which
@@ -504,17 +464,6 @@ Prom portal categories.
   списання», analytics. v1 (user 2026-12-09): every delivery confirmed by the buyer (reminder 3 days before →
   «Підтвердити» = pay by the usual WayForPay page / COD order), no WayForPay changes needed; auto-charge by token =
   a later switch once WayForPay enables tokenization / CHARGE for the merchant.
-- [x] **A/B tests («Експерименти»)** (2026-12-10: app abTests, collections/AbTests, lib/ab + ab.server, head script, AbPanel / AbSections, demo `pnpm demo:ab`; v1 = sections of one page or a theme option; settings such as a discount % as B — later) (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
-  collection «Експерименти» (hypothesis text, what changes: a block variant / a setting such as the set discount 0 vs
-  10 % / a heading text / the theme option; split 50/50; goal: add to cart, checkout, order, revenue per visitor;
-  start / stop). The visitor gets a sticky variant (cookie bh-ab, set in src/proxy.ts so the server renders it — no
-  flash); lib/analytics events and orders carry the variant; a results page: visitors, conversion and revenue per
-  variant, the chance B is better (Bayesian), «зарано» until ~2 weeks and enough orders; «Застосувати переможця».
-  Owner rule shown in the admin: one test per page at a time, write the hypothesis first, don't stop on day 2.
-- [x] **Page builder in the theme editor** (2026-12-10: ThemeEditor «Сторінки» = ThemeEditor/PageBuilder; pages via drafts + /next/preview, landings save directly; hidden = docs' hiddenSections; quick fields from block configs; header / footer stay in their globals): a «Сторінки» tab on /admin/theme — pick a page (Головна, a category landing,
-  an info page), its sections (Pages / Categories layout blocks) as a list: drag to reorder, eye to hide, click to edit
-  the section's fields; the storefront frame beside it updates live (Payload Live Preview for pages, or our ThemePreview
-  frame + a draft render). Add a section from the block chooser with previews. Header / footer as fixed sections.
 
 ## What sells (research 2026-12-08, the user: «иногда кажется реклама только важна, а не сайт»)
 
@@ -522,34 +471,6 @@ Leading DTC beauty / supplement shops (Huel, Grüns, Seed, AG1, The Ordinary, Ma
 Klaviyo / Deloitte UA data. Ads decide how many come; the page, checkout and repeat orders decide what one buyer costs
 (CAC = CPC ÷ conversion: 1.5% → 2.5% = −40% per sale; Google prices clicks by landing page quality, Meta by predicted
 conversion). For consumables the profit is the 2nd–5th order. To do, by value:
-- [x] «Купують разом» redesign (2026-12-08: variant A built — set discount setting, «Без знижки за комплект», «Вистачає на», category «Доповнюють») — 4 variants shown to the user (canvas «Часто купують разом — варіанти блоку»): A bundle
-  with «+» photos and −X% total, B routine steps, C compact «+» tiles, D preset set in the buy box. Picks must be
-  logical (a kids toothpaste beside a protein kills trust — Baymard): the product's own «Купують разом» first, then
-  category logic, co-purchases last. A bundle price needs the discount engine (placeOrder).
-- [x] (2026-12-10: CheckoutSettings.reviewAsk + job reviewAskDaily 12:00 — orders.reviewAsk.receivedAt dated on «Отримане»,
-  12 days later one message Telegram → SMS → e-mail with /review/<n>.<sig> («Як вам покупка?»: the order's products, stars →
-  ReviewForm with the order reference: verified, no e-mail field); approving a review with a photo sends a one-off code
-  from the PHOTO discount (−10%, once per order); scripts/review-ask-check.ts, smoke review-ask.spec. Open: «5–10 reviews per
-  product first» is content — ask the first buyers by hand) Reviews with photos asked 10–14 days after delivery (Telegram / SMS), a bonus for a photo; 5–10 reviews per product
-  first (Spiegel: +270% purchase likelihood at 5 reviews).
-- [x] (2026-12-10: CheckoutSettings.reorder + job reorderDaily 11:00 — lib/reorder(.server): due by «Вистачає на» ×
-  quantity, Telegram → SMS → e-mail, one-off code from the REPEAT discount, /checkout?reorder=<n>.<sig> refills cart +
-  form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: (Viber done 2026-12-10: CheckoutSettings.sms «Спершу Viber» through SendPulse or TurboSMS, SMS fallback); (done 2026-12-10: «Повернення
-  покупців» in Аналітика, lib/returnsStats.server — reminders → orders by utm_source=reorder, codes used; review asks → reviews, photos, rewards); products without «Вистачає на» are never reminded) Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
-  one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
-- [x] (2026-12-10: «Курс прийому» rows for products with «Вистачає на …» — components/product/QuantityBreaks CourseRow,
-  lib/course: «Курс 30 / 60 / 90 днів», packs, ₴ / день, «Найвигідніше» on the lowest per day; subscription plans as the same
-  rows; CheckoutSettings.course: pieces instead, the guarantee line under «У кошик». Left out: «що очікувати: 7 / 14 / 30
-  день» — health promises on dietary supplements are restricted by UA advertising law, only with the brand's approved texts;
-  a first-order gift = the existing «Подарунок» discount with a new-buyer condition, if ever) Buy box like the leaders: a «Курс на 30/60/90 днів» option marked «Найвигідніше», price per day, a gift on the
-  first order instead of a deep discount; a guarantee line next to the button; «що очікувати: 7 / 14 / 30 день».
-- [x] (2026-12-10: CheckoutSettings.codGuard — prepayment by card for new buyers / all, a limit, no cash after N
-  refusals, a call note from a sum; lib/checkout/codGuard(.server), GET /next/checkout/cod, placeOrder enforces, WayForPay
-  pays the prepayment only (settle → «При отриманні», payment.prepaid), the waybill's cash part = sum − prepaid, risk notes
-  in OrderPanel and the Telegram alert, «Відмови від накладеного» on the dashboard; scripts/cod-guard-check.ts. Open: the
-  prepayment's fiscal receipt: «Видати фіскальний чек» refuses on such orders, issue it in the Checkbox cabinet) Cash on delivery guardrails
-  (refusals 30–44% in UA; each 150–300 ₴): optional prepayment, a limit, a confirm message for risky orders; track the
-  refusal rate.
 - [x] Already there: free-delivery line, NP branches / postomats, server ad events, Telegram order updates, quantity
   tiers, bundles, quiz, installments info.
 
@@ -567,22 +488,6 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   API muted autoplay; branding may flash and must not be covered, ~1 MB player, youtube-nocookie + after cookie
   consent). Common: poster first and fade in on «playing», a custom white sound button (off by default, unmute on
   click), «only the poster on phones / Save-Data / reduced motion». Waits for a design idea from the user.
-- [x] **AI settings** (2026-12-07): «Налаштування → Штучний інтелект» (globals/AiSettings): on/off, model (Haiku 5.5
-  for the demo / Sonnet 5.5 / Opus 5.5 with prices), monthly limit in $, the spend panel (components/admin/AiSpend:
-  month / today / last month, by task, by model, latest calls, «Перевірити звʼязок»); every call logged in
-  «Журнал ШІ» (ai-usage, 13 months). lib/ai.server askAI() is the one door (key server-only, OUTBOUND_OFF blocks it).
-  First use: SEO «Згенерувати» (Claude writes from the page's facts, templates when off / over the limit / failing).
-  Next AI uses: the chat assistant (lib/chat/ai.server), product descriptions, review replies.
-- [x] **AI search («Огляд від ШІ» in Google, ChatGPT, Perplexity)** (2026-12-07): writers lib/ai/writers.server —
-  «✨ Запропонувати питання (ШІ)» on products and categories (6 FAQ rows from the saved data, added to the form),
-  «✨ Написати короткий опис (ШІ)» for categories (answer-style intro), «✨ Чернетка статті з ШІ» in posts (answer
-  first, H2 sections, links to fitting products found by name and actives, meta; saved as a draft; ≈ $0.003 on
-  Haiku). Global «Пошукові системи й ШІ» (globals/SearchEngines): AI bots allowed / blocked (own robots.txt group),
-  Google / Bing verification meta, llms.txt intro; IndexNow (lib/indexNow.server: publish → Bing in 15 s, key at
-  /indexnow-key.txt, only on a real domain). BlogPosting without an author names the shop. Demo: one draft article
-  «Як приймати NMN і з чим його поєднувати». Found by the FAQ writer: Anti-Age Code says «60 капсул» in the text but
-  «30» in the specs — the user should check.
-  Later: Search Console on the client's domain (AI Overviews show in its numbers), more answer articles.
 
 - [ ] **Fiscal receipt for the cash-on-delivery prepayment** (backlog, user 2026-12-10: wait for the accountant). Today a
   prepay order gets no receipt automatically («Видати фіскальний чек» refuses it). Ask the accountant: NP «Грошовий
@@ -660,9 +565,6 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 ## Before the first real client (must)
 
-- [x] **Page builder publish vs the cached home page** (2026-12-10, fixed the same day): it failed 2 of 3 smoke runs — Payload
-  runs afterChange before its transaction commits, so a visit in between cached the old page. Every hook now revalidates
-  through lib/revalidate (now + again in next/server `after`, once saved); 42/42 + 3 page-builder reruns passed.
 - [ ] **Run the launch-check agent** on the client's VPS before buyers come (.claude/agents/launch-check.md). On the
   demo (2026-12-09) it lists what a real launch must replace: WayForPay test merchant, demo bank requisites and the
   «Демо-магазин» checkout notice, demo legal pages (offer without the seller's details), managers not notified of orders,
@@ -670,38 +572,10 @@ Do NOT start these before the user names a real client. Then go through them in 
   addresses, «Demo» in the shop name, DEMO10 and wheel test codes, stock 100 placeholders, test Checkbox licence, SMS on
   without a key, SMTP_FROM on gmail, no Turnstile, a Telegram bot shared with another project, STRIPE_* / TWITTER_* in .env.
 
-- [x] **Security review** (2026-12-09: three read-only reviews — public endpoints, access control, injection / SSRF /
-  secrets; tests/smoke/security.spec.ts keeps the fixes). Fixed: another product's variant at checkout (price
-  tampering), the orders list open to editor / developer / tester, `_verified` settable by buyers and kept on an
-  e-mail change, draft preview without staff / with an empty secret, the wheel's prize codes public, no checkout
-  limits, import / export files open to buyers, /api/payload-jobs/run open, money settings switched by the developer,
-  orders' service fields and accessToken readable over the API, SSRF through redirects / IPv6-mapped / CGNAT
-  (lib/safeFetch.server), the user's name unescaped in letters, /discount ?redirect=/\evil, `//` links in chat and
-  remarks, no security headers / HSTS, the login cookie without Secure, Host-based fetches in the proxy and
-  WayForPay URLs, Ethereal in production, a replayed WayForPay answer after a refund, «оплата при отриманні» on retry
-  where the shop doesn't take it.
-  Low items (2026-12-10): «Підтверджена покупка» only from the order's review link or a signed-in account (a typed
-  matching e-mail is a hint in the alert); /next/spin mails the code to the address instead of showing it on a repeat
-  spin; markOrdered closes other drafts by phone (e-mail only for drafts without a phone); /next/delivery rate-limited;
-  BEHIND_CLOUDFLARE=1 → CF-Connecting-IP. Accepted: rate limits live in memory (one process; a restart resets them);
-  DNS rebinding in safeFetch (staff-only inputs); Payload's csrf list unset (SameSite=Lax protects; the list would
-  refuse API clients without Origin).
-- [x] **Database migrations instead of the dev push** (2026-12-03: baseline in src/migrations, `pnpm migrate`). Today the dev server syncs the SQLite schema itself
-  (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
-  `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.
 - [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; 2026-12-22 a copy per day for 14 days, each checked, and a test restore of a nightly copy on the VPS: database whole, 363 of 363 photos; the off-server copy still waits for the user's R2 bucket): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
-- [x] **Deploy kit** (2026-12-03: deploy/ — README, systemd, pm2, Caddyfile, backup.sh, update.sh; .env.example): Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
-  template, health check.
-- [x] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →
-  thank-you → order in the admin → waybill. Run before every update. (2026-12-04: `pnpm test:smoke`, 14 tests,
-  ~2.5 min: own production build on :3100 over a copy of the DB, OUTBOUND_OFF=1; the waybill is only checked to
-  render, never created. Not on servers — needs Chrome.)
 
 ## Weak spots vs Horoshop / Prom / WooCommerce
 
-- [x] (2026-12-05: Google, Meta, Rozetka, Prom, Hotline at /feeds/*.xml; categories mapping 2026-12-07) **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
-  Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
-- [x] (2026-12-05: Suppliers, nightly sync by SKU; 2026-12-07: new products as drafts — name, SKU, price by the rule, stock, description, up to 5 photos, category / brand by name, 50 a run, lib/suppliers/create.server) **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
 - [ ] **Dropshipping** (backlog, user 2026-12-07: «заложить, делать когда будет реальный поставщик для теста»):
   (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
   the supplier as sender; (b) the shop is the supplier — partner accounts, drop prices, a feed for droppers,
@@ -710,12 +584,6 @@ Do NOT start these before the user names a real client. Then go through them in 
   (from the sync, by SKU), an order line «від постачальника» → the supplier gets the order (e-mail / Telegram /
   their API), the waybill from the supplier's Nova Poshta key as sender, the supplier's stock separate from ours.
   Estimate: (a) 4–6 days, (b) 8–12 days, plus a test with the real supplier.
-- [x] **Big catalogues** (2026-12-07): from 600 products in a category / search (lib/catalog/scope.server
-  SERVER_FACETS_FROM, FACETS_SERVER_FROM in .env) the filter counts are made on the server — the page sends the
-  counts for its selection, the filters ask GET /next/catalog/facets for the others (the sheet's «Показати N»), the
-  last counts stay on screen meanwhile. 20 000 products: 70 ms, a 3 KB answer instead of a ~2 MB list. Smaller
-  catalogues keep the instant in-browser counts. Smoke: catalog.spec has a phone sheet test; run the suite with
-  FACETS_SERVER_FROM=1 to test the server path on the demo.
 - [ ] Past ~30 thousand products or for ranked / synonym search: a search engine (Meilisearch / Typesense; typos
   are handled in-house since 2026-12-09) — when a
   client has such a catalogue.
@@ -729,9 +597,6 @@ Do NOT start these before the user names a real client. Then go through them in 
   «Покупка частинами» and PrivatBank «Оплата частинами» APIs as payment types at checkout (contracts by the client).
   Backlog (user 2026-12-07): labour-heavy — each bank: contract, test keys, its own payment flow, callbacks, refunds;
   about 4–6 days per bank. Start when a client asks and has the contract.
-- [x] **SMS** for buyers without Telegram (2026-12-07, user: «предварительно настроить, это важно»): TurboSMS or
-  SendPulse, events placed / shipped / cancelled, texts, «only without Telegram», test SMS, «Журнал SMS». Demo
-  settings on; real sending needs the client's paid package, alpha name and key (with «є клієнт»).
 - [ ] **Markets: languages + countries** (user 2026-12-14: «мультиязычность и мультимаркет как в Shopify, на Германию
   выходить — свои оплаты и доставки; заложить уже сейчас?»). Decision 2026-12-14: not built now, only kept possible.
   - Why not now: Payload localization turns every text field into per-language rows (a migration of the whole
@@ -746,7 +611,6 @@ Do NOT start these before the user names a real client. Then go through them in 
   - When a client sells abroad: 1) Payload `localization` (uk + de/en) on products, categories, pages, posts, globals;
     2) a «Ринки» global: country → language, currency, carriers, payment types, tax; 3) /de/… routes (Next i18n
     routing) and hreflang in the sitemap; 4) price per currency (plugin priceIn<CUR>); 5) legal pages per market.
-- [x] (2026-12-04, queue item 3) **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
 - [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin
   mainly gives products/variants/carts.
 
@@ -755,44 +619,20 @@ Do NOT start these before the user names a real client. Then go through them in 
   list was rendered (a product at the «Новинка» days boundary). Make the card's «now» come with the list itself.
 
 ## Promised features (the user's ideas)
-- [x] SEO «Згенерувати» for title and description (2026-12-06): products, categories, brands, posts, pages; a new
-  variant per click from the item's own data (lib/seo/generate.server; an AI writer can replace it later).
-- [x] (2026-12-06: meta.shoppingTitle, empty → lib/feeds.server shoppingTitle; Google and Meta feeds) «Назва для Google Shopping» on products (brand + what + key property + volume, up to 150) with the same
-  generator; the Merchant feed uses it, the description stays factual (no promo words).
-- [x] (2026-12-06: app/llms.txt/route.ts, smoke-tested) AI search: /llms.txt (shop, sections, delivery and payment in plain text); robots.txt already lets AI bots in
-  (rule «*»); keep Product / FAQ JSON-LD and direct FAQ answers.
 - [ ] Shop migration service «з Shopify до нас» — see the section «Shop migration service» below (2026-12-06).
 
-- [x] Pre-launch password page «Скоро відкриття» (2026-12-04): Налаштування → Доступ до магазину, countdown,
-  «Повідомити про відкриття» → Підписники, preview password / admin pass, noindex while closed. Off by default.
 
 - [x] Clean-up and refactor (2026-12-04): template seed endpoint and Stripe removed, ~20 dead files, shared request
   guards (lib/http.server, lib/html, isAdminUser), one cart-lines parser (lib/checkout/lines), checkout / order panel /
   wheel / filters split into parts; −3 470 lines. Left: 59 lint errors (mostly react-hooks set-state-in-effect),
   header comments in 18 src/blocks files, the template e2e test (English UI + Stripe) → replaced with our smoke tests (2026-12-04).
 
-- [x] Refunds («Повернення коштів», 2026-12-03): whole order or lines, WayForPay REFUND, Checkbox return receipt,
-  certificate / bonus parts back, stock, statuses «Частково повернене» / «Повернене», buyer letter + Telegram (docs/REFUNDS.md).
 
 - [x] Discounts engine (docs/DISCOUNTS.md, 2026-12-03): automatic discounts and codes on products / categories / brands,
   2+1, every N-th, gifts, free shipping, the best set for the buyer, per-line split on the order (refunds, Checkbox,
   WayForPay); cart and checkout priced by the same engine, badges; admin templates, one-off codes + CSV, «Перевірити
   на кошику», per-discount results. Left: «магазин платить до N ₴» for shipping, «товари-умова» for gifts.
-- [x] Filters: horizontal layout (2026-12-07): «Де фільтри на компʼютері» in «Фільтри каталогу» — column or «рядок над
-  товарами» (components/filters FilterBar: a pill per group with a dropdown, switches as pills, a stable list that greys
-  instead of hiding, «Скинути все» beside the count; full-width grid 4–5 a row). Phones unchanged.
 - [x] Filters: colour swatches and size/volume chips from product variants (done earlier: source «Варіант товару»).
-- [x] Blog: reading progress bar on articles (2026-12-02).
-- [x] Mobile checkout (2026-12-06): the order on top as a collapsible bar (photos, N товарів · sum; opened = editable
-  lines), «Підсумок» with codes, totals and the pay button at the end after the steps; checkout header = logo ·
-  «Безпечне оформлення» · phone (no exit link: «Продовжити покупки» sits under the lines); compact one-line footer.
-- [x] (2026-12-05: product page counts the cart) Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
-- [x] (2026-12-05: CheckoutSettings tabs, category form with «Розділ») Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
-  (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.
-- [x] Account pages, login / register redesigned (2026-12-03).
-- [x] E-mail confirmation on sign-up; guest orders on a confirmed address join the cabinet (2026-12-03).
-- [x] «Надіслати лист ще раз» for an unconfirmed account (/next/auth/resend, 2026-12-03).
-- [x] «Converting circular structure to JSON» on the product form fixed by a plugin-seo patch (2026-12-03).
 
 ## Shop migration service («переїзд до нас», user 2026-12-06)
 
@@ -864,43 +704,6 @@ design and blocks instead), payment history and payouts, gift cards' balances un
 
 - Proposal 2026-12-06 (the user asked to split the look from the features for ~5 clients): docs/ARCHITECTURE.md —
   core · features (registry + client.config) · themes (tokens, section variants, @theme overrides) · clients/.
-- [x] Step 1 (2026-12-06): feature registry src/features/catalog.ts + clients/bioharmony/client.config.ts; quiz, chat,
-  feeds, popups switch off without a schema change (plugins/features, lib/features featureOn / featureGate / blockOn);
-  «Налаштування → Для розробника → Модулі магазину» lists them.
-- [x] Step 2 (2026-12-06): theme tokens — presets in src/themes/presets (bioharmony = globals.css, clay «Теракота»),
-  fonts in src/themes/fonts, global «Тема сайту» (preset cards, own accent colour, radius) → lib/theme themeCss in the
-  root layouts; drawings and dark panels use --brand / --brand-ink / --ink / --cream; order buttons --cta.
-- [x] Steps 3–5 (2026-12-06): hooks useProductCard / useCartDrawer / useBuyBox (checkout and filters were split
-  already); slots src/themes/slots.json linked per client by scripts/theme-link.mjs into src/themes/active (predev,
-  prebuild, postinstall, smoke); second demo client clients/demo-clay (Теракота, own card + announcement bar, quiz /
-  chat / popups off); `pnpm client:preview <client>` builds it on :3200 with its own DB copy; CLIENT in .env.
-- [x] «Збери свій набір» redesign (2026-12-06, after looking at ~14 shops' builders): tier ladder always visible,
-  category tabs, quick look, «+ У набір» / «✓ У наборі» with reasons when blocked, slots box, discount in hryvnias
-  (set discounts are whole hryvnias now, engine + lib/bundles), compact phone bar + sheet, edit banner, «Зібрати ще
-  один», picks kept in sessionStorage. Ideas not done yet: a bonus at the top tier, a set type to start from.
-- [x] «Зробити подарунком» for sets (2026-12-06): Bundles global «Подарунок» (on, free card, up to 3 packaging
-  products); the builder's gift row + GiftDialog; packaging = an ordinary product line (price, stock, receipts,
-  refunds as usual), the card text in claim.gift → order contact.giftNote (OrderPanel, manager e-mail, Telegram
-  mark, the buyer's order page). Demo: «Подарункова коробка» 79 ₴ and «Крафтовий пакет» 35 ₴ (collection
-  «Подарункове пакування»). Smoke: tests/smoke/bundle.spec.ts. Later: print the card text on the packing list.
-  In the cart the packaging is the set card's last row (× drops it, the set stays a gift).
-- [x] Several builders + hub (2026-12-06, the user: shops push cosmetics, home and slimming sets): /bundle lists every
-  builder (cards: photos, tiers, «до −20%», products count, gift), builder pages have crumbs → /bundle and chips
-  between builders («Коротка назва»), sitemap, header «Набори та програми» → «Збери свій набір». Demo builders:
-  Детокс, Краса (beauty), Еко-дім (eco-home, 6 slots), Схуднення (slim, from 2 products) — scripts/lib/demo-bundles.
-- [x] Repeats and variants in sets (2026-12-06): per builder «Один товар — до N шт.» (repeat; 1 = different products
-  only, the discount for variety; 2–5 = the tiers count all units) and «Товари з варіантами» (the buyer picks a
-  variant in the tile; different variants = different items). Claim { products, variants? } paired (lib/bundles
-  claimItems / lineFits, shared by the cart and the engine); tiles: toggle, or a − N + stepper + variant select;
-  the cart's set card merges the same line into «2 шт.». Demo: Схуднення = repeat 2 + variants (the shaker).
-- [x] Ready sets and a full-set gift (2026-12-06): per builder «Готові набори» (up to 3, «Почати з готового» cards
-  above the products, one tap fills the set) and «Подарунок за повний набір» (a product at 1 ₴ with each set at
-  the last tier: engine gift line, stock and receipt as any gift; badge on the last tier, a line under the ladder,
-  «+ подарунок» in the hint). A set below its first tier keeps its gift mark in the cart and its «Подарунок» note in
-  the order. Demo: presets for all four builders, gifts for Детокс / Краса / Еко-дім.
-- [x] Printing for bundles (2026-12-06): OrderPanel «Пакувальний лист» (A4: goods as checkboxes, gifts, comment, the
-  gift note) and «Надрукувати листівку (A6)» from contact.giftNote (components/admin/OrderPanel/print). A builder's
-  own photo for the /bundle card already existed (builder «image»); the hub's last tier shows «+ 🎁» for a full-set gift.
 - [ ] Next for modules: more features in the registry (reviews, bonuses, gift cards, recovery, analytics), more
   slots when a client needs them (header, product gallery, checkout summary), section variants in the admin.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,
@@ -910,18 +713,6 @@ design and blocks instead), payment history and payouts, gift cards' balances un
 - [ ] **Theme layer**: the storefront reads design tokens (colours, fonts, radius, shadows, spacing) from a
   «Тема» global instead of fixed values in globals.css; **presets** to start from — BioHarmony (paper + green),
   Мінімал (white + black), Бʼюті (nude + rose), Техніка (dark + blue) — each still editable.
-- [x] **Layout variants** (2026-12-08, the theme editor «Макет»: header, product card, product page, footer — see the
-  theme editor item above; more variants = one attribute value + CSS) per section, chosen in the admin: header (logo left / centred / with search), product
-  card (classic / overlay / compact), product page (gallery left / sticky / full-width), filters (column / row
-  on top), footer. Blocks of the home page already are this kind of building set.
-- [x] One «core» repository (2026-12-08): clients are folders (clients/<client>/, config + own theme components), not
-  forks or branches, so a core update reaches every client. Releases: `pnpm release patch|minor|major`
-  (scripts/release.mjs: checks + smoke, version, CHANGELOG.md, commit + tag, no push). Safe update on a VPS:
-  deploy/update.sh builds into .next-build beside the running .next, migrates, swaps, restarts, checks the shop
-  answers, else deploy/rollback.sh (previous build + code; the DB stays, restore from the backup only if needed).
-  A failed build or migration never touches the running shop. Version + commit in «Налаштування → Для розробника».
-  Each VPS reads the private repo with its own read-only deploy key (deploy/README.md). Later, if clients grow:
-  a client's private files in a separate repo, an «оновлення доступне» note in the admin.
 
 ## How updates work (several clients, each on their own VPS)
 
