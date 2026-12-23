@@ -8,7 +8,7 @@ import React from 'react'
 
 import { ShopLogo } from '@/components/admin/Graphics'
 import { BeforeLogin } from '@/components/BeforeLogin'
-import { guestMode } from '@/lib/guest'
+import { guestMode, guestTarget } from '@/lib/guest'
 
 import { StaffLoginForm } from './Form'
 
@@ -23,7 +23,7 @@ export function StaffLogin({ initPageResult, searchParams }: AdminViewServerProp
       <div className="login__brand">
         <ShopLogo />
       </div>
-      <BeforeLogin />
+      <BeforeLogin to={guestTarget(searchParams?.to ?? searchParams?.redirect)} />
       {!guestMode() && <StaffLoginForm to={to} />}
     </>
   )

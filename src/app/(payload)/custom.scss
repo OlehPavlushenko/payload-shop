@@ -451,6 +451,22 @@ html[data-theme='dark'] .collapsible {
   }
 }
 
+// An order's side column holds only hidden fields most of the time: then the order takes the whole width
+@media (min-width: 1025px) {
+  html.order-form
+    .document-fields--has-sidebar:not(
+      :has(.document-fields__sidebar-fields .field-type:not(.row))
+    ) {
+    .document-fields__main {
+      width: 100%;
+      border-right: 0;
+    }
+    .document-fields__sidebar-wrap {
+      display: none;
+    }
+  }
+}
+
 // Document sidebar: the same paper as the page, a soft divider
 .document-fields__sidebar-wrap,
 .document-fields__sidebar {
@@ -551,6 +567,7 @@ html[data-theme='dark'] .template-minimal__wrap {
   font-size: 13px;
   line-height: 1.4;
   text-align: center;
+  text-wrap: balance;
 }
 
 // Price fields of the ecommerce plugin (formattedPrice) don't pass the row width: in a row they take their share

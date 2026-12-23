@@ -149,6 +149,8 @@ export async function promos(payload: Payload, context: Record<string, unknown>)
       wheel: {
         ...promo.wheel,
         enabled: true,
+        // The visitor looks around first; the gift button is there all the time
+        triggers: { ...promo.wheel?.triggers, delay: 40, scroll: 0, exitIntent: false },
         heading: 'Крутіть колесо — виграйте знижку до 15%',
         segments: (promo.wheel?.segments ?? []).map((s, i) => {
           const prize = i % 2 ? PRIZES[((i - 1) / 2) % PRIZES.length] : null

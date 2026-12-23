@@ -27,6 +27,7 @@ import type { Endpoint } from 'payload'
 
 import { can } from '@/access/roles'
 import { fail } from '@/lib/api.server'
+import { GUEST_MESSAGE, guestMode } from '@/lib/guest'
 
 import { createWaybill, deleteWaybill, forgetTrack, quote } from '@/lib/checkout/novaposhta.server'
 import type { OrderLine } from '@/lib/checkout/orderLines'
@@ -67,6 +68,9 @@ const managePost: Endpoint = {
     const order = await load(req)
     if (!order) return fail('Замовлення не знайдено', 404)
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
+    // The read-only copy lets this address through for the previews only (lib/guest)
+    if (guestMode() && !['editPlan', 'refundPlan'].includes(String(b.action)))
+      return fail(GUEST_MESSAGE, 403)
     const update = (data: Partial<Order>) =>
       req.payload.update({
         collection: 'orders',

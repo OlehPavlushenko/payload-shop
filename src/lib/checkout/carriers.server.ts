@@ -3,7 +3,10 @@
 // rate, so a refused call waits and tries again), Meest and Delivery (public lists). Ukrposhta has no open
 // directory: the page asks for its city and branch index as text. Results are kept in memory (one load shared
 // by visitors asking at once; a failed load is dropped). Uses fetch.
+import { guestMode } from '@/lib/guest'
 import { pluralUk } from '@/lib/plural'
+
+import { demoCities, demoPoints } from './demoDirectory'
 import type { Carrier } from './options'
 
 export type Place = { id: string; name: string; hint?: string }
@@ -347,6 +350,7 @@ async function daPoints(city: string, q: string): Promise<Place[]> {
 /** Cities of a carrier that delivers there (2+ letters typed). */
 export async function findCities(carrier: Carrier, q: string): Promise<Place[]> {
   if (q.trim().length < 2) return []
+  if (guestMode()) return demoCities(q)
   if (carrier === 'np') return npCities(q.trim())
   if (carrier === 'meest') return meestCities(q.trim())
   if (carrier === 'delivery') return daCities(q.trim())
@@ -361,6 +365,7 @@ export async function findPoints(
   q: string,
 ): Promise<Place[]> {
   if (!city) return []
+  if (guestMode()) return demoPoints(city, type, q)
   const list =
     carrier === 'np'
       ? await npPoints(city, type, q)

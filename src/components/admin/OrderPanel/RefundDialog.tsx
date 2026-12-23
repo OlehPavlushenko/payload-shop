@@ -68,12 +68,15 @@ export function RefundDialog({
   const key = JSON.stringify(picked)
 
   const call = async (action: string, body: object) => {
-    const r = await fetch(`/api/orders/${order.id}/manage`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, ...body }),
-    })
+    const r = await fetch(
+      `/api/orders/${order.id}/manage${action === 'refundPlan' ? '?plan' : ''}`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...body }),
+      },
+    )
     return (await r.json().catch(() => ({}))) as { ok?: boolean; message?: string; plan?: Plan }
   }
 

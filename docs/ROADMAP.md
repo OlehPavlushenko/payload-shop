@@ -557,6 +557,9 @@ Do NOT start these before the user names a real client. Then go through them in 
   («демо-сторінка»). Done on the server 2026-12-23: /etc/ufw/before.rules
   rejects the demo user's connections to 127.0.0.1:2019 and :3000 (tested), the old settings copy in /root is deleted.
   In the morning of 2026-12-24: did demo-refill run at 04:30.
+  2026-12-23 the demo seen as a LinkedIn visitor on a phone (visual-qa), fixed: link preview, towns and branches in the demo
+  checkout, admin home on phones, hearts over the filter bar, tab titles, add-ons with the automatic discount, full-width orders.
+  Left on purpose: contact buttons with a zero phone, «збережемо введені дані» in the demo checkout.
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
   From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in. ✓ 2026-12-23 the privacy
   template (docs/legal) says what Google gives us; Google asks for this page's address at the consent screen.

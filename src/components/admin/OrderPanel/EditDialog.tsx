@@ -41,7 +41,10 @@ type Plan = {
 }
 
 const call = (id: number, action: string, body: object) =>
-  tryApi<{ plan?: Plan }>(`/api/orders/${id}/manage`, { action, ...body })
+  tryApi<{ plan?: Plan }>(`/api/orders/${id}/manage${action === 'editPlan' ? '?plan' : ''}`, {
+    action,
+    ...body,
+  })
 
 export function EditDialog({
   dialog,

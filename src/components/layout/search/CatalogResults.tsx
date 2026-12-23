@@ -130,8 +130,8 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
       <div className="min-w-0" data-filter-results="">
         <div
           className={cn(
-            // Under the header while it shows (it came back over the bar and took the tap on «Фільтри»)
-            'sticky top-[calc(var(--sticky-top,16px)-16px)] z-3 -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 transition-[top] duration-300 motion-reduce:transition-none lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
+            // Over the cards' hearts (z-10), under the header while it shows (it came back over the bar and took the tap on «Фільтри»)
+            'sticky top-[calc(var(--sticky-top,16px)-16px)] z-20 -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 transition-[top] duration-300 motion-reduce:transition-none lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
             // The bar on a row of its own (full width), the count and the sort under it
             top && 'lg:flex-wrap lg:gap-y-3',
           )}

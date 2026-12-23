@@ -763,6 +763,8 @@
   writes while it renders fails for a guest: skip the write with guestMode() (lib/account.server; tests/int/guestAccount).
 - **Public demo** (2026-12-23): https://demo.bioharmony.com.ua = the guest admin on the VPS beside the shop (/srv/demo, service
   `demo`, port 3001, no keys, no internet, refilled at 04:30). deploy/demo-update.sh <sha> after each shop update; deploy/README.
+  Link preview: lib/guest DEMO_CARD + public/demo-card.png (redraw: scripts/demo-shop/card.mjs). A shared page opens after the
+  sign-in button (guestTarget). Towns, branches and delivery prices without keys: lib/checkout/demoDirectory. Check: tests/int/guest.
 - **Public limits** (2026-12-23, lib/publicLimits.server through plugins/publicLimits): Payload's REST for accounts (6 wrong
   passwords per account and 30 in all per address in 10 min, 10 sign-ups / reset letters an hour), site messages, carts.
   GraphQL is off. «Підтвердіть пошту» asks for the password (next/auth/verify, VerifyEmailForm): the link alone confirms

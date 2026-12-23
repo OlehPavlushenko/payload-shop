@@ -20,6 +20,8 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
 import type { OrderLine } from '@/lib/checkout/orderLines'
+import { badgeFor, promoPrice } from '@/lib/discounts/promoBadges'
+import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { ordersSince } from '@/lib/orders/periodOrders.server'
 import type { Media, Product } from '@/payload-types'
 
@@ -243,8 +245,11 @@ export async function checkoutAddons(
       compareAtPriceInUAH: true,
       enableVariants: true,
       inventory: true,
+      categories: true,
     },
+    populate: { categories: { slug: true } },
   })
+  const badges = await getPromoBadges()
   const byId = new Map(docs.map((d) => [d.id, d as Product]))
   const ok = order
     .map((id) => byId.get(id))
@@ -265,16 +270,21 @@ export async function checkoutAddons(
           typeof g.image === 'object' &&
           (g.image as Media)?.url,
       )?.image as Media | undefined
+      const price = p.priceInUAH ?? 0
+      const old =
+        p.compareAtPriceInUAH && p.compareAtPriceInUAH > price ? p.compareAtPriceInUAH : null
+      // The price of the product's card and of the cart: with the automatic discount that is on now
+      const promoted = promoPrice(
+        badgeFor(badges, { id: p.id, categories: p.categories, onSale: !!old }),
+        price,
+      )
       return {
         id: p.id,
         slug: p.slug ?? '',
         title: p.title,
         image: img?.url ?? null,
-        price: p.priceInUAH ?? 0,
-        compareAt:
-          p.compareAtPriceInUAH && p.compareAtPriceInUAH > (p.priceInUAH ?? 0)
-            ? p.compareAtPriceInUAH
-            : null,
+        price: promoted ?? price,
+        compareAt: promoted ? (old ?? price) : old,
       }
     }),
   }

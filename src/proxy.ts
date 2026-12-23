@@ -13,7 +13,7 @@
 // message for every /next/* request that writes; a normal shop only passes such a request on.
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { GUEST_COOKIE, guestAnswer, guestMode } from '@/lib/guest'
+import { GUEST_COOKIE, guestAnswer, guestMode, guestTarget } from '@/lib/guest'
 import { cachedPage, cacheKey, isFill, pageCacheOn } from '@/lib/pageCache'
 import { PREVIEW_COOKIE, previewToken, sameToken } from '@/lib/storeAccess'
 
@@ -72,8 +72,13 @@ export async function proxy(req: NextRequest) {
   )
     return NextResponse.next()
   if (guestMode() && !isFill(req)) {
-    if (!req.cookies.has(GUEST_COOKIE))
-      return NextResponse.redirect(new URL('/admin/login', req.url))
+    if (!req.cookies.has(GUEST_COOKIE)) {
+      // The page asked for opens right after the button (a link to one product)
+      const login = new URL('/admin/login', req.url)
+      const to = guestTarget(req.nextUrl.pathname + req.nextUrl.search)
+      if (to && to !== '/') login.searchParams.set('to', to)
+      return NextResponse.redirect(login)
+    }
     const refused = guestAnswer(req)
     if (refused) return refused
   }

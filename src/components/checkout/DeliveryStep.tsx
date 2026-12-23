@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useRef } from 'react'
 
 import { Input } from '@/components/ui/input'
 import { CARRIERS, METHODS, methodFor, type Carrier, type Method } from '@/lib/checkout/options'
+import { toast } from '@/lib/toast'
 import { cn } from '@/utilities/cn'
 
 import { Lookup, type Suggestion } from './Lookup'
@@ -141,7 +142,9 @@ export function DeliveryStep({
       return patch({ city: name, cityRef: '', point: '', pointRef: '' })
     patch({ city: name, cityRef: '', point: '', pointRef: '' })
     const found = await findCity(form.carrier, name)
-    if (found) patch({ city: found.name, cityRef: found.id, point: '', pointRef: '' })
+    if (found) return patch({ city: found.name, cityRef: found.id, point: '', pointRef: '' })
+    // The branch field stays closed without the directory: say why
+    toast.error('Довідник перевізника не відповідає. Спробуйте ще раз або оберіть іншу доставку.')
   }
 
   const cityUrl = useCallback(

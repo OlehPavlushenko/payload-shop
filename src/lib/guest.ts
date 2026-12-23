@@ -14,6 +14,39 @@ export const GUEST_ORDER =
   'Це демо, тож замовлення не створюється. Як його бачить менеджер, дивіться в адмінці: «Замовлення».'
 export const GUEST_MESSAGE = 'Це гостьовий режим: дивитися можна все, але зміни не зберігаються.'
 
+/** The demo's card in a shared link: its own picture (public/demo-card.png, 1200×630), no Payload texts. */
+export const DEMO_CARD = {
+  type: 'website' as const,
+  title: 'Демо інтернет-магазину: вітрина й адмінка',
+  description:
+    'Подивіться як покупець і як власник: каталог, оформлення, замовлення, аналітика. Без реєстрації, дані вигадані.',
+  siteName: 'Демо-магазин',
+  images: [
+    {
+      url: `${process.env.NEXT_PUBLIC_SERVER_URL ?? ''}/demo-card.png`,
+      width: 1200,
+      height: 630,
+    },
+  ],
+}
+
+/** A page of this site to go on to after «Увійти як гість» («/products/x?variant=3»), else null. */
+export function guestTarget(to: unknown): string | null {
+  if (typeof to !== 'string' || !to.startsWith('/') || to.length > 500) return null
+  try {
+    const u = new URL(to, 'http://shop.test')
+    // «//other.site», «/\\other.site» resolve to another host
+    if (
+      u.origin !== 'http://shop.test' ||
+      /^\/{2}|^\/(admin\/login|next|api)(\/|$)/.test(u.pathname)
+    )
+      return null
+    return u.pathname + u.search
+  } catch {
+    return null
+  }
+}
+
 /** On only in a production build: a dev server would push the schema without the lock tables (plugins/guestAdmin). */
 export const guestMode = () =>
   process.env.GUEST_ADMIN === '1' && process.env.NODE_ENV === 'production'
@@ -61,7 +94,9 @@ export function guestAnswer(req: {
   // Column choices and open tabs: the admin saves them by itself, so no message
   if (path.startsWith('/api/payload-preferences/'))
     return Response.json({ message: 'OK', doc: null })
-  if (path === '/next/track') return new Response(null, { status: 204 })
+  // The checkout keeps its form by itself while the visitor types: nothing is kept, no error in the console
+  if (path === '/next/track' || path === '/next/checkout/draft')
+    return new Response(null, { status: 204 })
   if (path === '/next/checkout') return refuse(GUEST_ORDER)
   // Payload sends long reads as POST with this header
   const override =
@@ -70,6 +105,8 @@ export function guestAnswer(req: {
   // A subscription's and an A/B test's page load this way; their endpoints refuse a guest any other action
   if (searchParams.has('view') && /^\/api\/(subscriptions|ab-tests)\/\d+\/manage$/.test(path))
     return null
+  // «Змінити товари» and «Повернення коштів» count the sums; the endpoint refuses a guest any other action at this address
+  if (searchParams.has('plan') && /^\/api\/orders\/\d+\/manage$/.test(path)) return null
   if (req.method === 'POST' && READING_POSTS.some((r) => r.test(path))) return null
   return refuse()
 }

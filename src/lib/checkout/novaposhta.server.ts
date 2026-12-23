@@ -11,7 +11,10 @@ import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
 
+import { guestMode } from '@/lib/guest'
+
 import { np } from './carriers.server'
+import { demoEstimate } from './demoDirectory'
 import { digits } from '@/lib/phone'
 import type { OrderLine as Line } from './orderLines'
 
@@ -122,6 +125,7 @@ export async function estimate(
   payload: Payload,
   q: { cityRef: string; method: string; amountUAH: number; cod: boolean },
 ): Promise<{ cost: number; codFee: number } | null> {
+  if (guestMode()) return demoEstimate(q)
   const sender = await readSender(payload)
   if (!sender.cityRef || !/^[0-9a-f-]{36}$/.test(q.cityRef)) return null
   const sum = Math.max(100, Math.ceil(q.amountUAH / 100) * 100)

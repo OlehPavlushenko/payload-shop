@@ -4,7 +4,8 @@
 // strategy lets in only with the flag, the cookie and the made-up account. Stubs, no database.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { GUEST_COOKIE, GUEST_MESSAGE, guestAnswer } from '@/lib/guest'
+import { demoCities, demoPoints } from '@/lib/checkout/demoDirectory'
+import { GUEST_COOKIE, GUEST_MESSAGE, guestAnswer, guestTarget } from '@/lib/guest'
 import { LOCAL_WRITES, sealDb, WRITES } from '@/lib/guest.server'
 import { guestAdmin } from '@/plugins/guestAdmin'
 
@@ -72,6 +73,39 @@ describe('guestAnswer', () => {
     expect(ask('DELETE', '/api/media', { 'X-Payload-HTTP-Method-Override': 'GET' })?.status).toBe(
       403,
     )
+  })
+
+  it('lets the preview of changed goods through and drops the checkout draft quietly', () => {
+    vi.stubEnv('GUEST_ADMIN', '1')
+    expect(ask('POST', '/api/orders/1/manage?plan')).toBeNull()
+    expect(ask('DELETE', '/api/orders/1?plan')?.status).toBe(403)
+    expect(ask('POST', '/next/checkout/draft')?.status).toBe(204)
+  })
+
+  it('goes on only to a page of this site', () => {
+    expect(guestTarget('/products/x?variant=3')).toBe('/products/x?variant=3')
+    expect(guestTarget('/admin/orders')).toBe('/admin/orders')
+    for (const bad of [
+      '//evil.test',
+      '/\\\\evil.test',
+      '/\t/evil.test',
+      'https://evil.test',
+      'javascript:alert(1)',
+      '/admin/login',
+      '/next/guest',
+      '/api/users',
+      '/x/..//evil.test',
+      null,
+    ])
+      expect(guestTarget(bad), String(bad)).toBeNull()
+  })
+
+  it('has towns and branches without a carrier', () => {
+    const [kyiv] = demoCities('ки')
+    expect(kyiv.name).toBe('м. Київ')
+    expect(demoPoints(kyiv.id, 'branch', '')).toHaveLength(12)
+    expect(demoPoints(kyiv.id, 'postomat', '2101')[0].name).toContain('Поштомат №2101')
+    expect(demoPoints('other', 'branch', '')).toEqual([])
   })
 
   it('logs out by dropping the cookie', () => {

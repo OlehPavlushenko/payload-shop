@@ -72,7 +72,7 @@ import { Suppliers } from '@/collections/Suppliers'
 import { ChangeLog } from '@/collections/ChangeLog'
 import { BonusEntries } from '@/collections/BonusEntries'
 import { optimizeDb } from '@/lib/db/optimize.server'
-import { guestMode } from '@/lib/guest'
+import { DEMO_CARD, guestMode } from '@/lib/guest'
 import { sealDb } from '@/lib/guest.server'
 import { slowSqlLog } from '@/lib/db/slowLog.server'
 
@@ -128,32 +128,89 @@ export default buildConfig({
         login: { Component: '@/components/admin/StaffLogin#StaffLogin' },
         // «Головна»: what needs attention, numbers, latest orders (instead of Payload's collection cards)
         dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
-        settings: { Component: '@/components/admin/Settings#Settings', path: '/settings' },
+        settings: {
+          Component: '@/components/admin/Settings#Settings',
+          path: '/settings',
+          meta: { title: 'Налаштування' },
+        },
         // «Налаштування → Додатки»: the owner switches the shop's apps (features/catalog)
-        apps: { Component: '@/components/admin/Apps#Apps', path: '/apps' },
-        theme: { Component: '@/components/admin/ThemeEditor#ThemeEditor', path: '/theme' },
-        customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
-        recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
+        apps: {
+          Component: '@/components/admin/Apps#Apps',
+          path: '/apps',
+          meta: { title: 'Додатки' },
+        },
+        theme: {
+          Component: '@/components/admin/ThemeEditor#ThemeEditor',
+          path: '/theme',
+          meta: { title: 'Вигляд сайту' },
+        },
+        customers: {
+          Component: '@/components/admin/Customers#Customers',
+          path: '/customers',
+          meta: { title: 'Клієнти' },
+        },
+        recovery: {
+          Component: '@/components/admin/Recovery#Recovery',
+          path: '/recovery',
+          meta: { title: 'Незавершені замовлення' },
+        },
         subscriptions: {
           Component: '@/components/admin/Subscriptions#Subscriptions',
           path: '/subscriptions',
+          meta: { title: 'Підписки' },
         },
-        newOrder: { Component: '@/components/admin/NewOrder#NewOrder', path: '/orders/new' },
-        analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },
+        newOrder: {
+          Component: '@/components/admin/NewOrder#NewOrder',
+          path: '/orders/new',
+          meta: { title: 'Нове замовлення' },
+        },
+        analytics: {
+          Component: '@/components/admin/Analytics#Analytics',
+          path: '/analytics',
+          meta: { title: 'Аналітика' },
+        },
         // «Довідка»: docs/ADMIN-GUIDE.md as a page
-        help: { Component: '@/components/admin/Help#Help', path: '/help' },
-        catalog: { Component: '@/components/admin/CategoryTree#CategoryTree', path: '/catalog' },
+        help: {
+          Component: '@/components/admin/Help#Help',
+          path: '/help',
+          meta: { title: 'Довідка' },
+        },
+        catalog: {
+          Component: '@/components/admin/CategoryTree#CategoryTree',
+          path: '/catalog',
+          meta: { title: 'Каталог' },
+        },
         // «Зауваження» of testers and the team on the storefront pages (collections/Remarks)
-        remarks: { Component: '@/components/admin/Remarks#RemarksView', path: '/remarks' },
+        remarks: {
+          Component: '@/components/admin/Remarks#RemarksView',
+          path: '/remarks',
+          meta: { title: 'Зауваження' },
+        },
         // «Навчання помічника»: the chat assistant's knowledge base and a test box (collections/ChatKnowledge)
-        assistant: { Component: '@/components/admin/Assistant#AssistantView', path: '/assistant' },
+        assistant: {
+          Component: '@/components/admin/Assistant#AssistantView',
+          path: '/assistant',
+          meta: { title: 'Навчання помічника' },
+        },
       },
     },
     user: Users.slug,
     // Dates in lists and document headers: «5 грудня 2026, 15:21» (date-fns format)
     dateFormat: 'd MMMM yyyy, HH:mm',
     // No picture for shared admin links: Payload draws one per page at /api/og and fails (120 errors a day in the live log)
-    meta: { titleSuffix: ' · Адмінка магазину', defaultOGImageType: 'off' },
+    meta: {
+      titleSuffix: '· Адмінка магазину',
+      defaultOGImageType: 'off',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/admin-icon.svg' }],
+      // What a messenger or LinkedIn shows for the demo's link (every address of it leads to the sign-in page)
+      openGraph: guestMode()
+        ? DEMO_CARD
+        : {
+            title: 'Адмінка магазину',
+            description: 'Вхід для працівників магазину',
+            siteName: process.env.SITE_NAME || 'Магазин',
+          },
+    },
   },
   // Folders for the media library only (collections/Media `folders: true`): one kind of folder (no «which
   // collections» choice), made and changed by the content staff, read by every staff member who picks photos

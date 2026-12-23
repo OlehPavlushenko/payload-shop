@@ -140,11 +140,30 @@ const photoOf = new Map(
     .all()
     .map((r) => [r.p, r.url]),
 )
+// A photo made for a colour: the variant's order line shows it
+const variantPhoto = new Map(
+  db
+    .prepare(
+      'SELECT r.parent_id v, m.url FROM variants_rels r JOIN products_gallery g ON g.variant_option_id = r.variant_options_id JOIN variants x ON x.id = r.parent_id AND x.product_id = g._parent_id JOIN media m ON m.id = g.image_id',
+    )
+    .all()
+    .map((r) => [r.v, r.url]),
+)
 const variants = db
   .prepare(
     "SELECT id, product_id p, title, price_in_u_a_h price FROM variants WHERE _status = 'published' AND deleted_at IS NULL",
   )
   .all()
+// Codes for the variants table: a made-up SKU and barcode (200… = a shop's own numbers, no real product has them)
+const gtin = (n) => {
+  const s = `200${String(n).padStart(9, '0')}`
+  const sum = [...s].reverse().reduce((a, d, i) => a + d * (i % 2 ? 1 : 3), 0)
+  return s + ((10 - (sum % 10)) % 10)
+}
+for (const v of variants)
+  db.prepare(
+    "UPDATE variants SET sku = COALESCE(NULLIF(sku, ''), ?), gtin = COALESCE(NULLIF(gtin, ''), ?) WHERE id = ?",
+  ).run(`BH-${String(v.p).padStart(3, '0')}-${v.id}`, gtin(v.id), v.id)
 const goods = db
   .prepare(
     "SELECT id, title, slug, price_in_u_a_h price FROM products WHERE _status = 'published' AND price_in_u_a_h > 5000",
@@ -171,7 +190,7 @@ const lineOf = (g, quantity) => {
     title: g.title,
     options: one ? one.title.replace(`${g.title} — `, '').replaceAll(' — ', ', ') : '',
     slug: g.slug,
-    image: photoOf.get(g.id) ?? null,
+    image: variantPhoto.get(one?.id) ?? photoOf.get(g.id) ?? null,
     price,
     quantity,
     total: price * quantity,
@@ -355,10 +374,13 @@ function order(t, today) {
           ['courier', 12],
         ])
       : 'warehouse'
+  const no = int(1, method === 'postomat' ? 9000 : 140)
   const point =
     method === 'courier'
       ? `${pick(W.STREETS)}, ${int(1, 80)}`
-      : `${method === 'postomat' ? 'Поштомат' : 'Відділення'} №${int(1, method === 'postomat' ? 9000 : 140)}`
+      : `${method === 'postomat' ? 'Поштомат' : 'Відділення'} №${no}`
+  // Chosen from the directory (src/lib/checkout/demoDirectory), so «Створити ТТН» is offered
+  const picked = carrier === 'np' && method !== 'courier'
   const ch = code ? 'email' : channel()
   const source = W.SOURCES[ch] ?? {}
   number++
@@ -381,6 +403,8 @@ function order(t, today) {
     delivery_summary: `${b.city}, ${point}`,
     delivery_city: b.city,
     delivery_point: point,
+    delivery_city_ref: picked ? `demo:${b.city}` : null,
+    delivery_point_ref: picked ? `demo:${b.city}:${no}` : null,
     delivery_free: subtotal >= 250000,
     delivery_waybill: sent
       ? carrier === 'np'

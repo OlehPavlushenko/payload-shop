@@ -5,10 +5,11 @@ import React from 'react'
 
 import { guestMode } from '@/lib/guest'
 
-export const BeforeLogin: React.FC = () => {
+export const BeforeLogin: React.FC<{ to?: string | null }> = ({ to }) => {
+  const back = to ? `to=${encodeURIComponent(to)}` : ''
   if (guestMode())
     return (
-      <form className="shop-guest-login" action="/next/guest" method="post">
+      <form className="shop-guest-login" action={`/next/guest?${back}`} method="post">
         <h1>Демо-магазин</h1>
         <p>
           Замовлення, покупці й цифри вигадані.
@@ -16,7 +17,11 @@ export const BeforeLogin: React.FC = () => {
           Дивіться все, зміни не зберігаються.
         </p>
         <button type="submit">Увійти як гість</button>
-        <button className="shop-guest-login__shop" formAction="/next/guest?shop" type="submit">
+        <button
+          className="shop-guest-login__shop"
+          formAction={`/next/guest?shop&${back}`}
+          type="submit"
+        >
           Подивитися магазин
         </button>
       </form>
