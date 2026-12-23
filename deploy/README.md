@@ -196,6 +196,16 @@ Secrets and variables → Actions → **Variables**): `CLIENT` і `NEXT_PUBLIC_S
 
 Версію, яка зараз стоїть, видно в адмінці: «Налаштування → Для розробника» (`v1.4.0 · <коміт>`).
 
+### Вхід покупців через Google
+
+Без ключів кнопки на сайті немає. Працівники завжди входять за поштою й паролем.
+
+1. https://console.cloud.google.com → «APIs & Services» → «OAuth consent screen»: тип «External», назва магазину, пошта, домен,
+   посилання на політику конфіденційності; потім «Publish app» (інакше входять лише тестові користувачі).
+2. «Credentials» → «Create credentials» → «OAuth client ID» → «Web application». «Authorized redirect URIs»:
+   `https://<домен>/next/auth/google/callback`.
+3. У `/srv/shop/.env` додати `GOOGLE_LOGIN_CLIENT_ID=…` і `GOOGLE_LOGIN_CLIENT_SECRET=…`, потім `systemctl restart shop`.
+
 ### Публічне демо поруч із магазином
 
 Копія з вигаданими даними, у якій нічого не можна змінити (docs/FEATURES.md «Guest admin»). Живе в `/srv/demo` окремою службою

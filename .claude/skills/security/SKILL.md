@@ -20,7 +20,8 @@ write attempts only on the smoke copy (:3100) or the demo copy. Never print key 
   cookie, used once; the id_token's signature, `iss`, `aud`, `exp`, `nonce` checked on the server; the account is found by
   Google's `sub`, not by e-mail. An existing account is linked only when Google says `email_verified` AND our own
   account's e-mail is confirmed; an unconfirmed one was maybe made by someone else: its password is replaced and its
-  sessions are closed before linking. Staff accounts never sign in or get linked this way. Return address after
+  sessions are closed before linking. Staff accounts never sign in or get linked this way. A changed e-mail
+  unlinks the outside account and cancels reset links (lib/userHooks.server): both would open the next owner's cabinet. Return address after
   login: only a path of our site.
 - The session after such a sign-in is made by Payload's own functions (with its session id), never a home-made JWT.
 

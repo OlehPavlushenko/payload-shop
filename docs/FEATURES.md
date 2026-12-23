@@ -765,6 +765,10 @@
   passwords per account and 30 in all per address in 10 min, 10 sign-ups / reset letters an hour), site messages, carts.
   GraphQL is off. «Підтвердіть пошту» asks for the password (next/auth/verify, VerifyEmailForm): the link alone confirms
   nothing. Check: tests/int/publicLimits, tests/smoke/security-accounts.
+- **«Увійти через Google» for buyers** (2026-12-23): GoogleButton on /login and /create-account → /next/auth/google →
+  callback; lib/googleLogin.server (PKCE, state, nonce, whose account it opens, the Payload session). Shown only with
+  GOOGLE_LOGIN_CLIENT_ID / _SECRET (deploy/README); staff always use a password; users.googleId is server-only.
+  Check: tests/int/googleLogin; with real keys sign in once as a new buyer and once with a taken e-mail.
 - **«Повідомлення з сайту» list** shows who wrote and what (admin/FormSummaryCell, a ui column in plugins/index).
 - **«Готовність до продажів» notices samples** (2026-12-22): admin/Dashboard/SetupChecklist + lib/admin/readiness — WayForPay's test
   merchant, a test Checkbox key («test…»), the offer (the page of «Сторінка оферти») and /privacy-policy when missing, unpublished,

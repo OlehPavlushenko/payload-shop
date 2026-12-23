@@ -9,6 +9,8 @@ import { headers as getHeaders } from 'next/headers'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
+import { GoogleButton } from '@/components/forms/GoogleButton'
+import { googleLoginOn } from '@/lib/googleLogin.server'
 import { CreateAccountForm } from '@/components/forms/CreateAccountForm'
 import { redirect } from 'next/navigation'
 
@@ -29,13 +31,16 @@ export default async function CreateAccount({ searchParams }: { searchParams: SP
     redirect('/orders')
   }
 
+  const query = await keepQuery(searchParams)
+
   return (
     <AuthShell
-      query={await keepQuery(searchParams)}
+      query={query}
       tab="register"
       text="Займе хвилину, а замовлення оформлюватимуться швидше."
       title="Створити акаунт"
     >
+      {googleLoginOn() && <GoogleButton label="Продовжити через Google" query={query} />}
       <CreateAccountForm />
     </AuthShell>
   )

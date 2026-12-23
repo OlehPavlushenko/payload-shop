@@ -120,6 +120,15 @@ export const Users: CollectionConfig = {
       access: { create: () => false, update: () => false },
       admin: { hidden: true },
     },
+    // Google's id of the buyer who signs in with Google (lib/googleLogin.server); written only by the server
+    {
+      name: 'googleId',
+      type: 'text',
+      unique: true,
+      index: true,
+      access: { create: () => false, read: () => false, update: () => false },
+      admin: { hidden: true },
+    },
     {
       name: 'roles',
       type: 'select',

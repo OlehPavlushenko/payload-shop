@@ -2816,6 +2816,7 @@ export interface User {
     | number
     | boolean
     | null;
+  googleId?: string | null;
   /**
    * Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців). Тестувальник — лише зауваження на сторінках сайту.
    */
@@ -5986,6 +5987,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   wishlist?: T;
+  googleId?: T;
   roles?: T;
   orders?: T;
   cart?: T;

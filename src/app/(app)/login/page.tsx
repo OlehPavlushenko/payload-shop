@@ -8,6 +8,8 @@ import React from 'react'
 import { headers as getHeaders } from 'next/headers'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { GoogleButton } from '@/components/forms/GoogleButton'
+import { googleLoginOn } from '@/lib/googleLogin.server'
 import { LoginForm } from '@/components/forms/LoginForm'
 import { redirect } from 'next/navigation'
 
@@ -28,13 +30,16 @@ export default async function Login({ searchParams }: { searchParams: SP }) {
     redirect('/orders')
   }
 
+  const query = await keepQuery(searchParams)
+
   return (
     <AuthShell
-      query={await keepQuery(searchParams)}
+      query={query}
       tab="login"
       text="Раді бачити знову! Увійдіть, щоб бачити замовлення й оформлювати швидше."
       title="Вхід до кабінету"
     >
+      {googleLoginOn() && <GoogleButton label="Увійти через Google" query={query} />}
       <LoginForm />
     </AuthShell>
   )

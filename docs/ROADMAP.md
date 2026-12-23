@@ -544,10 +544,9 @@ Do NOT start these before the user names a real client. Then go through them in 
   Accepted: happy-dom / dompurify advisories (not reachable, wait for Payload), no current password asked on a change,
   REMARKS_PUBLIC until the launch. Open: a second step (code from an app) for staff sign-in, backups outside the VPS (R2). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
-- [ ] **«Увійти через Google» for buyers** (user 2026-12-23): login, register, checkout. Nothing is built yet. Rules in the
-  `security` skill §1 (PKCE, state, nonce, link by `sub`, confirmed e-mails only, never staff). A buyer's guest orders join
-  the cabinet as after the letter (lib/linkGuestOrders.server). The button shows only when GOOGLE_LOGIN_CLIENT_ID / _SECRET
-  are set. From the user: an OAuth client in Google Cloud, return address https://bioharmony.com.ua/next/auth/google/callback.
+- [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
+  From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in, a line about Google in the
+  privacy page.
 - [ ] **LinkedIn, two posts** (user 2026-12-23). 1) Now, before the launch: why Payload and what was built — text and pictures in
   D:/MyNewWork/linkedin/payload-shop, the public repo https://github.com/OlehPavlushenko/payload-shop-showcase (pushed 2026-12-23; local copy
   D:/MyNewWork/payload-shop-showcase; code stays private). Admin access: the public demo https://demo.bioharmony.com.ua (up since 2026-12-23, FEATURES «Public demo»);

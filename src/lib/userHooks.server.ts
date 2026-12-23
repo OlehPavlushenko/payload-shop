@@ -48,13 +48,11 @@ export const reverifyNewEmail: CollectionBeforeChangeHook<User> = ({
 }) => {
   const before = String(originalDoc?.email ?? '').toLowerCase()
   const after = typeof data.email === 'string' ? data.email.toLowerCase() : before
-  if (
-    operation !== 'update' ||
-    after === before ||
-    req.payloadAPI === 'local' ||
-    can(req.user, 'owner')
-  )
-    return data
+  if (operation !== 'update' || after === before) return data
+  // Whoever changes it: the Google account belongs to the old address. Left here, it would open the cabinet of the
+  // next address's owner, even after they set a new password (security check 2026-12-23)
+  data.googleId = null
+  if (req.payloadAPI === 'local' || can(req.user, 'owner')) return data
   data._verified = false
   data._verificationToken = randomBytes(20).toString('hex')
   // A reset letter already sent to the old address must not open the account of the new one
