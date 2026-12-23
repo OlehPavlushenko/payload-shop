@@ -547,8 +547,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   the user makes the R2 bucket and key: deploy/README part 5; then the first run and a restore test). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
-  From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in, a line about Google in the
-  privacy page.
+  From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in. ✓ 2026-12-23 the privacy
+  template (docs/legal) says what Google gives us; Google asks for this page's address at the consent screen.
 - [ ] **LinkedIn, two posts** (user 2026-12-23). 1) Now, before the launch: why Payload and what was built — text and pictures in
   D:/MyNewWork/linkedin/payload-shop, the public repo https://github.com/OlehPavlushenko/payload-shop-showcase (pushed 2026-12-23; local copy
   D:/MyNewWork/payload-shop-showcase; code stays private). Admin access: the public demo https://demo.bioharmony.com.ua (up since 2026-12-23, FEATURES «Public demo»);
@@ -734,7 +734,8 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   overwrite it.
 - **What can break on a Payload/Next update**: things we use that are close to Payload internals — the admin menu
   (`NavWrapper`, `NavHamburger` from `@payloadcms/next/client`), CSS overrides of admin class names
-  (`custom.scss`), the beta ecommerce plugin's fields and hooks. These are few and listed here; check them first.
+  (`custom.scss`), the beta ecommerce plugin's fields and hooks, our own sign-in page (admin/StaffLogin) and its code step (Users
+  `beforeLogin` must still run after a new password: tests/smoke/two-step.admin). These are few and listed here; check them first.
 - **Our update cycle**: bump versions on a branch → `pnpm install` → `payload generate:types` +
   `generate:importmap` → `payload migrate:create` if the schema changed → typecheck → smoke tests → screenshots of
   the main pages → merge → tag a release (e.g. `v1.4.0`) with notes.

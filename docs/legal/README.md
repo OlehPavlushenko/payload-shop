@@ -6,7 +6,7 @@ Templates of the public offer and the privacy policy (Ukrainian, for buyers) and
 2. `PAYLOAD_PUSH=false pnpm payload run scripts/legal-pages.ts` — saves both pages as DRAFTS; the published ones stay.
 3. The owner (better: with a lawyer) reads them in the admin and presses «Опублікувати».
 
-The templates are not legal advice. Before use drop what the shop has off (SMS, AI, ad pixels, gift certificates).
+The templates are not legal advice. Before use drop what the shop has off (SMS, AI, ad pixels, gift certificates, Google sign-in).
 
 ## The law they follow (checked by web search 2026-12-22, not by a lawyer)
 
