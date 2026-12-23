@@ -538,6 +538,10 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] Turn «Скоро відкриття» on while the client fills the catalogue, off at launch.
 - [ ] Google Merchant live test (the user 2026-12-07: «проверим, когда перейдём на хостинг»): service account key,
   `pnpm merchant:register`, «Надіслати всі товари» on the real domain (docs/google-merchant.md).
+- [ ] **LinkedIn, two posts** (user 2026-12-23). 1) Now, before the launch: why Payload and what was built — text and pictures in
+  D:/MyNewWork/linkedin/payload-shop, the public repo in D:/MyNewWork/payload-shop-showcase (local, README uk / en; code stays
+  private). Admin access: on request until there is a guest mode (a separate copy with made-up data, read-only; never the live
+  admin). 2) After the real launch: SEO, feeds, Google Merchant with real numbers — keep the numbers from day one (GSC, GMC).
 - [ ] LinkedIn post in Ukrainian (the user 2026-12-09: only after hosting, the domain and a full test): why Payload,
   not Shopify / Medusa, and what we built on it. A first draft is in the 2026-12-09 conversation; refresh the facts then.
 

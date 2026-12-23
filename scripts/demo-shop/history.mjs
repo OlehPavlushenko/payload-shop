@@ -530,6 +530,8 @@ for (let i = DAYS; i >= 0; i--) {
     const g = chance(0.08) ? goods.find((x) => shy.has(x.id)) : good()
     bump(today.products, g.id, 'views', 1)
     if (chance(0.035)) bump(today.products, g.id, 'wishlist', 1)
+    // Rarely put in the cart, but not never: 0 of 500 views looks made up
+    if (shy.has(g.id) && chance(0.025)) bump(today.products, g.id, 'cart', 1)
   }
   for (let k = Math.round((cart - orders) * 1.2); k > 0; k--) {
     const g = good()
