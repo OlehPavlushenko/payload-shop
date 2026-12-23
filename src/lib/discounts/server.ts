@@ -14,7 +14,7 @@ import type { Payload } from 'payload'
 import { bundleDefs } from '@/lib/bundles.server'
 import { togetherDefs } from '@/lib/together.server'
 import { cleanClaims, givesDiscount, type BundleClaim } from '@/lib/bundles'
-import { normalizeCode } from '@/lib/discount'
+import { isPatternCode, normalizeCode } from '@/lib/discount'
 import { tiersFor } from '@/lib/quantityBreaks'
 import { freeShippingKop } from '@/lib/shipping'
 import type { Discount } from '@/payload-types'
@@ -126,6 +126,18 @@ export async function priceCartOnServer(
       ).totalDocs > 0
     )
       d = undefined
+    // «Курс закінчується» and «Подяка за фото» name a discount only as the pattern of each buyer's own code: its name
+    // isn't a code, even before the first one-off code exists
+    if (d) {
+      const s = await payload.findGlobal({
+        slug: 'checkout-settings',
+        depth: 0,
+        overrideAccess: true,
+        select: { reorder: true, reviewAsk: true },
+      })
+      if (isPatternCode(typed, [s.reorder?.discountCode, s.reviewAsk?.photoDiscountCode]))
+        d = undefined
+    }
     let oneOff: { id: number; timesUsed: number; usageLimit: number } | null = null
     if (!d) {
       const { docs: codes } = await payload.find({

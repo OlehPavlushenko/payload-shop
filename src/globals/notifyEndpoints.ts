@@ -8,7 +8,7 @@
 //   GET  /notify/emails → { list, pending, staff, smtp }; POST /notify/emails/add | remove | test { email }
 //        (the managers' e-mail list, lib/managerEmails.server: other addresses confirm by a letter first)
 //   GET  /sms, POST /sms/test { phone } → the buyers' SMS provider state, balance, last messages; a test SMS
-// and for every staff member's own Telegram (their profile, components/admin/NotifySettings MyTelegram):
+// and for the own Telegram of those who work with orders (the alerts carry buyers' data) (their profile, components/admin/NotifySettings MyTelegram):
 //   GET /notify/mine, POST /notify/mine/link | check { code } | unlink { id } (own chat only) | test
 // Uses lib/notify.server, lib/sms.server.
 import type { Endpoint, PayloadRequest } from 'payload'
@@ -35,14 +35,15 @@ const body = async (req: PayloadRequest) =>
 const guard =
   (
     fn: (req: PayloadRequest) => Promise<unknown>,
-    job: 'owner' | 'staff' = 'owner',
+    job: 'owner' | 'orders' = 'owner',
   ): Endpoint['handler'] =>
   async (req) => {
     if (!can(req.user, job))
       return Response.json(
         {
           ok: false,
-          message: job === 'owner' ? 'Лише для власника' : 'Лише для працівників магазину',
+          message:
+            job === 'owner' ? 'Лише для власника' : 'Лише для тих, хто працює із замовленнями',
         },
         { status: 403 },
       )
@@ -93,12 +94,12 @@ export const notifyEndpoints: Endpoint[] = [
   {
     path: '/notify/mine',
     method: 'get',
-    handler: guard(async (req) => myTelegram(req.payload, Number(req.user!.id)), 'staff'),
+    handler: guard(async (req) => myTelegram(req.payload, Number(req.user!.id)), 'orders'),
   },
   {
     path: '/notify/mine/link',
     method: 'post',
-    handler: guard(async () => telegramLink(), 'staff'),
+    handler: guard(async () => telegramLink(), 'orders'),
   },
   {
     path: '/notify/mine/check',
@@ -111,7 +112,7 @@ export const notifyEndpoints: Endpoint[] = [
           Number(req.user!.id),
         ),
       }),
-      'staff',
+      'orders',
     ),
   },
   {
@@ -120,13 +121,13 @@ export const notifyEndpoints: Endpoint[] = [
     handler: guard(
       async (req) =>
         unlinkTelegram(req.payload, Number((await body(req)).id), Number(req.user!.id)),
-      'staff',
+      'orders',
     ),
   },
   {
     path: '/notify/mine/test',
     method: 'post',
-    handler: guard(async (req) => testMyTelegram(req.payload, Number(req.user!.id)), 'staff'),
+    handler: guard(async (req) => testMyTelegram(req.payload, Number(req.user!.id)), 'orders'),
   },
   {
     path: '/notify/test',

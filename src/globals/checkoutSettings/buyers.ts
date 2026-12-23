@@ -2,6 +2,7 @@
 // Part of src/globals/CheckoutSettings.ts (the global assembles its tabs); field names and defaults are the schema.
 import type { Tab } from 'payload'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
+import { allowField } from '@/access/roles'
 
 export const buyersTab: Tab = {
   label: 'Покупцям',
@@ -189,6 +190,8 @@ export const buyersTab: Tab = {
             {
               name: 'discountCode',
               type: 'text',
+              // Not in the public REST answer (the server reads it via the Local API)
+              access: { read: allowField('staff') },
               label: 'Знижка на повтор (код знижки)',
               admin: {
                 width: '25%',
@@ -244,6 +247,8 @@ export const buyersTab: Tab = {
             {
               name: 'photoDiscountCode',
               type: 'text',
+              // Not in the public REST answer (the server reads it via the Local API)
+              access: { read: allowField('staff') },
               label: 'Подяка за фото (код знижки)',
               admin: {
                 width: '25%',

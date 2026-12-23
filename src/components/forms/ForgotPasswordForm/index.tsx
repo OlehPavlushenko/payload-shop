@@ -31,6 +31,7 @@ export const ForgotPasswordForm: React.FC = () => {
       method: 'POST',
     }).catch(() => null)
     if (r?.ok) setSentTo(data.email)
+    else if (r?.status === 429) setError('Забагато листів із вашої мережі. Спробуйте за годину.')
     else setError('Не вдалося надіслати лист. Спробуйте ще раз за хвилину.')
   }, [])
 

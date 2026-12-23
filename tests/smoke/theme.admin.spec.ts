@@ -83,3 +83,24 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   expect(await page.locator('style#site-theme').textContent()).toContain('--primary:#b5532c')
   await expect(page.locator('html')).toHaveAttribute('data-card', 'framed')
 })
+
+// Both menu links lead to this one screen: the tab follows the menu, and the menu doesn't change its width
+test('admin: the menu opens «Тема й логотип» and «Конструктор сторінок» as their own tabs', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1680, height: 1000 })
+  await page.request.post('/api/users/login', { data: SMOKE_ADMIN })
+  await page.goto('/admin/theme?tab=pages')
+  const tab = (name: string) => page.getByRole('tab', { name, exact: true })
+  await expect(tab('Сторінки')).toHaveAttribute('aria-selected', 'true')
+  const width = async () => (await page.locator('.shop-nav__list').boundingBox())!.width
+  const before = await width()
+  await page.locator('.shop-nav__sub', { hasText: 'Тема й логотип' }).click()
+  await expect(tab('Вигляд')).toHaveAttribute('aria-selected', 'true')
+  expect(await width()).toBe(before)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/theme-menu.png` })
+  await tab('Сторінки').click()
+  await expect(page.locator('.shop-nav__sub.is-current')).toHaveText('Конструктор сторінок')
+  await page.locator('.shop-nav__sub', { hasText: 'Тема й логотип' }).click()
+  await expect(tab('Вигляд')).toHaveAttribute('aria-selected', 'true')
+})

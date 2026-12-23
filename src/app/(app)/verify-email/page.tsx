@@ -1,65 +1,42 @@
-// /verify-email?token=…: where the «Підтвердіть пошту» letter leads (collections/Users auth.verify). Confirms the
-// e-mail on the server, moves the buyer's guest orders on that address into the cabinet (lib/linkGuestOrders.server)
-// and says so; a used or wrong link gets a clear message. AuthShell look, not indexed. Payload Local API.
+// /verify-email?token=…: where the «Підтвердіть пошту» letter leads (collections/Users auth.verify). Opening the link
+// changes nothing (mail scanners open links too): the page shows whose address it is and VerifyEmailForm asks for the
+// account's password or a new one (POST /next/auth/verify says why). A used or wrong link gets a clear message.
+// AuthShell look, not indexed. Payload Local API.
 import configPromise from '@payload-config'
-import { CircleCheck, CircleAlert } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import { AuthShell } from '@/components/AuthShell'
+import { VerifyEmailForm } from '@/components/forms/VerifyEmailForm'
 import { Button } from '@/components/ui/button'
-import { linkGuestOrders } from '@/lib/linkGuestOrders.server'
 
-type Result = { ok: false } | { ok: true; name: string; linked: number }
-// The same link opened again within minutes (a second render, a mail scanner, a double click) shows the same
-// success instead of «already used»
-const recent = new Map<string, { at: number; r: Promise<Result> }>()
-
-function confirm(token: string): Promise<Result> {
-  if (!token) return Promise.resolve({ ok: false })
-  const seen = recent.get(token)
-  if (seen && Date.now() - seen.at < 10 * 60_000) return seen.r
-  // Kept while it runs too: two renders at once share one confirmation
-  const r = confirmOnce(token)
-  recent.set(token, { at: Date.now(), r })
-  // A failed confirmation is not kept (the next try asks again)
-  void r.then((x) => !x.ok && recent.delete(token)).catch(() => recent.delete(token))
-  return r
-}
-
-async function confirmOnce(token: string): Promise<Result> {
+async function emailOf(token: string): Promise<string | null> {
+  if (!token) return null
   const payload = await getPayload({ config: configPromise })
-  // The account this link belongs to (the token is cleared once used)
   const { docs } = await payload.find({
     collection: 'users',
     where: { _verificationToken: { equals: token } } as never,
     limit: 1,
     depth: 0,
     overrideAccess: true,
-    showHiddenFields: true,
+    select: { email: true },
   })
-  const user = docs[0]
-  if (!user) return { ok: false }
-  try {
-    await payload.verifyEmail({ collection: 'users', token })
-  } catch {
-    return { ok: false }
-  }
-  const linked = await linkGuestOrders(payload, user)
-  return { ok: true, name: user.name ?? '', linked }
+  return docs[0]?.email ?? null
 }
 
 export default async function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string }>
+  searchParams: Promise<{ token?: string | string[] }>
 }) {
-  const { token = '' } = await searchParams
-  const r = await confirm(token)
+  const { token: raw } = await searchParams
+  const token = typeof raw === 'string' ? raw.slice(0, 100) : ''
+  const email = await emailOf(token)
 
-  if (!r.ok) {
+  if (!email) {
     return (
       <AuthShell
         text="Посилання вже використане або неправильне. Якщо пошту вже підтверджено — просто увійдіть."
@@ -85,31 +62,20 @@ export default async function VerifyEmailPage({
   return (
     <AuthShell
       text={
-        r.name.trim()
-          ? `Дякуємо, ${r.name.trim()}! Тепер можна увійти в кабінет.`
-          : 'Дякуємо! Тепер можна увійти в кабінет.'
+        <>
+          Адреса <b className="wrap-anywhere text-heading">{email}</b>. Лишився один крок: введіть
+          пароль, щоб ніхто інший не відкрив кабінет на вашу пошту.
+        </>
       }
-      title="Пошту підтверджено"
+      title="Підтвердіть пошту"
     >
-      <div className="grid gap-5">
-        {/* The check sits with its message in one note (a lone icon read like something was missing next to it) */}
-        <p className="flex items-start gap-3 rounded-lg bg-primary/10 px-4 py-3 text-sm text-heading">
-          <CircleCheck aria-hidden className="mt-px size-5 shrink-0 text-primary" strokeWidth={2} />
-          <span>
-            Адресу підтверджено.
-            {r.linked === 1
-              ? ' Ваше замовлення без реєстрації вже в кабінеті.'
-              : r.linked > 1
-                ? ` Ваші замовлення без реєстрації (${r.linked}) вже в кабінеті.`
-                : ''}
-          </span>
-        </p>
-        <Button asChild size="lg">
-          <Link href="/login?redirect=/orders">Увійти</Link>
-        </Button>
-      </div>
+      <VerifyEmailForm email={email} token={token} />
     </AuthShell>
   )
 }
 
-export const metadata: Metadata = { title: 'Підтвердження пошти', robots: { index: false } }
+export const metadata: Metadata = {
+  title: 'Підтвердження пошти',
+  robots: { index: false },
+  referrer: 'no-referrer',
+}

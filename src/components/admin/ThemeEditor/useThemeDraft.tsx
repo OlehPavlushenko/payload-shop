@@ -42,14 +42,11 @@ export function useThemeDraft({ initial, logo: logo0, favicon: favicon0, pages }
   const device: Device = picked ?? (narrow ? 'phone' : 'desktop')
   const [status, setStatus] = useState<{ tone: 'ok' | 'error' | 'busy'; text: string } | null>(null)
   const [frameKey, setFrameKey] = useState(0)
-  // /admin/theme?tab=pages (the pointer on a page's edit form) opens the page builder
-  const params = useSearchParams()
-  const [mode, setModeState] = useState<'look' | 'pages'>(
-    params.get('tab') === 'pages' ? 'pages' : 'look',
-  )
-  // The tab goes into the address (the menu «Вигляд сайту» marks «Конструктор» or «Тема» by it; reload keeps it)
+  // The tab lives in the address only (?tab=pages = the page builder): the menu's «Конструктор сторінок» and «Тема й
+  // логотип» lead to this same screen and mark themselves by it, and a reload keeps it. A copy in state stayed on the
+  // old tab after a click in the menu (2026-12-23). Next passes replaceState on to useSearchParams.
+  const mode: 'look' | 'pages' = useSearchParams().get('tab') === 'pages' ? 'pages' : 'look'
   const setMode = useCallback((next: 'look' | 'pages') => {
-    setModeState(next)
     const url = new URL(location.href)
     if (next === 'pages') url.searchParams.set('tab', 'pages')
     else url.searchParams.delete('tab')

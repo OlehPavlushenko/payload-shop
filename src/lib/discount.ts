@@ -4,6 +4,10 @@
 
 export const normalizeCode = (code: string) => code.trim().toUpperCase().replace(/\s+/g, '')
 
+/** Is the typed code only the pattern of buyers' own one-off codes («Курс закінчується», «Подяка за фото»)? */
+export const isPatternCode = (typed: string, patterns: (string | null | undefined)[]) =>
+  patterns.some((p) => !!p && normalizeCode(p) === normalizeCode(typed))
+
 // ── Browser storage of the chosen code ─────────────────────────────────────────────────────────────
 
 const KEY = 'bh-discount-code'

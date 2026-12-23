@@ -243,12 +243,31 @@ export async function act(
   return { ok: false, message: 'Невідома дія.' }
 }
 
-/** «Підтвердити»: the delivery as an ordinary order (placeOrder: prices, stock and the subscription discount now). */
+/** Subscriptions whose next order is being made: a second «Підтвердити» at the same moment is refused. */
+const renewing = new Set<number>()
 async function renew(
+  payload: Payload,
+  { id }: Subscription,
+  by: string,
+  origin = siteUrl(),
+): Promise<ActResult> {
+  if (renewing.has(id)) return { ok: false, message: 'Замовлення вже створюється.' }
+  renewing.add(id)
+  try {
+    // Read again inside the lock: a request that came with it read before the first one saved its order
+    const args = { collection: 'subscriptions', id, depth: 1, overrideAccess: true } as const
+    return await renewOnce(payload, await payload.findByID(args), by, origin)
+  } finally {
+    renewing.delete(id)
+  }
+}
+
+/** «Підтвердити»: the delivery as an ordinary order (placeOrder: prices, stock and the subscription discount now). */
+async function renewOnce(
   payload: Payload,
   sub: Subscription,
   by: string,
-  origin = siteUrl(),
+  origin: string,
 ): Promise<ActResult> {
   if (sub.status !== 'active') return { ok: false, message: 'Спершу відновіть підписку.' }
   // One order per delivery: a second «Підтвердити» within two days shows the first one

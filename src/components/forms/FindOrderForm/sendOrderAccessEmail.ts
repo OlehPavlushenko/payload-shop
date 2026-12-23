@@ -4,6 +4,9 @@
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { headers } from 'next/headers'
+
+import { ipOf, rateLimit } from '@/lib/http.server'
 import { getServerSideURL } from '@/utilities/getURL'
 
 type SendOrderAccessEmailArgs = {
@@ -20,6 +23,10 @@ export async function sendOrderAccessEmail({
   email,
   orderID,
 }: SendOrderAccessEmailArgs): Promise<SendOrderAccessEmailResult> {
+  // The same «sent» when there were too many: 10 an hour from one address, one letter a minute per order
+  if (typeof email !== 'string' || typeof orderID !== 'string') return { success: true }
+  if (!rateLimit(`find-order:${ipOf({ headers: await headers() })}`, 10, 3600_000))
+    return { success: true }
   const payload = await getPayload({ config: configPromise })
 
   try {
@@ -41,6 +48,7 @@ export async function sendOrderAccessEmail({
     if (!order || !order.accessToken) {
       return { success: true }
     }
+    if (!rateLimit(`find-order-letter:${order.id}`, 1, 60_000)) return { success: true }
 
     const serverURL = getServerSideURL()
     const orderURL = `${serverURL}/orders/${order.id}?email=${encodeURIComponent(email)}&accessToken=${order.accessToken}`
@@ -54,11 +62,12 @@ export async function sendOrderAccessEmail({
         <p>За цим посиланням ви зможете переглянути деталі свого замовлення.</p>
       `
 
-    await payload.sendEmail({
-      to: email,
-      subject: `Ваше замовлення №${order.orderNumber}`,
-      html: emailBody,
-    })
+    // Not awaited: the time of the answer must not tell a right number and e-mail from a wrong one
+    void payload
+      .sendEmail({ to: email, subject: `Ваше замовлення №${order.orderNumber}`, html: emailBody })
+      .catch((err: unknown) =>
+        payload.logger.error({ msg: 'Failed to send order access email', err }),
+      )
 
     return { success: true }
   } catch (err) {

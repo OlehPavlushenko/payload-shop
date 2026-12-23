@@ -48,6 +48,10 @@ export const CreateAccountForm: React.FC = () => {
       setSentTo(data.email)
       return
     }
+    if (response.status === 429) {
+      setError('Забагато реєстрацій із вашої мережі. Спробуйте за годину.')
+      return
+    }
     if (!response.ok) {
       setError(
         'Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована — спробуйте увійти.',

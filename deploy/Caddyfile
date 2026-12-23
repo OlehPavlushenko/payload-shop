@@ -15,5 +15,17 @@ example.com.ua {
 	@media path /api/media/file/*
 	header @media Cache-Control "public, max-age=604800"
 
+	# What strangers may send: photos of a review at most, small JSON to the open Payload routes (staff uploads are free)
+	@routes path /next/*
+	request_body @routes {
+		max_size 16MB
+	}
+	@open path /api/users* /api/form-submissions* /api/carts*
+	request_body @open {
+		max_size 1MB
+	}
+
+	# Caddy keeps idle connections for 2 minutes; `pnpm start` keeps them longer (--keepAliveTimeout), else a request
+	# meets a closed one (502)
 	reverse_proxy 127.0.0.1:3000
 }

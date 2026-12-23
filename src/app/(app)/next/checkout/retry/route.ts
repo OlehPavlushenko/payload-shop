@@ -4,7 +4,8 @@
 // Cash on delivery follows the shop's guardrails (lib/checkout/codGuard): refused above the limit / after refusals,
 // and with a prepayment the answer carries { payment } for it (the order becomes cash with prepay). A cash order
 // waiting for its prepayment retries the prepayment with 'card'.
-// The order is found by its number and secret token (lib/checkout/orderPay.server); a paid order is left alone.
+// The order is found by its number and secret token (lib/checkout/orderPay.server); only an order still waiting for
+// its money may change (stageRules payAgainBlock).
 import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
@@ -12,6 +13,7 @@ import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
 import { sameOrigin } from '@/lib/http.server'
+import { payAgainBlock } from '@/lib/checkout/stageRules'
 import { codCheck } from '@/lib/checkout/codGuard.server'
 import { awaitsPrepay, cardPayment, orderByToken } from '@/lib/checkout/orderPay.server'
 
@@ -27,8 +29,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   const payload = await getPayload({ config: configPromise })
   const order = await orderByToken(payload, body.order, body.t)
   if (!order) return fail('Замовлення не знайдено', 404)
-  if (order.paymentStatus === 'paid') return fail('Замовлення вже оплачено', 409)
-  if (order.status === 'cancelled') return fail('Замовлення скасовано', 409)
+  const block = payAgainBlock(order)
+  if (block) return fail(block, 409)
 
   if (body.action === 'cod') {
     // Only where the shop takes cash on delivery, and never for a gift certificate (paid by card only)

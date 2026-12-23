@@ -16,8 +16,9 @@ const SHOT = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
 export const SHOT_MAX = 400_000
 
 const nameOf = (user: unknown) => {
-  const u = user as { name?: string | null; email?: string | null } | null
-  return u ? u.name || u.email || 'Хтось із команди' : 'Відвідувач сайту'
+  // Never the e-mail: visitors of a public demo read the remarks
+  const u = user as { name?: string | null } | null
+  return u ? u.name || 'Хтось із команди' : 'Відвідувач сайту'
 }
 
 export const remarkBeforeChange: CollectionBeforeChangeHook<Remark> = ({

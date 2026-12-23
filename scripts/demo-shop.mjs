@@ -112,7 +112,7 @@ if (cmd === 'fill') {
     `[demo] ${URL}/admin — ${env.GUEST_ADMIN ? 'guest, read-only' : `${DEMO_OWNER.email} / ${DEMO_OWNER.password}`}. Ctrl+C stops it.`,
   )
   const host = process.env.DEMO_URL ? ['-H', '127.0.0.1'] : []
-  spawn(process.execPath, [next, 'start', '-p', PORT, ...host], {
+  spawn(process.execPath, [next, 'start', '-p', PORT, '--keepAliveTimeout', '150000', ...host], {
     cwd: root,
     env,
     stdio: 'inherit',

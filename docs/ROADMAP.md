@@ -539,8 +539,10 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] Google Merchant live test (the user 2026-12-07: «проверим, когда перейдём на хостинг»): service account key,
   `pnpm merchant:register`, «Надіслати всі товари» on the real domain (docs/google-merchant.md).
 - [ ] **Security before the launch** (user 2026-12-23). Rules and routine: the `security` skill, agent `security-check`. Last full
-  review 2026-12-09; open: a review of everything added since, vulnerable packages (`pnpm audit`: 4 high, 2 moderate on
-  2026-12-23), a second step (code from an app) for staff sign-in, backups outside the VPS (R2). VPS on 2026-12-23: keys-only SSH,
+  review 2026-12-09, everything added since on 2026-12-23 (fixed: an account on someone else's e-mail, limits on sign-in / sign-up /
+  site messages, buyers' data in the Telegram of staff without orders, paying again for sent / refunded orders, GraphQL off).
+  Accepted: happy-dom / dompurify advisories (not reachable, wait for Payload), no current password asked on a change,
+  REMARKS_PUBLIC until the launch. Open: a second step (code from an app) for staff sign-in, backups outside the VPS (R2). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): login, register, checkout. Nothing is built yet. Rules in the
   `security` skill §1 (PKCE, state, nonce, link by `sub`, confirmed e-mails only, never staff). A buyer's guest orders join
@@ -548,9 +550,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   are set. From the user: an OAuth client in Google Cloud, return address https://bioharmony.com.ua/next/auth/google/callback.
 - [ ] **LinkedIn, two posts** (user 2026-12-23). 1) Now, before the launch: why Payload and what was built — text and pictures in
   D:/MyNewWork/linkedin/payload-shop, the public repo https://github.com/OlehPavlushenko/payload-shop-showcase (pushed 2026-12-23; local copy
-  D:/MyNewWork/payload-shop-showcase; code stays private). Admin access: never the live admin; the guest mode is built (FEATURES «Guest admin»),
-  open: put it on the VPS (own address and DNS record, own build and service, GUEST_ADMIN=1, no keys, its OWN PAYLOAD_SECRET,
-  a memory limit in systemd, photo folders read-only for the process, the history refilled now and then), then the link in the post and both READMEs. 2) After the real launch: SEO, feeds, Google Merchant with real numbers — keep the numbers from day one (GSC, GMC).
+  D:/MyNewWork/payload-shop-showcase; code stays private). Admin access: the public demo https://demo.bioharmony.com.ua (up since 2026-12-23, FEATURES «Public demo»);
+  its link is in the post and in both READMEs (the READMEs wait for the user's look before the push). 2) After the real launch: SEO, feeds, Google Merchant with real numbers — keep the numbers from day one (GSC, GMC).
 - [ ] LinkedIn post in Ukrainian (the user 2026-12-09: only after hosting, the domain and a full test): why Payload,
   not Shopify / Medusa, and what we built on it. A first draft is in the 2026-12-09 conversation; refresh the facts then.
 

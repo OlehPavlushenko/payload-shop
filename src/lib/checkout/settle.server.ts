@@ -130,7 +130,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   if (
     order.paymentStatus === 'refunded' ||
     order.paymentStatus === 'partiallyRefunded' ||
-    order.status === 'cancelled'
+    ['cancelled', 'refunded', 'partiallyRefunded'].includes(order.status ?? '')
   ) {
     payload.logger.warn(
       `wayforpay ${ref}: ${tx} for order ${order.orderNumber} (${order.paymentStatus}, ${order.status}) ignored`,

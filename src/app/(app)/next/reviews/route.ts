@@ -7,14 +7,23 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { featureGate } from '@/lib/features'
-import { ipOf, sameOrigin } from '@/lib/http.server'
+import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
 import { submitReview, type ReviewFile } from '@/lib/reviews.server'
 import { logError } from '@/lib/log.server'
+
+/** Three photos of 4 MB and the text (lib/reviews.server PHOTO_MAX). */
+const BODY_MAX = 13 * 1024 * 1024
 
 export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('reviews')
   if (off) return off
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
+  // Before the photos are read into memory: how much, and how often from one address
+  if (Number(req.headers.get('content-length') ?? 0) > BODY_MAX)
+    return fail('Фото завеликі: до 3 фото по 4 МБ.', 413)
+  const ip = ipOf(req)
+  if (!rateLimit(`review-post:${ip}`, 15, 10 * 60_000))
+    return fail('Забагато спроб. Спробуйте за 10 хвилин.', 429)
   let body: Record<string, unknown> | null = null
   const files: ReviewFile[] = []
   if ((req.headers.get('content-type') ?? '').includes('multipart/form-data')) {
@@ -35,7 +44,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     body = await req.json().catch(() => null)
   }
   if (!body) return fail('Порожній запит', 400)
-  const ip = ipOf(req)
   try {
     const payload = await getPayload({ config: configPromise })
     // A signed-in buyer: their account e-mail (proves the purchase, lib/reviews.server)

@@ -11,7 +11,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
-import { sameOrigin } from '@/lib/http.server'
+import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
 import { formatPhone } from '@/lib/phone'
 import { cardPayment } from '@/lib/checkout/orderPay.server'
 import { createWithNumber } from '@/lib/checkout/orderCreate.server'
@@ -65,6 +65,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!EMAIL.test(buyerEmail)) errors.buyerEmail = 'Вкажіть ваш email — надішлемо підтвердження'
   if (Object.keys(errors).length)
     return Response.json({ ok: false, message: 'Перевірте виділені поля', errors }, { status: 400 })
+
+  // Every purchase makes an order: as many per address as the checkout takes in a bad hour, not a flood
+  if (!rateLimit(`gift-card:${ipOf(req)}`, 10, 60 * 60_000))
+    return fail('Забагато спроб. Спробуйте за годину.', 429)
 
   const kop = amount * 100
   const order = await createWithNumber(payload, (orderNumber) => ({

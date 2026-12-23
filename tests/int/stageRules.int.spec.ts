@@ -10,6 +10,7 @@ import {
   cancelBlock,
   cashDue,
   paidAction,
+  payAgainBlock,
   receiptBlock,
   stageBlock,
   unpaidReason,
@@ -109,5 +110,25 @@ describe('order stage rules', () => {
     expect(cashDue({ ...cod, payment: { type: 'cod', prepay: 15000, prepaid: 15000 } })).toBe(
       114600,
     )
+  })
+})
+
+describe('paying again from the thank-you page', () => {
+  it('an order still waiting for its money: card, declined, cash, prepayment', () => {
+    for (const o of [card, { ...card, paymentStatus: 'failed' }, cod, codPrepay])
+      expect(payAgainBlock(o)).toBeNull()
+  })
+  it('never one paid, prepaid, sent, received, refunded or cancelled', () => {
+    for (const o of [
+      { ...card, paymentStatus: 'paid' },
+      { ...codPrepay, paymentStatus: 'cod', payment: { ...codPrepay.payment, prepaid: 15000 } },
+      { ...cod, delivery: { waybill: '20450000000000' } },
+      { ...cod, status: 'shipped' },
+      { ...cod, status: 'completed' },
+      { ...card, status: 'refunded', paymentStatus: 'refunded' },
+      { ...card, status: 'partiallyRefunded', paymentStatus: 'pending' },
+      { ...card, status: 'cancelled' },
+    ])
+      expect(payAgainBlock(o)).toBeTruthy()
   })
 })

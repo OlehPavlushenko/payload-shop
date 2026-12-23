@@ -7,7 +7,10 @@
 // Buyers subscribe to their own order through the same bot: lib/buyerTelegram.server.
 // OUTBOUND_OFF=1 (the smoke tests' server) blocks every outside call of the shop — Telegram here, e-mails, SendPulse,
 // Checkbox, Turnstile — and only logs what would have gone; without the flag nothing changes.
+import { randomBytes } from 'node:crypto'
 import type { Payload } from 'payload'
+
+import { can } from '@/access/roles'
 import { guestMode } from './guest'
 import { esc } from './html'
 
@@ -55,11 +58,29 @@ export const tg = async <R = TgResult>(method: string, body: object = {}): Promi
 /** A connected chat; user = the staff account that connected it from its profile (none: connected by the owner). */
 export type Chat = { id: number; name: string; user?: number }
 export type NotifyEvent = 'callback' | 'cardDeclined' | 'newOrder' | 'lowStock'
+/** The chats that may still get buyers' data: one connected from a profile goes silent once that account is deleted
+ * or no longer works with orders (and leaves the list at its next save). */
+export async function allowedChats(payload: Payload, list: unknown): Promise<Chat[]> {
+  const chats = (Array.isArray(list) ? list : []) as Chat[]
+  const ids = [...new Set(chats.flatMap((c) => (c.user ? [c.user] : [])))]
+  if (!ids.length) return chats
+  const { docs } = await payload.find({
+    collection: 'users',
+    where: { id: { in: ids } },
+    limit: ids.length,
+    depth: 0,
+    overrideAccess: true,
+    select: { roles: true },
+  })
+  const ok = new Set(docs.filter((u) => can(u, 'orders')).map((u) => u.id))
+  return chats.filter((c) => !c.user || ok.has(c.user))
+}
+
 async function settings(payload: Payload) {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
   const n = s.notify ?? {}
   return {
-    chats: (Array.isArray(n.telegram) ? n.telegram : []) as Chat[],
+    chats: await allowedChats(payload, n.telegram),
     events: {
       callback: n.callback !== false,
       cardDeclined: n.cardDeclined !== false,
@@ -90,7 +111,7 @@ export async function notifyState(payload: Payload) {
 export async function telegramLink() {
   const bot = BOT() ? (await tg('getMe')).result?.username : null
   if (!bot) throw new Error('Telegram-бот ще не налаштований — передайте токен бота розробнику')
-  const code = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8)
+  const code = randomBytes(12).toString('hex')
   return { url: `https://t.me/${bot}?start=${code}`, code }
 }
 

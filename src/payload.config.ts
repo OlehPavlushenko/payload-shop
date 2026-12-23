@@ -423,6 +423,8 @@ export default buildConfig({
       },
     },
   },
+  // The shop's pages use the Local API and REST; an open GraphQL would let one request try many passwords
+  graphQL: { disable: true, disablePlaygroundInProduction: true },
   plugins: [...plugins, features, adminLayout, tidyColumns, saveBar, guestAdmin],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

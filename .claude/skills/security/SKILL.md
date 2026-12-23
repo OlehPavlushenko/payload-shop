@@ -13,8 +13,8 @@ write attempts only on the smoke copy (:3100) or the demo copy. Never print key 
 ## 1. Rules
 
 **Accounts and sign-in**
-- Login cookie: HttpOnly, Secure on https, SameSite=Lax (collections/Users). Payload locks an account after 5 wrong
-  passwords; login, reset and register answers don't tell whether an address has an account.
+- Login cookie: HttpOnly, Secure on https, SameSite=Lax (collections/Users). Wrong passwords stop per address
+  (lib/publicLimits.server: 6 per account, 30 in all in 10 minutes; Payload's own lock is the second line); login, reset and register answers don't tell whether an address has an account.
 - `roles` and `_verified` are written only by the owner or the server. A changed e-mail is confirmed again.
 - Any sign-in through another service (Google): authorization code + PKCE; `state` and `nonce` in a short HttpOnly
   cookie, used once; the id_token's signature, `iss`, `aud`, `exp`, `nonce` checked on the server; the account is found by

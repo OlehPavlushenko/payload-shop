@@ -90,9 +90,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       // 403: the account exists but its e-mail isn't confirmed yet (Users auth.verify)
       if (res.status === 403) throw new Error('unverified')
+      // Too many tries (lib/publicLimits.server): even a right password waits, so it says so
+      if (res.status === 429) throw new Error('wait')
       throw new Error('Невірні дані для входу.')
     } catch (e) {
-      if (e instanceof Error && e.message === 'unverified') throw e
+      if (e instanceof Error && ['unverified', 'wait'].includes(e.message)) throw e
       throw new Error('Не вдалося увійти.')
     }
   }, [])

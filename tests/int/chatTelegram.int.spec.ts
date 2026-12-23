@@ -9,6 +9,7 @@ let gone = false
 /** Answers given instead of «ok», one per call. */
 const refusals: object[] = []
 vi.mock('@/lib/notify.server', () => ({
+  allowedChats: async (_: unknown, list: unknown) => (Array.isArray(list) ? list : []),
   BOT: () => 'token',
   tg: vi.fn(async (method: string, body: Record<string, unknown>) => {
     calls.push({ method, body })

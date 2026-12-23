@@ -16,7 +16,7 @@ import type { ChatThread } from '@/payload-types'
 import { kyivTime } from '../admin/format'
 import { siteUrl } from '../checkout/drafts.server'
 import { esc } from '../html'
-import { BOT, tg, type Chat } from '../notify.server'
+import { allowedChats, BOT, tg, type Chat } from '../notify.server'
 import { AI_NAME, clip, type TgRef } from './kit'
 import { changeThread, oneByOne, readThreadDoc } from './write.server'
 
@@ -41,7 +41,7 @@ export const cardRef = (refs: TgRef[], chat: number) =>
 
 export async function managers(payload: Payload): Promise<Chat[]> {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
-  return (Array.isArray(s.notify?.telegram) ? s.notify.telegram : []) as Chat[]
+  return allowedChats(payload, s.notify?.telegram)
 }
 
 /** A person must answer: the buyer has the last word, or the managers were called after it (handed over, 👎). */

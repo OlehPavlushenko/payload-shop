@@ -57,6 +57,8 @@ export const reverifyNewEmail: CollectionBeforeChangeHook<User> = ({
     return data
   data._verified = false
   data._verificationToken = randomBytes(20).toString('hex')
+  // A reset letter already sent to the old address must not open the account of the new one
+  Object.assign(data, { resetPasswordToken: null, resetPasswordExpiration: null })
   req.context.verifyNewEmail = data._verificationToken
   return data
 }

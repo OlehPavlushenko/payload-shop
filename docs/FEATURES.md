@@ -759,6 +759,12 @@
   only reads but is a POST goes to READING_POSTS. The storefront opens by «Подивитися магазин»: carts live in memory (lib/guestCarts.server), the wheel gives the sector's shared code,
   an order is refused with a note. No remarks layer, no «Готовність до продажів», no «Створити» where
   opening the form saves a draft. Check: tests/int/guest; on :3200 open pages, press «Зберегти», the DB file stays the same.
+- **Public demo** (2026-12-23): https://demo.bioharmony.com.ua = the guest admin on the VPS beside the shop (/srv/demo, service
+  `demo`, port 3001, no keys, no internet, refilled at 04:30). deploy/demo-update.sh <sha> after each shop update; deploy/README.
+- **Public limits** (2026-12-23, lib/publicLimits.server through plugins/publicLimits): Payload's REST for accounts (6 wrong
+  passwords per account and 30 in all per address in 10 min, 10 sign-ups / reset letters an hour), site messages, carts.
+  GraphQL is off. «Підтвердіть пошту» asks for the password (next/auth/verify, VerifyEmailForm): the link alone confirms
+  nothing. Check: tests/int/publicLimits, tests/smoke/security-accounts.
 - **«Повідомлення з сайту» list** shows who wrote and what (admin/FormSummaryCell, a ui column in plugins/index).
 - **«Готовність до продажів» notices samples** (2026-12-22): admin/Dashboard/SetupChecklist + lib/admin/readiness — WayForPay's test
   merchant, a test Checkbox key («test…»), the offer (the page of «Сторінка оферти») and /privacy-policy when missing, unpublished,

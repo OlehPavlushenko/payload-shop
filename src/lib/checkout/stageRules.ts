@@ -32,6 +32,19 @@ export const cashDue = (o: O) =>
     ? Math.max(0, (o.amount ?? 0) - (o.payment?.prepaid ?? 0))
     : 0
 
+/** Why the buyer can't pay (again) or switch the way of paying from the thank-you page, or null: only an order still
+ * waiting for its money. A refunded one turned «waiting» could be marked paid by an old signed answer. */
+export function payAgainBlock(o: O): string | null {
+  if (o.paymentStatus === 'paid') return 'Замовлення вже оплачено'
+  if (o.status === 'cancelled') return 'Замовлення скасовано'
+  const open =
+    ['processing', 'confirmed'].includes(o.status ?? '') &&
+    ['pending', 'failed', 'cod'].includes(o.paymentStatus ?? '')
+  return !open || o.payment?.prepaid || o.delivery?.waybill
+    ? 'Оплату цього замовлення вже не змінити. Зателефонуйте нам.'
+    : null
+}
+
 /** Why the order still waits for money before it may go out, or null. */
 export function unpaidReason(o: O): string | null {
   if (o.paymentStatus === 'paid') return null

@@ -1,8 +1,8 @@
 // Users collection: staff (Власник / Менеджер / Контент-менеджер, access/roles) and buyers, plus joins to their orders,
 // carts and addresses (admin labels in Ukrainian). Any staff role may open /admin; the owner manages accounts and
 // roles, a manager reads accounts (buyers behind orders), everyone else sees and edits only their own account. The password-reset letter sends buyers to the storefront's /reset-password, admins to /admin/reset.
-// New accounts confirm their e-mail (auth.verify): the letter leads to the storefront's /verify-email, which also
-// moves the buyer's guest orders into the cabinet (lib/linkGuestOrders.server). Unverified accounts can't log in.
+// New accounts confirm their e-mail (auth.verify): the letter leads to the storefront's /verify-email, where the password
+// is asked (next/auth/verify), which also moves the buyer's guest orders into the cabinet (lib/linkGuestOrders.server). Unverified accounts can't log in.
 // Nobody but the owner (or the server itself) sets «verified»; a buyer who changes their e-mail confirms the new one
 // again (a fresh letter), so nobody can claim someone else's address and its guest orders (hooks: lib/userHooks.server).
 import type { CollectionConfig } from 'payload'
@@ -64,6 +64,9 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: 1209600,
+    // The lock is the second line: guessing is stopped per address (lib/publicLimits.server, 6 tries in 10 minutes).
+    // Payload never forgets wrong tries until a right one, so a low number let a stranger keep the owner locked out
+    maxLoginAttempts: 50,
     // The login cookie: HTTPS-only on a real domain, not sent with other sites' requests (SameSite=Lax is what
     // protects the admin from cross-site forms; Payload's csrf list would also refuse API clients without Origin)
     cookies: {
@@ -114,7 +117,7 @@ export const Users: CollectionConfig = {
       name: 'wishlist',
       type: 'json',
       label: 'Обране',
-      access: { update: () => false },
+      access: { create: () => false, update: () => false },
       admin: { hidden: true },
     },
     {
@@ -144,7 +147,8 @@ export const Users: CollectionConfig = {
       name: 'myTelegram',
       type: 'ui',
       admin: {
-        condition: (data, _sibling, { user }) => !!user && data?.id === user.id && isStaff(user),
+        condition: (data, _sibling, { user }) =>
+          !!user && data?.id === user.id && can(user, 'orders'),
         components: { Field: '@/components/admin/NotifySettings#MyTelegram' },
       },
     },

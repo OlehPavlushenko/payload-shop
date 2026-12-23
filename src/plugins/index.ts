@@ -27,6 +27,7 @@ import { generateDescription, generateTitle, generateURL } from '@/lib/seo/gener
 import { variantHistory } from '@/lib/catalogHistory.server'
 import { refreshProductOf } from '@/lib/productPages.server'
 import { formFieldsLabels } from '@/lib/admin/formLabels'
+import { publicLimits } from './publicLimits'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
 const catalogWrite = {
@@ -290,4 +291,6 @@ export const plugins: Plugin[] = [
       }),
     ),
   }),
+  // Limits on public writes through Payload's REST (accounts, site messages, carts)
+  publicLimits,
 ]

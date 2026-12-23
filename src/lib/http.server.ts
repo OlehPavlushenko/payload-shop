@@ -11,8 +11,27 @@ import { isStaff } from '@/access/roles'
 
 type HeaderReq = { headers: Headers; url?: string; nextUrl?: { origin: string } }
 
+/** An IPv6 client owns a whole /64 (it can take a new address for every request): limits count that network as one. */
+function network(ip: string): string {
+  if (!ip.includes(':')) return ip
+  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)
+  if (v4) return v4[1]
+  const [head, tail] = ip.split('%')[0].toLowerCase().split('::')
+  const a = head ? head.split(':') : []
+  const b = tail ? tail.split(':') : []
+  const all =
+    tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b]
+  return `${all
+    .slice(0, 4)
+    .map((x) => x.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`
+}
+
+/** The visitor's address for limits: its IPv4, or an IPv6's /64 network. */
+export const ipOf = (req: HeaderReq): string => network(addressOf(req))
+
 /** The visitor's IP: CF-Connecting-IP behind Cloudflare, else the proxy's X-Forwarded-For (its last entry), else X-Real-IP, else «local». */
-export function ipOf(req: HeaderReq): string {
+function addressOf(req: HeaderReq): string {
   if (process.env.BEHIND_CLOUDFLARE === '1') {
     const cf = req.headers.get('cf-connecting-ip')?.trim()
     if (cf) return cf
@@ -83,6 +102,12 @@ export function rateAllowed(key: string, n: number, ms: number): boolean {
 export function rateHit(key: string, ms: number): void {
   const now = Date.now()
   recent(key, ms, now).push(now)
+}
+
+/** Forgets the calls of `key` (a right password after wrong ones), or only the last one. */
+export function rateClear(key: string, onlyLast = false): void {
+  if (onlyLast) hits.get(key)?.list.pop()
+  else hits.delete(key)
 }
 
 /** Constant-time string equality (hashes first, so different lengths don't leak either). */
