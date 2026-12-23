@@ -13,6 +13,7 @@ import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { allowField, can, isStaff, ROLE_OPTIONS } from '@/access/roles'
 
+import { twoStepEndpoints } from './endpoints'
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 import { getServerSideURL } from '@/utilities/getURL'
 import {
@@ -22,6 +23,7 @@ import {
   staffWithoutLetter,
   verifyStaffByOwner,
 } from '@/lib/userHooks.server'
+import { askSecondStep, dropResetLogin, forgetTwoStep, markReset } from '@/lib/twoStep.server'
 import { VERIFY_SUBJECT, verifyEmailHTML } from '@/lib/verifyEmail'
 import { esc } from '@/lib/html'
 
@@ -32,6 +34,7 @@ const buyerOnly = (data: Partial<{ id: number; roles: string[] | null }>) =>
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  endpoints: twoStepEndpoints,
   labels: {
     singular: 'Користувач',
     plural: 'Користувачі',
@@ -50,7 +53,11 @@ export const Users: CollectionConfig = {
     // A staff account made by the owner in the admin needs no confirmation letter: the owner vouches for the address,
     // and a mail server that is down must not leave a half-made account («Something went wrong»). «Покупець» is
     // dropped when a staff role is picked.
-    beforeOperation: [keepVerifiedServerOnly, staffWithoutLetter],
+    beforeOperation: [keepVerifiedServerOnly, staffWithoutLetter, markReset],
+    // The second step of staff sign-in: a code after the password, a new password signs nobody in
+    beforeLogin: [askSecondStep],
+    afterOperation: [dropResetLogin],
+    afterDelete: [forgetTwoStep],
     // A new e-mail typed by the buyer (account page, REST): unconfirmed until the letter's link is opened
     beforeChange: [reverifyNewEmail],
     afterChange: [sendNewEmailLetter, verifyStaffByOwner],
@@ -159,6 +166,16 @@ export const Users: CollectionConfig = {
         condition: (data, _sibling, { user }) =>
           !!user && data?.id === user.id && can(user, 'orders'),
         components: { Field: '@/components/admin/NotifySettings#MyTelegram' },
+      },
+    },
+    {
+      // The second step of sign-in: one's own to turn on, a colleague's for the owner to turn off (a UI field, no column)
+      name: 'twoStepPanel',
+      type: 'ui',
+      admin: {
+        condition: (data, _sibling, { user }) =>
+          !!data?.id && isStaff(data as never) && (data.id === user?.id || can(user, 'owner')),
+        components: { Field: '@/components/admin/TwoStep#TwoStep' },
       },
     },
     {

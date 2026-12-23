@@ -106,8 +106,6 @@ const folderFieldsInUkrainian = (config: SanitizedConfig): SanitizedConfig => {
 export default buildConfig({
   admin: {
     components: {
-      // A line above the login form (components/BeforeLogin)
-      beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
       // «Гостьовий режим» on the read-only guest copy (lib/guest); nothing on a normal shop
       header: ['@/components/admin/GuestBar#GuestBar'],
       // The shop's look: its logo and leaf icon instead of Payload's, Inter for the whole admin (styles: (payload)/custom.scss)
@@ -126,6 +124,8 @@ export default buildConfig({
       // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
       Nav: '@/components/admin/ShopNav#ShopNav',
       views: {
+        // The sign-in page with the second step (a code from the app) for those who turned it on
+        login: { Component: '@/components/admin/StaffLogin#StaffLogin' },
         // «Головна»: what needs attention, numbers, latest orders (instead of Payload's collection cards)
         dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
         settings: { Component: '@/components/admin/Settings#Settings', path: '/settings' },

@@ -13,6 +13,8 @@ write attempts only on the smoke copy (:3100) or the demo copy. Never print key 
 ## 1. Rules
 
 **Accounts and sign-in**
+- Staff may have a second step (lib/twoStep.server askSecondStep on Users beforeLogin). A new way to give out a login cookie
+  must run that hook or refuse staff, as Google sign-in does.
 - Login cookie: HttpOnly, Secure on https, SameSite=Lax (collections/Users). Wrong passwords stop per address
   (lib/publicLimits.server: 6 per account, 30 in all in 10 minutes; Payload's own lock is the second line); login, reset and register answers don't tell whether an address has an account.
 - `roles` and `_verified` are written only by the owner or the server. A changed e-mail is confirmed again.

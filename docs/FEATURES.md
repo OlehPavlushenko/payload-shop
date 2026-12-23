@@ -767,6 +767,11 @@
   passwords per account and 30 in all per address in 10 min, 10 sign-ups / reset letters an hour), site messages, carts.
   GraphQL is off. «Підтвердіть пошту» asks for the password (next/auth/verify, VerifyEmailForm): the link alone confirms
   nothing. Check: tests/int/publicLimits, tests/smoke/security-accounts.
+- **Staff sign-in with a code from an app** (2026-12-23, off until a person turns it on in their profile): TOTP rules
+  lib/totp.server, the gate lib/twoStep.server (Users beforeLogin: sign-in and new password alike; ten wrong codes in 10 min
+  stop it; kept in payload-kv, not in the account, which Payload rewrites whole), endpoints collections/Users/endpoints, profile block admin/TwoStep, our own /admin/login page admin/StaffLogin
+  (instead of Payload's). The owner turns a colleague's off; a locked-out owner:
+  `pnpm owner:link <e-mail> --no-code` on the server. Check: tests/int/twoStep, tests/smoke/two-step.admin.
 - **«Увійти через Google» for buyers** (2026-12-23): GoogleButton on /login and /create-account → /next/auth/google →
   callback; lib/googleLogin.server (PKCE, state, nonce, whose account it opens, the Payload session). Shown only with
   GOOGLE_LOGIN_CLIENT_ID / _SECRET (deploy/README); staff always use a password; users.googleId is server-only.

@@ -1,0 +1,54 @@
+// The admin's sign-in form (StaffLogin/Form): one column, room kept for the error so nothing jumps.
+.staff-login {
+  display: grid;
+  gap: 8px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .op-input {
+    width: 100%;
+    min-height: 46px;
+    // 16 px: iPhones zoom into a smaller field
+    font-size: 16px;
+  }
+  .op-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+  &__hint {
+    margin: 0;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .staff-login__code {
+    font-size: 22px;
+    letter-spacing: 0.18em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  &__error {
+    margin: 0;
+    min-height: 40px;
+    display: grid;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--theme-error-600);
+  }
+  &__link {
+    justify-self: center;
+    padding: 10px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    color: var(--theme-elevation-650);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}

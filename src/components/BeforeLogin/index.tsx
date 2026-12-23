@@ -1,6 +1,6 @@
 // Note above the admin login form: this login is for the shop's staff; buyers log in on the storefront.
-// On the guest copy (lib/guest) it is the whole page instead: what the visitor will see and «Увійти як гість»; the form
-// under it is hidden. Styles: .shop-before-login, .shop-guest-login in src/app/(payload)/custom.scss.
+// On the guest copy (lib/guest) it is the whole page instead: what the visitor will see and «Увійти як гість»;
+// components/admin/StaffLogin leaves its form out. Styles: .shop-before-login, .shop-guest-login in src/app/(payload)/custom.scss.
 import React from 'react'
 
 import { guestMode } from '@/lib/guest'

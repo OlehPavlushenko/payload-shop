@@ -525,9 +525,6 @@ html[data-theme='dark'] .template-minimal__wrap {
   background: transparent;
   color: var(--theme-elevation-800);
 }
-.login:has(.shop-guest-login) .login__form {
-  display: none;
-}
 .shop-guest-bar {
   margin: 0;
   padding: 7px 16px;
