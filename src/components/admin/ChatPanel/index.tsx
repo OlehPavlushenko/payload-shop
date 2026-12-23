@@ -55,7 +55,7 @@ export const ChatPanel: React.FC = () => {
   }, [id])
 
   const act = useCallback(
-    async (body: object) => {
+    async (body: object, quiet = false) => {
       const r = await fetch(`/api/chat-threads/${id}/manage`, {
         method: 'POST',
         credentials: 'include',
@@ -63,7 +63,7 @@ export const ChatPanel: React.FC = () => {
         body: JSON.stringify(body),
       })
       const d = await r.json().catch(() => ({}))
-      if (!d.ok) toast.error(d.message || 'Не вдалося')
+      if (!d.ok && !(quiet && r.status === 403)) toast.error(d.message || 'Не вдалося')
       return !!d.ok
     },
     [id],
@@ -71,7 +71,8 @@ export const ChatPanel: React.FC = () => {
 
   useEffect(() => {
     if (!id) return
-    void load().then(() => act({ action: 'seen' }))
+    // Marking it read is the page's own doing: a refusal (the guest copy) needs no message, a failure does
+    void load().then(() => act({ action: 'seen' }, true))
     const tick = window.setInterval(
       () => document.visibilityState === 'visible' && void load(),
       8000,

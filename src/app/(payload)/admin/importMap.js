@@ -132,6 +132,7 @@ import { default as default_9ee7e495b2ff96c89a637c42c4183cd3 } from '@/component
 import { AdTrackingPanel as AdTrackingPanel_44ad80518b2d555909cbdeb6313202c3 } from '@/components/admin/AdTrackingPanel'
 import { ShopImportPanel as ShopImportPanel_a10d1199982112443f01bc244483823a } from '@/components/admin/ShopImportPanel'
 import { ShopNav as ShopNav_920dc77f4e0c3d1fa8179198e9044632 } from '@/components/admin/ShopNav'
+import { GuestBar as GuestBar_d07b0cb58477a46a8f8acdd2c741d6ed } from '@/components/admin/GuestBar'
 import { ShopIcon as ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
 import { ShopLogo as ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
 import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
@@ -291,6 +292,7 @@ export const importMap = {
   "@/components/admin/AdTrackingPanel#AdTrackingPanel": AdTrackingPanel_44ad80518b2d555909cbdeb6313202c3,
   "@/components/admin/ShopImportPanel#ShopImportPanel": ShopImportPanel_a10d1199982112443f01bc244483823a,
   "@/components/admin/ShopNav#ShopNav": ShopNav_920dc77f4e0c3d1fa8179198e9044632,
+  "@/components/admin/GuestBar#GuestBar": GuestBar_d07b0cb58477a46a8f8acdd2c741d6ed,
   "@/components/admin/Graphics#ShopIcon": ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6,
   "@/components/admin/Graphics#ShopLogo": ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6,
   "@/components/BeforeLogin#BeforeLogin": BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e,

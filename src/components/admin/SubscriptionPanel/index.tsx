@@ -86,7 +86,8 @@ export const SubscriptionPanel: React.FC = () => {
   useEffect(() => {
     if (!id) return
     let on = true
-    fetch(`/api/subscriptions/${id}/manage`, {
+    // ?view: the guest copy lets this one through (lib/guest)
+    fetch(`/api/subscriptions/${id}/manage?view`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

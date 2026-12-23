@@ -1,0 +1,155 @@
+// @vitest-environment node
+// Integration test (vitest, `pnpm test:int`): the guest admin (lib/guest) — requests that write are refused only while
+// GUEST_ADMIN=1, reads pass; sealDb (lib/guest.server) covers every writing method of Payload's adapter; the guest
+// strategy lets in only with the flag, the cookie and the made-up account. Stubs, no database.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { GUEST_COOKIE, GUEST_MESSAGE, guestAnswer } from '@/lib/guest'
+import { LOCAL_WRITES, sealDb, WRITES } from '@/lib/guest.server'
+import { guestAdmin } from '@/plugins/guestAdmin'
+
+const ask = (method: string, path: string, headers: Record<string, string> = {}) =>
+  guestAnswer(new Request(`http://shop.test${path}`, { method, headers }))
+
+// A machine's own .env must not decide the result
+beforeEach(() => {
+  vi.stubEnv('NODE_ENV', 'production')
+  for (const k of [
+    'WAYFORPAY_SECRET_KEY',
+    'TELEGRAM_BOT_TOKEN',
+    'CHECKBOX_LICENSE_KEY',
+    'NOVA_POSHTA_API_KEY',
+    'SENDPULSE_CLIENT_SECRET',
+    'ANTHROPIC_API_KEY',
+    'TURBOSMS_TOKEN',
+    'SMTP_PASS',
+  ])
+    vi.stubEnv(k, '')
+})
+afterEach(() => vi.unstubAllEnvs())
+
+describe('guestAnswer', () => {
+  it('is silent on a normal shop', () => {
+    vi.stubEnv('GUEST_ADMIN', '')
+    expect(ask('DELETE', '/api/orders/1')).toBeNull()
+    expect(ask('POST', '/api/users/login')).toBeNull()
+  })
+
+  it('refuses everything that writes', async () => {
+    vi.stubEnv('GUEST_ADMIN', '1')
+    for (const [m, p] of [
+      ['PATCH', '/api/products/1'],
+      ['PUT', '/api/products/1'],
+      ['DELETE', '/api/orders/1'],
+      ['POST', '/api/orders/1/manage'],
+      ['POST', '/api/orders/manual/create'],
+      ['POST', '/api/users/login'],
+      ['POST', '/api/users/forgot-password'],
+      ['POST', '/api/graphql'],
+      ['POST', '/api/globals/checkout-settings'],
+      ['GET', '/api/payload-jobs/run'],
+      ['POST', '/next/checkout'],
+      ['POST', '/next/checkout?a=/next/cart/price'],
+    ])
+      expect(ask(m, p)?.status, `${m} ${p}`).toBe(403)
+    expect(await ask('PATCH', '/api/products/1')?.json()).toMatchObject({
+      ok: false,
+      message: GUEST_MESSAGE,
+      errors: [{ message: GUEST_MESSAGE }],
+    })
+  })
+
+  it('lets reads through', () => {
+    vi.stubEnv('GUEST_ADMIN', '1')
+    expect(ask('GET', '/api/orders')).toBeNull()
+    expect(ask('POST', '/api/orders/manual/preview')).toBeNull()
+    // Next hands «?view» over as «?view=»
+    expect(ask('POST', '/api/subscriptions/3/manage?view=')).toBeNull()
+    expect(ask('POST', '/api/subscriptions/3/manage')?.status).toBe(403)
+    expect(ask('POST', '/api/media', { 'X-Payload-HTTP-Method-Override': 'GET' })).toBeNull()
+    // GraphQL would run a mutation in spite of this header
+    expect(ask('POST', '/api/graphql', { 'X-HTTP-Method-Override': 'GET' })?.status).toBe(403)
+    expect(ask('DELETE', '/api/media', { 'X-Payload-HTTP-Method-Override': 'GET' })?.status).toBe(
+      403,
+    )
+  })
+
+  it('logs out by dropping the cookie', () => {
+    vi.stubEnv('GUEST_ADMIN', '1')
+    expect(ask('POST', '/api/users/logout')?.headers.get('set-cookie')).toContain('Max-Age=0')
+  })
+})
+
+describe('sealDb', () => {
+  const fake = (readonly = 1, roles = ['admin']) => {
+    const db: Record<string, unknown> = {
+      name: 'sqlite',
+      client: { transaction: async () => 'open' },
+      drizzle: { run: vi.fn(), all: async () => [{ query_only: readonly }] },
+    }
+    for (const w of WRITES) db[w] = async () => 'written'
+    const api: Record<string, unknown> = { db, find: async () => ({ docs: [{ roles }] }) }
+    for (const w of LOCAL_WRITES) api[w] = async () => 'written'
+    return api as unknown as Parameters<typeof sealDb>[0]
+  }
+
+  it('refuses every write and keeps preferences quiet', async () => {
+    const p = fake()
+    await sealDb(p)
+    const db = p.db as unknown as Record<string, (a: unknown) => Promise<unknown>>
+    for (const w of WRITES)
+      await expect(db[w]({ collection: 'orders' }), w).rejects.toThrow(GUEST_MESSAGE)
+    expect(
+      await db.create({ collection: 'payload-preferences', data: { value: { limit: 5 } } }),
+    ).toMatchObject({ value: { limit: 5 } })
+    await expect(
+      (p.db as unknown as { client: { transaction: () => Promise<unknown> } }).client.transaction(),
+    ).rejects.toThrow()
+  })
+
+  it('refuses the Local API before a file reaches the disk', async () => {
+    const p = fake()
+    await sealDb(p)
+    const api = p as unknown as Record<string, (a: unknown) => Promise<unknown>>
+    for (const w of LOCAL_WRITES)
+      await expect(api[w]({ collection: 'review-photos' }), w).rejects.toThrow(GUEST_MESSAGE)
+  })
+
+  it('does not start on a real shop', async () => {
+    await expect(sealDb(fake(1, ['customer']))).rejects.toThrow('not a demo copy')
+    vi.stubEnv('WAYFORPAY_SECRET_KEY', 'x')
+    await expect(sealDb(fake())).rejects.toThrow('WAYFORPAY_SECRET_KEY')
+  })
+
+  it('does not start on a database that stays writable', async () => {
+    await expect(sealDb(fake(0))).rejects.toThrow('writable')
+  })
+})
+
+describe('the guest strategy', () => {
+  const run = async (cookie: string, docs: unknown[]) => {
+    const config = await guestAdmin({
+      collections: [{ slug: 'users', auth: {}, fields: [] }],
+    } as never)
+    const auth = config.collections?.[0].auth as
+      { strategies?: { authenticate: (a: unknown) => Promise<{ user: unknown }> }[] } | undefined
+    const s = auth?.strategies?.[0]
+    if (!s) return 'none'
+    return (
+      await s.authenticate({
+        headers: new Headers({ cookie }),
+        payload: { find: async () => ({ docs }) },
+      })
+    ).user
+  }
+  const olena = { id: 1, roles: ['admin'] }
+
+  it('needs the flag, the cookie and the account', async () => {
+    vi.stubEnv('GUEST_ADMIN', '')
+    expect(await run(`${GUEST_COOKIE}=1`, [olena])).toBe('none')
+    vi.stubEnv('GUEST_ADMIN', '1')
+    expect(await run('', [olena])).toBeNull()
+    expect(await run(`${GUEST_COOKIE}=1`, [])).toBeNull()
+    expect(await run(`${GUEST_COOKIE}=1`, [olena])).toMatchObject({ id: 1, collection: 'users' })
+  })
+})

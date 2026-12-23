@@ -8,10 +8,11 @@
 // OUTBOUND_OFF=1 (the smoke tests' server) blocks every outside call of the shop — Telegram here, e-mails, SendPulse,
 // Checkbox, Turnstile — and only logs what would have gone; without the flag nothing changes.
 import type { Payload } from 'payload'
+import { guestMode } from './guest'
 import { esc } from './html'
 
-/** True when nothing may leave the machine (OUTBOUND_OFF=1: the smoke tests' server). */
-export const outboundOff = () => process.env.OUTBOUND_OFF === '1'
+/** True when nothing may leave the machine (OUTBOUND_OFF=1: the smoke tests' server; the guest copy, lib/guest). */
+export const outboundOff = () => process.env.OUTBOUND_OFF === '1' || guestMode()
 /** Logs a blocked outside call, so a test run shows what would have been sent. */
 export const logBlocked = (what: string) => console.info(`[OUTBOUND_OFF] blocked: ${what}`)
 

@@ -8,9 +8,11 @@
 //                                    review-photos (data/live-copy = the live shop without its people and orders).
 //   pnpm demo:shop serve [--skip-build] — a production build into .next/demo, started on :3200 on that copy with the
 //                                    outside services off (no letters, SMS, payments, Telegram).
+//   pnpm demo:shop serve --guest   — the same as a public look: no password, nothing can be changed (GUEST_ADMIN=1, src/lib/guest).
 //   pnpm demo:shop remove          — deletes the copy and its build.
-// Run `fill` again on the day of a recording: the dates count back from now. Uses node:sqlite, node:child_process.
+// Run `fill` again on the day of a recording: the dates count back from now. Uses node:sqlite, node:child_process, node:crypto.
 import { spawn, spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -29,7 +31,7 @@ const OFF =
   `TELEGRAM_BOT_TOKEN SENDPULSE_CLIENT_ID SENDPULSE_CLIENT_SECRET CHECKBOX_LICENSE_KEY CHECKBOX_PIN
   CHECKBOX_LOGIN CHECKBOX_PASSWORD WAYFORPAY_MERCHANT_LOGIN WAYFORPAY_SECRET_KEY WAYFORPAY_MERCHANT_DOMAIN
   NOVA_POSHTA_API_KEY TURNSTILE_SITE_KEY TURNSTILE_SECRET ANTHROPIC_API_KEY GOOGLE_SERVICE_ACCOUNT_FILE
-  GOOGLE_SERVICE_ACCOUNT_JSON SMTP_USER SMTP_PASS`.split(/\s+/)
+  GOOGLE_SERVICE_ACCOUNT_JSON SMTP_USER SMTP_PASS TURBOSMS_TOKEN`.split(/\s+/)
 const env = {
   ...process.env,
   ...Object.fromEntries(OFF.map((k) => [k, ''])),
@@ -48,6 +50,9 @@ const env = {
   NEXT_TSCONFIG: 'tsconfig.smoke.json',
   SMOKE_BUILD: '1',
   NEXT_TELEMETRY_DISABLED: '1',
+  GUEST_ADMIN: process.argv[2] === 'serve' && process.argv.includes('--guest') ? '1' : '',
+  // Its own secret: links signed in the copy must not open anything on a shop with the .env one
+  PAYLOAD_SECRET: randomBytes(32).toString('hex'),
 }
 delete env.NODE_ENV
 
@@ -95,7 +100,7 @@ if (cmd === 'fill') {
     if (!built) process.exit(1)
   }
   console.log(
-    `[demo] ${URL}/admin — ${DEMO_OWNER.email} / ${DEMO_OWNER.password}. Ctrl+C stops it.`,
+    `[demo] ${URL}/admin — ${env.GUEST_ADMIN ? 'guest, read-only' : `${DEMO_OWNER.email} / ${DEMO_OWNER.password}`}. Ctrl+C stops it.`,
   )
   spawn(process.execPath, [next, 'start', '-p', PORT], { cwd: root, env, stdio: 'inherit' })
 } else if (cmd === 'remove') {
@@ -103,5 +108,7 @@ if (cmd === 'fill') {
   rmSync(path.join(root, dist), { recursive: true, force: true })
   console.log('[demo] removed data/demo and .next/demo')
 } else {
-  console.log('Usage: pnpm demo:shop fill [--from <folder>] | serve [--skip-build] | remove')
+  console.log(
+    'Usage: pnpm demo:shop fill [--from <folder>] | serve [--skip-build] [--guest] | remove',
+  )
 }

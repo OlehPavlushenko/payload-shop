@@ -60,6 +60,9 @@ const rolesOf = (user: unknown): string[] => {
 
 /** May this user (req.user of any kind, or nothing) do the job? */
 export function can(user: unknown, job: Job): boolean {
+  // A visitor of the read-only guest copy (lib/guest) can't leave remarks: no layer, no menu item
+  if (job === 'remarks' && (user as { _strategy?: string } | null)?._strategy === 'guest')
+    return false
   const roles = rolesOf(user)
   return JOBS[job].some((r) => roles.includes(r))
 }

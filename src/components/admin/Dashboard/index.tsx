@@ -31,6 +31,7 @@ import { can } from '@/access/roles'
 
 import { ContentHome } from './ContentHome'
 import { loadDashboard, PERIODS } from './data.server'
+import { guestMode } from '@/lib/guest'
 import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
 import { kyivDate, kyivTime, uahWhole } from '@/lib/admin/format'
@@ -128,7 +129,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
         </Link>
       )}
 
-      {owner && <SetupChecklist payload={payload} />}
+      {owner && !guestMode() && <SetupChecklist payload={payload} />}
 
       <section className="shop-dash__tasks" aria-label="Потребує уваги">
         {tasks.map((t) => (

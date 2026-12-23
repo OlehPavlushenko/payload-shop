@@ -490,6 +490,48 @@ html[data-theme='dark'] .template-minimal__wrap {
   margin: 0 0 18px;
 }
 
+// The read-only guest copy (lib/guest): one button instead of the login form, a line on top of every admin page
+.shop-guest-login {
+  text-align: center;
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  p {
+    margin: 0 0 24px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--theme-elevation-650);
+    text-wrap: balance;
+  }
+  button {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--shop-green);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+.login:has(.shop-guest-login) .login__form {
+  display: none;
+}
+.shop-guest-bar {
+  margin: 0;
+  padding: 7px 16px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-800);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
 // Price fields of the ecommerce plugin (formattedPrice) don't pass the row width: in a row they take their share
 // like the others (the product form's «Ціна · Стара ціна · Артикул · Залишок» row), the input fills it
 .row__fields > .field-type.formattedPrice {

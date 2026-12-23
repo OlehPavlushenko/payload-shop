@@ -62,6 +62,7 @@ import { adminLayout } from './plugins/adminLayout'
 import { tidyColumns } from './plugins/tidyColumns'
 import { saveBar } from './plugins/saveBar'
 import { features } from './plugins/features'
+import { guestAdmin } from './plugins/guestAdmin'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { ProductWatches } from '@/collections/ProductWatches'
 import { ChatThreads } from '@/collections/ChatThreads'
@@ -71,6 +72,8 @@ import { Suppliers } from '@/collections/Suppliers'
 import { ChangeLog } from '@/collections/ChangeLog'
 import { BonusEntries } from '@/collections/BonusEntries'
 import { optimizeDb } from '@/lib/db/optimize.server'
+import { guestMode } from '@/lib/guest'
+import { sealDb } from '@/lib/guest.server'
 import { slowSqlLog } from '@/lib/db/slowLog.server'
 
 const filename = fileURLToPath(import.meta.url)
@@ -105,6 +108,8 @@ export default buildConfig({
     components: {
       // A line above the login form (components/BeforeLogin)
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
+      // «Гостьовий режим» on the read-only guest copy (lib/guest); nothing on a normal shop
+      header: ['@/components/admin/GuestBar#GuestBar'],
       // The shop's look: its logo and leaf icon instead of Payload's, Inter for the whole admin (styles: (payload)/custom.scss)
       graphics: {
         Logo: '@/components/admin/Graphics#ShopLogo',
@@ -297,7 +302,9 @@ export default buildConfig({
   onInit: async (payload) => {
     await loadAppChoices(payload)
     slowSqlLog(payload)
-    void optimizeDb(payload)
+    // The guest copy (lib/guest) is closed for writing instead
+    if (guestMode()) await sealDb(payload)
+    else void optimizeDb(payload)
   },
   // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product
   // stats past their time. Scheduled at 03:30 server time, run by the in-process runner (a long-running Next server
@@ -307,7 +314,7 @@ export default buildConfig({
     access: { run: ({ req }) => can(req.user, 'owner') },
     tasks: jobTasks,
     autoRun: [{ cron: '*/15 * * * *', queue: 'nightly' }],
-    shouldAutoRun: () => process.env.JOBS_OFF !== '1',
+    shouldAutoRun: () => process.env.JOBS_OFF !== '1' && !guestMode(),
   },
   i18n: {
     fallbackLanguage: 'uk',
@@ -416,7 +423,7 @@ export default buildConfig({
       },
     },
   },
-  plugins: [...plugins, features, adminLayout, tidyColumns, saveBar],
+  plugins: [...plugins, features, adminLayout, tidyColumns, saveBar, guestAdmin],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

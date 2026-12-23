@@ -13,6 +13,7 @@ import type { Order, Subscription } from '@/payload-types'
 import { kyivDay } from '@/lib/dates'
 import { fail, jsonBody, routeId } from './api.server'
 import { formatUAH } from './currency'
+import { GUEST_MESSAGE, guestMode } from './guest'
 import { siteUrl } from './checkout/drafts.server'
 import { cardPayment } from './checkout/orderPay.server'
 import { placeOrder } from './checkout/placeOrder.server'
@@ -339,6 +340,7 @@ export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
   const body = (await jsonBody(req)) as Action | { action: 'view' | 'remind' }
   if (body.action === 'view')
     return Response.json({ ok: true, view: await subView(req.payload, sub) })
+  if (guestMode()) return fail(GUEST_MESSAGE, 403)
   if (body.action === 'remind') {
     const used = await remind(req.payload, sub, 'before')
     await req.payload.update({
