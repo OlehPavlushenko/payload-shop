@@ -1,10 +1,11 @@
-// The demo shop, last step of `pnpm demo:shop fill`: the owner to log in with, managers' Telegram and e-mails emptied,
+// The demo shop, last step of `pnpm demo:shop fill`: the owner to log in with and their buyer's cabinet (./cabinet), managers' Telegram and e-mails emptied,
 // the shop open and out of «Режим демо», the promotions on (./promos). Refuses any database but data/demo. Payload Local API, hooks skipped.
 import path from 'node:path'
 
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { cabinet } from './cabinet'
 import { DEMO_OWNER } from './owner.mjs'
 import { promos } from './promos'
 
@@ -32,12 +33,13 @@ await payload.updateGlobal({
   context,
   data: { closed: false, hideFromSearch: false },
 })
-await payload.create({
+const owner = await payload.create({
   collection: 'users',
   overrideAccess: true,
   disableVerificationEmail: true,
   context,
   data: { ...DEMO_OWNER, roles: ['admin'], _verified: true } as never,
 })
+await cabinet(payload, context, owner.id)
 if (process.env.DEMO_PLAIN !== '1') await promos(payload, context)
 process.exit(0)

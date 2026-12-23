@@ -759,6 +759,8 @@
   only reads but is a POST goes to READING_POSTS. The storefront opens by «Подивитися магазин»: carts live in memory (lib/guestCarts.server), the wheel gives the sector's shared code,
   an order is refused with a note. No remarks layer, no «Готовність до продажів», no «Створити» where
   opening the form saves a draft. Check: tests/int/guest; on :3200 open pages, press «Зберегти», the DB file stays the same.
+  Its buyer's cabinet has orders, bonuses, a subscription and an address (scripts/demo-shop/cabinet.ts). A server page that
+  writes while it renders fails for a guest: skip the write with guestMode() (lib/account.server; tests/int/guestAccount).
 - **Public demo** (2026-12-23): https://demo.bioharmony.com.ua = the guest admin on the VPS beside the shop (/srv/demo, service
   `demo`, port 3001, no keys, no internet, refilled at 04:30). deploy/demo-update.sh <sha> after each shop update; deploy/README.
 - **Public limits** (2026-12-23, lib/publicLimits.server through plugins/publicLimits): Payload's REST for accounts (6 wrong

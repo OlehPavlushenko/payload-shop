@@ -6,13 +6,15 @@ import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 
+import { guestMode } from './guest'
+
 export async function accountOrders(limit = 0) {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() })
   if (!user || user.collection !== 'users') return { payload, user: null, orders: [] }
 
-  // Guest orders with this email → this account
-  if (user.email) {
+  // Guest orders with this email → this account (the read-only demo refuses any write, and the page would fail)
+  if (user.email && !guestMode()) {
     await payload.update({
       collection: 'orders',
       where: {
