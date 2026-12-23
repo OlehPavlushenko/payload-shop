@@ -538,6 +538,14 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] Turn «Скоро відкриття» on while the client fills the catalogue, off at launch.
 - [ ] Google Merchant live test (the user 2026-12-07: «проверим, когда перейдём на хостинг»): service account key,
   `pnpm merchant:register`, «Надіслати всі товари» on the real domain (docs/google-merchant.md).
+- [ ] **Security before the launch** (user 2026-12-23). Rules and routine: the `security` skill, agent `security-check`. Last full
+  review 2026-12-09; open: a review of everything added since, vulnerable packages (`pnpm audit`: 4 high, 2 moderate on
+  2026-12-23), a second step (code from an app) for staff sign-in, backups outside the VPS (R2). VPS on 2026-12-23: keys-only SSH,
+  firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
+- [ ] **«Увійти через Google» for buyers** (user 2026-12-23): login, register, checkout. Nothing is built yet. Rules in the
+  `security` skill §1 (PKCE, state, nonce, link by `sub`, confirmed e-mails only, never staff). A buyer's guest orders join
+  the cabinet as after the letter (lib/linkGuestOrders.server). The button shows only when GOOGLE_LOGIN_CLIENT_ID / _SECRET
+  are set. From the user: an OAuth client in Google Cloud, return address https://bioharmony.com.ua/next/auth/google/callback.
 - [ ] **LinkedIn, two posts** (user 2026-12-23). 1) Now, before the launch: why Payload and what was built — text and pictures in
   D:/MyNewWork/linkedin/payload-shop, the public repo https://github.com/OlehPavlushenko/payload-shop-showcase (pushed 2026-12-23; local copy
   D:/MyNewWork/payload-shop-showcase; code stays private). Admin access: never the live admin; the guest mode is built (FEATURES «Guest admin»),

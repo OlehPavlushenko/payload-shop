@@ -19,8 +19,8 @@ BioHarmony (CHOICE products) on https://bioharmony.com.ua (demo mode, test WayFo
 - **Skills:** code-style (before any .ts / .tsx; it names the vendored vercel-react-best-practices and
   vercel-composition-patterns rules and where ours win), database (before fields, queries, SQL, imports, migrations;
   Postgres work also reads the vendored supabase-postgres-best-practices), style-guide (before visible text / UI),
-  new-collection, and the routines /check (before commit / push / deploy), /deploy, /release, /handoff (end of a session).
-- **Agents (.claude/agents):** visual-qa (after visible changes), checkout-review (buy path), code-review (diffs),
+  security (before a login, endpoint, upload, webhook, personal data; /security = the check), new-collection, and the routines /check (before commit / push / deploy), /deploy, /release, /handoff (end of a session).
+- **Agents (.claude/agents):** visual-qa (after visible changes), checkout-review (buy path), code-review (diffs), security-check (holes: access, money, data),
   catalog-qa (catalogue / feeds), admin-ux (a new manager does real jobs in the admin; before / after an admin redesign), seo-check (what is indexed, meta, JSON-LD, sitemap), launch-check (before a client goes live), market-analyst, automation-analyst.
   New agent files load at the next session start.
 - Git: private https://github.com/OlehPavlushenko/payload-shop, branch main-new. The DB and media are not in git.
