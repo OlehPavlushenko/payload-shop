@@ -28,5 +28,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
       : file === 'hotline.xml'
         ? hotlineFeed(offers, categories)
         : ymlFeed(offers, categories, file === 'rozetka.xml' ? 'rozetka' : 'prom')
-  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } })
+  return new Response(body, {
+    // Marketplaces read the file by its address; in search results it would be a copy of the catalogue
+    headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Robots-Tag': 'noindex' },
+  })
 }

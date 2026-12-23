@@ -86,7 +86,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
       } | null)
     : null
   const closed = !!access?.closed
-  const demo = !closed && !!access?.hideFromSearch
+  const demo = !closed && !!access?.hideFromSearch && !guestMode()
 
   return (
     <div className="shop-dash">

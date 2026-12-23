@@ -69,10 +69,11 @@ export default async function PostPage({ params }: Args) {
     image: coverUrl ? [coverUrl] : undefined,
     datePublished: post.publishedAt || undefined,
     dateModified: post.updatedAt,
-    // No author named → the shop itself (Google wants an author for an article)
-    author: post.authorName
-      ? { '@type': 'Person', name: post.authorName }
-      : { '@type': 'Organization', name: siteName(), url: siteUrl() },
+    // No author named, or the shop's own name typed there → the shop itself (Google wants an author for an article)
+    author:
+      post.authorName && post.authorName.trim() !== siteName()
+        ? { '@type': 'Person', name: post.authorName }
+        : { '@type': 'Organization', name: siteName(), url: siteUrl() },
     keywords: tags.length ? tags.join(', ') : undefined,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     inLanguage: 'uk',

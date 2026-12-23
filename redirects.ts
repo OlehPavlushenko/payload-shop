@@ -21,6 +21,8 @@ export const redirects: NextConfig['redirects'] = async () => {
   }
 
   const shopify = [
+    // The home page is a page of the admin with the address «home»
+    { source: '/home', destination: '/' },
     { source: '/collections/all', destination: '/shop' },
     { source: '/collections/brands', destination: '/brands' },
     { source: '/collections/:handle/products/:product', destination: '/products/:product' },

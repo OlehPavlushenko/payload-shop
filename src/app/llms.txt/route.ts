@@ -1,7 +1,7 @@
 // /llms.txt: the shop in plain Markdown for AI search (ChatGPT, Perplexity, Google AI answers; llmstxt.org): what the
 // shop is («Опис магазину для ШІ» from «Пошукові системи й ШІ», else the Footer «about»), its sections with their categories, the brands, delivery and payment (the carriers and
 // payment types switched on in «Оформлення замовлення», the free-delivery sum), the info pages and contacts — every
-// item a full link. Built from the admin data on each request (cached 1 h). While the shop is closed («Доступ до
+// item a full link. Built from the admin data on each request (cached 1 h). While the shop is closed or in «Режим демо» («Доступ до
 // магазину») or AI assistants are blocked there it answers 404. Must live at the app root, like robots.txt.
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -24,8 +24,8 @@ const INFO_PAGES = [
 ]
 
 export async function GET() {
-  if ((await getStoreAccess().catch(() => null))?.closed)
-    return new Response('Not found', { status: 404 })
+  const access = await getStoreAccess().catch(() => null)
+  if (access?.closed || access?.hideFromSearch) return new Response('Not found', { status: 404 })
   const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
   const name = process.env.SITE_NAME || 'Магазин'
   const payload = await getPayload({ config: configPromise })

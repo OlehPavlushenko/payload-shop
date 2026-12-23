@@ -1,5 +1,5 @@
 // The demo shop, last step of `pnpm demo:shop fill`: the owner to log in with and their buyer's cabinet (./cabinet), managers' Telegram and e-mails emptied,
-// the shop open and out of «Режим демо», the promotions on (./promos). Refuses any database but data/demo. Payload Local API, hooks skipped.
+// the shop open but hidden from search engines, the promotions on (./promos). Refuses any database but data/demo. Payload Local API, hooks skipped.
 import path from 'node:path'
 
 import config from '@payload-config'
@@ -31,7 +31,8 @@ await payload.updateGlobal({
   slug: 'store-access',
   overrideAccess: true,
   context,
-  data: { closed: false, hideFromSearch: false },
+  // Never a second shop in Google; the admin home says nothing about it to a guest (Dashboard)
+  data: { closed: false, hideFromSearch: true },
 })
 const owner = await payload.create({
   collection: 'users',

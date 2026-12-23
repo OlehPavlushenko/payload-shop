@@ -7,6 +7,7 @@
 // (src/proxy.ts), a blocked page linked from elsewhere could be listed by its address — but get no sitemap; AI bots are blocked.
 import type { MetadataRoute } from 'next'
 
+import { guestMode } from '@/lib/guest'
 import { getStoreAccess } from '@/lib/storeAccess.server'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
@@ -32,7 +33,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   if (access?.closed) return { rules: [{ userAgent: '*', disallow: '/' }] }
   const hidden = !!access?.hideFromSearch
   const closedPaths = [
-    '/admin',
+    // The guest copy sends everybody to its login page: robots must read the noindex there (lib/guest)
+    ...(guestMode() ? [] : ['/admin']),
     '/api',
     '/next',
     '/checkout',

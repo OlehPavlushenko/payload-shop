@@ -313,7 +313,8 @@ export default buildConfig({
     // /api/payload-jobs/run by hand: the owner only (the built-in autoRun doesn't go through it)
     access: { run: ({ req }) => can(req.user, 'owner') },
     tasks: jobTasks,
-    autoRun: [{ cron: '*/15 * * * *', queue: 'nightly' }],
+    // None on the guest copy: even looking at the schedule writes, and its journal filled with refusals
+    autoRun: guestMode() ? [] : [{ cron: '*/15 * * * *', queue: 'nightly' }],
     shouldAutoRun: () => process.env.JOBS_OFF !== '1' && !guestMode(),
   },
   i18n: {
