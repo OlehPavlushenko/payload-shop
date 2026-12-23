@@ -543,7 +543,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   site messages, buyers' data in the Telegram of staff without orders, paying again for sent / refunded orders, GraphQL off).
   Accepted: happy-dom / dompurify advisories (not reachable, wait for Payload), no current password asked on a change,
   REMARKS_PUBLIC until the launch. ✓ 2026-12-23 a second step (code from an app) for staff sign-in: the owner and managers turn it on in the profile.
-  Open: backups outside the VPS (R2: the user's bucket + key). VPS on 2026-12-23: keys-only SSH,
+  ✓ 2026-12-23 backups outside the VPS: deploy/backup-offsite.sh, encrypted (off until
+  the user makes the R2 bucket and key: deploy/README part 5; then the first run and a restore test). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
   From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in, a line about Google in the

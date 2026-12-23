@@ -1,5 +1,5 @@
 <!-- Інструкція: як поставити магазин на VPS клієнта (Ubuntu), оновлювати його і робити резервні копії.
-     Файли поруч: shop.service (systemd), ecosystem.config.cjs (pm2), Caddyfile (HTTPS), backup.sh, update.sh, rollback.sh. -->
+     Файли поруч: shop.service (systemd), ecosystem.config.cjs (pm2), Caddyfile (HTTPS), backup.sh, backup-offsite.sh, update.sh, rollback.sh. -->
 
 # Магазин на VPS: встановлення, оновлення, резервні копії
 
@@ -121,8 +121,31 @@ sudo -iu shop crontab -e
 читаються); якщо ні — у `backup.log` буде «Backup failed», а старі копії лишаться. Інші теки в `/srv/backups` скрипт не чіпає.
 
 Копія — це `shop.db` (база), `media.tar.gz` (фото) і `review-photos.tar.gz` (фото з відгуків). Відновлення: зупинити службу,
-покласти `shop.db` на місце файлу з `DATABASE_URL`, розпакувати `media.tar.gz` у `public/`, `review-photos.tar.gz` у теку магазину, запустити службу. Копії варто ще й забирати з
-сервера (rclone у хмару або інший сервер).
+покласти `shop.db` на місце файлу з `DATABASE_URL`, розпакувати `media.tar.gz` у `public/`, `review-photos.tar.gz` у теку магазину, запустити службу.
+
+### Копії поза сервером (Cloudflare R2)
+
+Копії на тому ж VPS зникнуть разом із ним. `deploy/backup-offsite.sh` щоночі відправляє базу й нові фото у сховище,
+зашифрованими, і одразу перевіряє, що база звідти відкривається. У R2 безкоштовно 10 ГБ, цього вистачає малому магазину.
+
+1. Cloudflare → R2 → Create bucket: `shop-backups`, **без** публічного доступу. Manage API Tokens → Create: Object Read &
+   Write, лише цей bucket. Збережіть Access Key ID, Secret Access Key і адресу S3 (`https://<id>.r2.cloudflarestorage.com`).
+2. На сервері: `sudo apt install rclone`, далі від імені shop (ключі вводьте тут, не надсилайте в чат):
+   ```bash
+   sudo -iu shop rclone config
+   # n → r2 → s3 → Cloudflare → ключі й адреса з кроку 1, region auto; Edit advanced config → y → no_check_bucket → true
+   # n → offsite → crypt → remote: r2:shop-backups → шифрувати назви → згенерувати пароль і другий пароль (salt)
+   ```
+3. **Обидва паролі й файл `.env` збережіть у менеджері паролів.** Без паролів копії не розшифрує ніхто.
+4. Перший запуск: `sudo -iu shop /srv/shop/deploy/backup-offsite.sh` → «Offsite: <дата>». Потім cron (о 04:00):
+   ```bash
+   0 4 * * * /srv/shop/deploy/backup-offsite.sh >> /srv/backups/offsite.log 2>&1
+   ```
+   `PING_URL=https://hc-ping.com/<код>` перед командою: healthchecks.io напише вам, якщо якоїсь ночі копія не пішла.
+
+База зберігається 60 днів (`KEEP_OFFSITE`), фото — усі. Відновлення на новому сервері (rclone з тими самими паролями):
+`rclone copy offsite:db/<дата>.db.gz .` → `gunzip` → на місце файлу з `DATABASE_URL`; `rclone copy offsite:media public/media`,
+`rclone copy offsite:review-photos review-photos`; `.env` — з менеджера паролів.
 
 ## 6. Оновлення до нової версії
 

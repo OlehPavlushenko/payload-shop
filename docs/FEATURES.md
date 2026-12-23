@@ -767,6 +767,8 @@
   passwords per account and 30 in all per address in 10 min, 10 sign-ups / reset letters an hour), site messages, carts.
   GraphQL is off. «Підтвердіть пошту» asks for the password (next/auth/verify, VerifyEmailForm): the link alone confirms
   nothing. Check: tests/int/publicLimits, tests/smoke/security-accounts.
+- **Backups outside the VPS** (2026-12-23, waits for the R2 key): deploy/backup-offsite.sh after the nightly deploy/backup.sh —
+  encrypted rclone remote, the sent database is downloaded and opened, 60 days. Check: tests/int/backupOffsite.
 - **Staff sign-in with a code from an app** (2026-12-23, off until a person turns it on in their profile): TOTP rules
   lib/totp.server, the gate lib/twoStep.server (Users beforeLogin: sign-in and new password alike; ten wrong codes in 10 min
   stop it; kept in payload-kv, not in the account, which Payload rewrites whole), endpoints collections/Users/endpoints, profile block admin/TwoStep, our own /admin/login page admin/StaffLogin
