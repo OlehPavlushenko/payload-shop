@@ -1,0 +1,22 @@
+# /etc/systemd/system/demo-refill.service
+# Fills the public demo's history again up to today (scripts/demo-shop.mjs fill) and restarts it; started every night by
+# demo-refill.timer. Runs as the demo user with low priority; the restart is root's («+»).
+[Unit]
+Description=Refill the demo shop's made-up history
+
+[Service]
+Type=oneshot
+User=demo
+WorkingDirectory=/srv/demo
+EnvironmentFile=/srv/demo/demo.env
+ExecStart=/usr/bin/node scripts/demo-shop.mjs fill --from data/live-copy
+ExecStartPost=+/usr/bin/systemctl restart demo
+TimeoutStartSec=20min
+Nice=15
+CPUWeight=10
+MemoryMax=1200M
+NoNewPrivileges=yes
+ProtectHome=yes
+InaccessiblePaths=-/srv/shop -/srv/backups -/etc/shop
+IPAddressDeny=any
+IPAddressAllow=localhost

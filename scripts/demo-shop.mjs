@@ -10,6 +10,7 @@
 //   pnpm demo:shop serve [--skip-build] — a production build into .next/demo, started on :3200 on that copy with the
 //                                    outside services off (no letters, SMS, payments, Telegram).
 //   pnpm demo:shop serve --guest   — the same as a public look: no password, nothing can be changed (GUEST_ADMIN=1, src/lib/guest).
+//   pnpm demo:shop pages           — for the server: renders the data pages into a build compiled elsewhere.
 //   pnpm demo:shop remove          — deletes the copy and its build.
 // Run `fill` again on the day of a recording: the dates count back from now. Uses node:sqlite, node:child_process, node:crypto.
 import { spawn, spawnSync } from 'node:child_process'
@@ -23,9 +24,11 @@ import { DEMO_OWNER } from './demo-shop/owner.mjs'
 const root = path.resolve(import.meta.dirname, '..')
 const dir = path.join(root, 'data/demo')
 const db = path.join(dir, 'shop.db')
-const dist = '.next/demo'
-const PORT = '3200'
-const URL = `http://localhost:${PORT}`
+// The public demo on a server sets these (deploy/demo.service); on a developer's computer the defaults
+const dist = process.env.DEMO_DIST || '.next/demo'
+const PORT = process.env.DEMO_PORT || '3200'
+const URL = process.env.DEMO_URL || `http://localhost:${PORT}`
+const HEAP = process.env.DEMO_HEAP || '8000'
 
 // Blank keys: Next keeps a variable that is already set, even empty, over .env
 const OFF =
@@ -36,7 +39,7 @@ const OFF =
 const env = {
   ...process.env,
   ...Object.fromEntries(OFF.map((k) => [k, ''])),
-  NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000',
+  NODE_OPTIONS: `--no-deprecation --max-old-space-size=${HEAP}`,
   OUTBOUND_OFF: '1',
   JOBS_OFF: '1',
   LOCAL_IMAGES: '1',
@@ -55,6 +58,8 @@ const env = {
   DEMO_PLAIN: process.argv.includes('--plain') ? '1' : '',
   // Its own secret: links signed in the copy must not open anything on a shop with the .env one
   PAYLOAD_SECRET: randomBytes(32).toString('hex'),
+  PREVIEW_SECRET: randomBytes(32).toString('hex'),
+  PORT,
 }
 delete env.NODE_ENV
 
@@ -81,6 +86,8 @@ if (cmd === 'fill') {
     if (existsSync(path.join(from, d)))
       cpSync(path.join(from, d), path.join(dir, d), { recursive: true })
   }
+  // Another shop's copy may be older than this code (the dev database gets its schema from the dev server)
+  if (i !== -1 && !node('node_modules/payload/bin.js', 'migrate')) process.exit(1)
   if (!node('scripts/demo-shop/history.mjs', db)) process.exit(1)
   if (!node('node_modules/payload/bin.js', 'run', 'scripts/demo-shop/prepare.ts')) process.exit(1)
   // Pages and data an earlier build or start kept belong to the earlier copy (the wheel stayed the old one, 2026-12-22)
@@ -104,7 +111,17 @@ if (cmd === 'fill') {
   console.log(
     `[demo] ${URL}/admin — ${env.GUEST_ADMIN ? 'guest, read-only' : `${DEMO_OWNER.email} / ${DEMO_OWNER.password}`}. Ctrl+C stops it.`,
   )
-  spawn(process.execPath, [next, 'start', '-p', PORT], { cwd: root, env, stdio: 'inherit' })
+  const host = process.env.DEMO_URL ? ['-H', '127.0.0.1'] : []
+  spawn(process.execPath, [next, 'start', '-p', PORT, ...host], {
+    cwd: root,
+    env,
+    stdio: 'inherit',
+  }).on('exit', (code) => process.exit(code ?? 1))
+} else if (cmd === 'pages') {
+  // The build compiled on GitHub: only the pages made from the copy's data (deploy/demo-update.sh)
+  process.exit(
+    node('node_modules/next/dist/bin/next', 'build', '--experimental-build-mode=generate') ? 0 : 1,
+  )
 } else if (cmd === 'remove') {
   rmSync(dir, { recursive: true, force: true })
   rmSync(path.join(root, dist), { recursive: true, force: true })

@@ -196,6 +196,20 @@ Secrets and variables → Actions → **Variables**): `CLIENT` і `NEXT_PUBLIC_S
 
 Версію, яка зараз стоїть, видно в адмінці: «Налаштування → Для розробника» (`v1.4.0 · <коміт>`).
 
+### Публічне демо поруч із магазином
+
+Копія з вигаданими даними, у якій нічого не можна змінити (docs/FEATURES.md «Guest admin»). Живе в `/srv/demo` окремою службою
+`demo` на порту 3001: свій користувач, жодних ключів, без виходу в інтернет, ліміт пам’яті. Щоночі о 04:30 історія
+замовлень оновлюється до сьогодні (`demo-refill.timer`).
+
+1. DNS: запис `A` `demo` → адреса сервера.
+2. `/srv/demo/data/live-copy`: `shop.db`, `public/media`, `review-photos` (копія магазину **без** людей і замовлень).
+3. `/srv/demo/demo.env`: `DEMO_URL`, `LIVE_URL`, `DEMO_PORT=3001`, `DEMO_DIST=.next`, `DEMO_HEAP=700`, `SITE_NAME`, `COMPANY_NAME`, `CLIENT`.
+4. У Caddyfile: блок `demo.<домен> { encode zstd gzip; reverse_proxy 127.0.0.1:3001 }`, далі `systemctl reload caddy`.
+5. Встановити чи оновити (root, після оновлення магазину): `bash /srv/shop/deploy/demo-update.sh <коміт>`.
+
+Зупинити: `systemctl disable --now demo demo-refill.timer`.
+
 ### Доступ сервера до приватного репозиторію
 
 Репозиторій закритий, тож кожен VPS читає його своїм ключем лише для читання (deploy key), без вашого пароля:

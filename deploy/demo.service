@@ -1,0 +1,34 @@
+# /etc/systemd/system/demo.service
+# The public read-only demo (docs/FEATURES.md «Guest admin») beside the live shop on the same VPS: its own user, folder
+# (/srv/demo), made-up database and port 3001; no .env and no keys. It can't slow the shop down (small CPU weight, memory
+# cap), can't write anything but its build cache and database folder, and can't reach the internet (only localhost).
+# Installed and updated by deploy/demo-update.sh; Caddy sends demo.<domain> here (deploy/README.md).
+[Unit]
+Description=Demo shop (read-only guest copy)
+After=network.target
+
+[Service]
+Type=simple
+User=demo
+WorkingDirectory=/srv/demo
+EnvironmentFile=/srv/demo/demo.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node scripts/demo-shop.mjs serve --skip-build --guest
+Restart=on-failure
+RestartSec=10
+Nice=10
+CPUWeight=20
+MemoryHigh=800M
+MemoryMax=1000M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/demo/.next /srv/demo/data/demo
+ReadOnlyPaths=-/srv/demo/data/demo/public -/srv/demo/data/demo/review-photos
+InaccessiblePaths=-/srv/shop -/srv/backups -/etc/shop
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

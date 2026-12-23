@@ -1,0 +1,9 @@
+# /etc/systemd/system/demo-refill.timer — every night at 04:30, after the shop's own backup (03:30)
+[Unit]
+Description=Nightly refill of the demo shop
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+
+[Install]
+WantedBy=timers.target
