@@ -552,8 +552,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   From the user: barcodes from the packages; brands of 12 products (3 Start Box, Festive Shine, Серцевий ритм, Чиста кухня, Без
   плям, 2 Detox Box, Шейкер, bag, gift box); Google titles that say what it is (Melanin+, Chitosan+, Immune Formula, Anti-Age
   Code, Start Box, Detox Box); AI bots: all or only the search ones. On the launch day also: the home title and /certificates
-  («демо-сторінка»). Ours, when the user agrees to change the server: a firewall rule so the demo's user can't reach Caddy's
-  control port (2019) and the shop's port (3000) directly; delete the old /root/env-before-from.bak.
+  («демо-сторінка»). Done on the server 2026-12-23: /etc/ufw/before.rules
+  rejects the demo user's connections to 127.0.0.1:2019 and :3000 (tested), the old settings copy in /root is deleted.
   In the morning of 2026-12-24: did demo-refill run at 04:30.
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
   From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in. ✓ 2026-12-23 the privacy
