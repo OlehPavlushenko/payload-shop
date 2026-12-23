@@ -546,6 +546,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   ✓ 2026-12-23 backups outside the VPS: deploy/backup-offsite.sh, encrypted (off until
   the user makes the R2 bucket and key: deploy/README part 5; then the first run and a restore test). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
+  2026-12-23 deploy/shop.service locked down (systemd-analyze 9.2 → 1.5: code, .env and scripts read-only, no other folders);
+  to put on the live server: try it on a second port with a DB copy, then install and restart (the user's yes).
 - [ ] **SEO and launch check, 2026-12-23** (agents seo-check, launch-check: no blockers). Fixed the same day: the public demo
   asks search engines in no more (noindex, empty sitemap), barcodes for Google (field «Штрихкод», variants too), no shop
   name as a brand in the Google feed, /home → /, the demo's update runs nothing from the demo user's folder as root.

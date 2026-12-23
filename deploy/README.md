@@ -72,6 +72,10 @@ sudo systemctl enable --now shop
 sudo systemctl status shop
 ```
 
+Служба обмежена: код, `.env` і нічні скрипти для неї лише для читання, решта сервера недоступна. Пише вона тільки в
+`/srv/shop` (база, фото, кеш, `data/`). Оновили `shop.service` на вже запущеному сервері — `sudo cp` ще раз, потім
+`sudo systemctl daemon-reload && sudo systemctl restart shop`.
+
 Або через pm2: `pm2 start deploy/ecosystem.config.cjs && pm2 save && pm2 startup`.
 
 Магазин слухає лише `127.0.0.1:3000` — ззовні до нього доходять тільки через Caddy (крок 4).
