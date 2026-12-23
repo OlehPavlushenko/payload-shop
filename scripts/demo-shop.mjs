@@ -6,6 +6,7 @@
 //                                    to this minute, and one owner to log in with (scripts/demo-shop/prepare.ts).
 //   pnpm demo:shop fill --from <folder> — the same from another shop's copy: <folder>/shop.db, public/media and
 //                                    review-photos (data/live-copy = the live shop without its people and orders).
+//                                    All promotions are on (scripts/demo-shop/promos.ts); --plain keeps the source's own.
 //   pnpm demo:shop serve [--skip-build] — a production build into .next/demo, started on :3200 on that copy with the
 //                                    outside services off (no letters, SMS, payments, Telegram).
 //   pnpm demo:shop serve --guest   — the same as a public look: no password, nothing can be changed (GUEST_ADMIN=1, src/lib/guest).
@@ -51,6 +52,7 @@ const env = {
   SMOKE_BUILD: '1',
   NEXT_TELEMETRY_DISABLED: '1',
   GUEST_ADMIN: process.argv[2] === 'serve' && process.argv.includes('--guest') ? '1' : '',
+  DEMO_PLAIN: process.argv.includes('--plain') ? '1' : '',
   // Its own secret: links signed in the copy must not open anything on a shop with the .env one
   PAYLOAD_SECRET: randomBytes(32).toString('hex'),
 }
@@ -109,6 +111,6 @@ if (cmd === 'fill') {
   console.log('[demo] removed data/demo and .next/demo')
 } else {
   console.log(
-    'Usage: pnpm demo:shop fill [--from <folder>] | serve [--skip-build] [--guest] | remove',
+    'Usage: pnpm demo:shop fill [--from <folder>] [--plain] | serve [--skip-build] [--guest] | remove',
   )
 }

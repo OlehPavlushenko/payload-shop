@@ -88,7 +88,8 @@ export const AbPanel: React.FC = () => {
   useEffect(() => {
     if (!id) return
     let live = true
-    fetch(`/api/ab-tests/${id}/manage`, {
+    // ?view: the guest copy lets this one through (lib/guest)
+    fetch(`/api/ab-tests/${id}/manage?view`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

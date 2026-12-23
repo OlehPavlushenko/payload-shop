@@ -10,7 +10,7 @@
 // - The pick is a weighted draw seeded by a hash of the email and PAYLOAD_SECRET (weight = chance).
 // - At most 3 spins a day from one IP address (so people don't try a dozen e-mails).
 // Returns { index, code, label, empty, already }. Uses node:crypto and the Payload Local API.
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 
 import { secretHash } from '@/lib/sign.server'
 import configPromise from '@payload-config'
@@ -18,6 +18,7 @@ import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
 import { buyerLetter } from '@/lib/emails.server'
+import { guestMode } from '@/lib/guest'
 import { esc } from '@/lib/html'
 import { ipOf, rateAllowed, rateHit } from '@/lib/http.server'
 import { featureGate } from '@/lib/features'
@@ -49,6 +50,21 @@ export async function POST(req: NextRequest): Promise<Response> {
   const segments = promo.wheel?.segments ?? []
   if (!promo.wheel?.enabled || segments.length < 2) {
     return Response.json({ error: 'Колесо зараз не крутиться.' }, { status: 503 })
+  }
+
+  // The guest copy (lib/guest) keeps nothing: every spin is new and wins the sector's shared code
+  if (guestMode()) {
+    const wins = segments.flatMap((s, index) => (s.empty || !s.code ? [] : [{ ...s, index }]))
+    const s = wins[randomInt(Math.max(wins.length, 1))]
+    if (!s) return Response.json({ error: 'Колесо зараз не крутиться.' }, { status: 503 })
+    return Response.json({
+      index: s.index,
+      code: s.code,
+      label: s.label,
+      empty: false,
+      already: false,
+      email,
+    })
   }
 
   // Already spun with this address: the same result again

@@ -101,6 +101,36 @@ for (const t of [
 ])
   db.exec(`DELETE FROM ${t}`)
 
+// ── A made-up shop: no real contacts, no «official» claim next to made-up discounts (every text column, versions too) ──
+const SCRUB = [
+  [
+    /Ми офіційний представник CHOICE: товар приходить зі складу компанії[^"]*?«Сертифікати»\./g,
+    'Це демо-магазин: товари справжні, а ціни, акції й замовлення вигадані.',
+  ],
+  [/офіційний представник (\**)CHOICE(\**) в Україні/g, 'демо-магазин на товарах $1CHOICE$2'],
+  [/Офіційний представник (\**)CHOICE(\**) в Україні/g, '$1Демо-магазин:$2 ціни й акції вигадані'],
+  [/\+?38\s?\(?098\)?\s?733[\s-]?86[\s-]?93/g, '+38 000 000 00 00'],
+  [/(%2B|\+)?380987338693/g, '$1380000000000'],
+  [/shop@bioharmony\.com\.ua/g, 'shop@example.test'],
+]
+for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all())
+  for (const c of db.prepare(`PRAGMA table_info("${name}")`).all()) {
+    if (!/text/i.test(c.type)) continue
+    const put = db.prepare(`UPDATE "${name}" SET "${c.name}" = ? WHERE rowid = ?`)
+    for (const r of db
+      .prepare(
+        `SELECT rowid r, "${c.name}" v FROM "${name}" WHERE "${c.name}" LIKE '%редставник%CHOICE%' OR "${c.name}" LIKE '%733%86%93%' OR "${c.name}" LIKE '%shop@bioharmony%'`,
+      )
+      .all()) {
+      const v = SCRUB.reduce((s, [from, to]) => s.replace(from, to), r.v)
+      if (v !== r.v) put.run(v, r.r)
+    }
+  }
+db.exec('DELETE FROM footer_socials')
+db.prepare('UPDATE checkout_settings SET notice = ?').run(
+  'Це демо: кошик, акції й доставку можна спробувати, але замовлення не створюється.',
+)
+
 // ── Goods: the shop's own, cheaper ones sell more ──
 const photoOf = new Map(
   db
@@ -297,6 +327,7 @@ function order(t, today) {
   // A returning buyer with a «Курс закінчується» code
   let code = null
   let discount = 0
+  let promo = null
   if (back && chance(0.3)) {
     code = `REPEAT-${hex(6).toUpperCase()}`
     discount = Math.round((subtotal * 0.05) / 100) * 100
@@ -304,6 +335,12 @@ function order(t, today) {
     db.prepare(
       'UPDATE orders SET reorder_sent_at = ?, reorder_via = ?, reorder_code = ? WHERE id = ?',
     ).run(iso(t - int(1, 4) * DAY), b.email ? 'email' : 'sms', code, b.lastId)
+  }
+  // A new buyer with the subscription's or the quiz's code
+  if (!back && process.env.DEMO_PLAIN !== '1' && chance(0.2)) {
+    promo = pick(PROMOS)
+    discount = Math.round((subtotal * 0.1) / 100) * 100
+    db.prepare('UPDATE discounts SET times_used = times_used + 1 WHERE id = ?').run(promo.id)
   }
   const carrier = weighted([
     ['np', 88],
@@ -353,12 +390,30 @@ function order(t, today) {
     payment_type: pay,
     payment_status: payment,
     totals_subtotal: subtotal,
-    totals_discount_code: code,
+    totals_discount_code: code ?? promo?.code ?? null,
     totals_discount: discount,
     totals_discount_total: discount,
     totals_applied: code
-      ? [{ id: 'repeat', code, title: 'Повторне замовлення', class: 'order', amount: discount }]
-      : [],
+      ? [
+          {
+            id: `d${repeatId}`,
+            code,
+            title: 'Повторне замовлення',
+            class: 'order',
+            amount: discount,
+          },
+        ]
+      : promo
+        ? [
+            {
+              id: `d${promo.id}`,
+              code: promo.code,
+              title: promo.title,
+              class: 'order',
+              amount: discount,
+            },
+          ]
+        : [],
     lines,
     source_channel: ch,
     source_first_channel: ch,
@@ -472,7 +527,11 @@ const photos = db
   .map((r) => r.id)
 const photoId = db.prepare("SELECT id FROM discounts WHERE code = 'PHOTO'").get()?.id
 const repeatId = db.prepare("SELECT id FROM discounts WHERE code = 'REPEAT'").get()?.id
-if (!repeatId) throw new Error('demo-shop: no REPEAT discount in the database')
+const PROMOS = db
+  .prepare("SELECT id, code, title FROM discounts WHERE code IN ('PRIVIT10', 'QUIZ10')")
+  .all()
+if (!repeatId || !PROMOS.length)
+  throw new Error('demo-shop: no REPEAT, PRIVIT10 or QUIZ10 discount in the database')
 
 // ── Day by day ──
 const forms = db.prepare('SELECT id, title FROM forms').all()

@@ -33,6 +33,7 @@ import {
 import { kyivDay } from '@/lib/dates'
 import { categoryPath } from '@/lib/categoryPath'
 import { featureOn } from '@/lib/features'
+import { GUEST_MESSAGE, guestMode } from '@/lib/guest'
 import type { AbTest, Category, Page } from '@/payload-types'
 
 export const AB_TAG = 'ab-tests'
@@ -353,6 +354,7 @@ export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
   const set = (data: Partial<AbTest>) =>
     payload.update({ collection: 'ab-tests', id, data, overrideAccess: true, req })
 
+  if (guestMode() && body.action !== 'view') return fail(GUEST_MESSAGE, 403)
   switch (body.action) {
     case 'view':
       return answer()

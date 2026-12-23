@@ -2,13 +2,14 @@
 // doesn't belong: without the made-up owner, or with a real service's key in the environment. Payload's Local API writes
 // throw first (an upload would otherwise leave its file on the disk before the database refuses), letters go nowhere;
 // the adapter methods that write throw the guest message (403, shown to the visitor), except Payload's own preferences, which pages
-// save while they are drawn: those answer as if saved. Under it SQLite is set to query_only, so raw SQL fails too; a
+// save while they are drawn: those answer as if saved, and carts, which live in memory. Under it SQLite is set to query_only, so raw SQL fails too; a
 // client transaction would open a second connection without that setting, so it is refused. Uses the Payload db adapter.
 import { sql } from '@payloadcms/db-sqlite'
 import { APIError, type Payload } from 'payload'
 
 import { drizzleOf, isSqlite } from '@/lib/db/sqlite.server'
 import { GUEST_EMAIL, GUEST_MESSAGE } from '@/lib/guest'
+import { guestCarts } from '@/lib/guestCarts.server'
 
 /** Every method of the adapter that writes. */
 export const WRITES = [
@@ -52,6 +53,7 @@ const refuse = () => {
   throw new APIError(GUEST_MESSAGE, 403, null, true)
 }
 
+type Adapter = (args: WriteArgs) => Promise<unknown>
 type WriteArgs = { collection?: string; data?: Record<string, unknown>; id?: number | string }
 
 /** Closes the database for writing until the process ends. Throws when it can't (the guest copy must not start open). */
@@ -73,9 +75,12 @@ export async function sealDb(payload: Payload): Promise<void> {
   for (const name of LOCAL_WRITES) {
     const own = api[name]
     if (typeof own !== 'function') throw new Error(`GUEST_ADMIN: no Local API method ${name}`)
-    // Preferences go on to the adapter below, which answers as if they were saved
+    // Preferences and carts go on to the adapter below, which answers as if they were saved
     api[name] = async (args: WriteArgs = {}) =>
-      args.collection === 'payload-preferences' ? own.call(payload, args) : refuse()
+      args.collection === 'payload-preferences' ||
+      (args.collection === 'carts' && (name === 'create' || name === 'update'))
+        ? own.call(payload, args)
+        : refuse()
   }
   api.sendEmail = async () => undefined
 
@@ -87,6 +92,17 @@ export async function sealDb(payload: Payload): Promise<void> {
       return refuse()
     }
   }
+  // Carts live in memory (lib/guestCarts.server); the made-up ones are still read from the database
+  const carts = guestCarts()
+  const closed = { create: db.create, updateOne: db.updateOne } as Record<string, Adapter>
+  const read = (db.findOne as Adapter).bind(db)
+  db.create = async (a: WriteArgs) =>
+    a.collection === 'carts' ? (carts.create(a) ?? refuse()) : closed.create(a)
+  db.updateOne = async (a: WriteArgs) =>
+    a.collection === 'carts' ? (carts.updateOne(a) ?? refuse()) : closed.updateOne(a)
+  db.findOne = async (a: WriteArgs) =>
+    (a.collection === 'carts' ? carts.findOne(a) : null) ?? read(a)
+
   const client = db.client as { transaction: unknown }
   client.transaction = async () => refuse()
   await drizzleOf(payload).run(sql`PRAGMA query_only = ON`)

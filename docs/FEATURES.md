@@ -747,7 +747,8 @@
   (≤ 3 s after load) — slow phones look a little better than they are. Check: int speed, smoke speed.spec.
 - **Demo shop with a history** (2026-12-22): `pnpm demo:shop fill [--from data/live-copy]|serve|remove` — a separate copy data/demo/shop.db with half a year
   of made-up buyers, orders, visits, requests, chats, reviews and speed up to this minute, on :3200, outside services off;
-  login printed by `serve` (scripts/demo-shop/owner.mjs). For videos and to look at the numbers; staff and contacts of the dev
+  login printed by `serve` (scripts/demo-shop/owner.mjs). Every promotion and app is on (scripts/demo-shop/promos.ts; `--plain`
+  keeps the source's own), the real phone, e-mail, socials and the «official» claim are replaced (history.mjs SCRUB). For videos and to look at the numbers; staff and contacts of the dev
   DB are removed from the copy. Run `fill` again on the day of a recording. Never touches the dev or live DB.
 - **Guest admin** (2026-12-23, `pnpm demo:shop serve --guest` = GUEST_ADMIN=1): the demo shop's copy open to anyone, read-only: the login
   page has «Увійти як гість» (BeforeLogin → /next/guest, cookie `shop-guest`), the visitor is the copy's made-up owner
@@ -755,7 +756,8 @@
   shop; still NEVER set it on a live one. Writes stop in three layers: lib/guest guestAnswer (API route, proxy: 403 with a
   toast), lib/guest.server sealDb (the Local API, letters, every writing method of Payload's db adapter), SQLite query_only.
   It refuses to start with real keys or without the made-up owner; outside calls are off by themselves; REST reads ≤ 300 docs, depth 2. A new endpoint that
-  only reads but is a POST goes to READING_POSTS. No remarks layer, no «Готовність до продажів», no «Створити» where
+  only reads but is a POST goes to READING_POSTS. The storefront opens by «Подивитися магазин»: carts live in memory (lib/guestCarts.server), the wheel gives the sector's shared code,
+  an order is refused with a note. No remarks layer, no «Готовність до продажів», no «Створити» where
   opening the form saves a draft. Check: tests/int/guest; on :3200 open pages, press «Зберегти», the DB file stays the same.
 - **«Повідомлення з сайту» list** shows who wrote and what (admin/FormSummaryCell, a ui column in plugins/index).
 - **«Готовність до продажів» notices samples** (2026-12-22): admin/Dashboard/SetupChecklist + lib/admin/readiness — WayForPay's test

@@ -1,11 +1,12 @@
 // The demo shop, last step of `pnpm demo:shop fill`: the owner to log in with, managers' Telegram and e-mails emptied,
-// the shop open and out of «Режим демо». Refuses any database but data/demo. Payload Local API, hooks skipped.
+// the shop open and out of «Режим демо», the promotions on (./promos). Refuses any database but data/demo. Payload Local API, hooks skipped.
 import path from 'node:path'
 
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { DEMO_OWNER } from './owner.mjs'
+import { promos } from './promos'
 
 const file = path.resolve((process.env.DATABASE_URL ?? '').replace(/^file:/, ''))
 if (file !== path.resolve('data/demo/shop.db')) {
@@ -38,4 +39,5 @@ await payload.create({
   context,
   data: { ...DEMO_OWNER, roles: ['admin'], _verified: true } as never,
 })
+if (process.env.DEMO_PLAIN !== '1') await promos(payload, context)
 process.exit(0)

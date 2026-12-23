@@ -274,7 +274,7 @@ export function SummaryColumn({
       </div>
       <ul className="flex flex-col gap-1.5 px-2 text-xs text-muted-foreground md:px-8 lg:px-2">
         {[
-          'Офіційна продукція CHOICE',
+          'Оригінальна продукція',
           'Безпечна оплата через WayForPay',
           'Повернення протягом 14 днів',
         ].map((t) => (

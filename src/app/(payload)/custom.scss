@@ -519,6 +519,12 @@ html[data-theme='dark'] .template-minimal__wrap {
     cursor: pointer;
   }
 }
+.shop-guest-login button.shop-guest-login__shop {
+  margin-top: 10px;
+  border: 1px solid var(--theme-elevation-200);
+  background: transparent;
+  color: var(--theme-elevation-800);
+}
 .login:has(.shop-guest-login) .login__form {
   display: none;
 }

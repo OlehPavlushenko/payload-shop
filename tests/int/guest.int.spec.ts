@@ -84,6 +84,7 @@ describe('sealDb', () => {
   const fake = (readonly = 1, roles = ['admin']) => {
     const db: Record<string, unknown> = {
       name: 'sqlite',
+      findOne: async () => 'from the database',
       client: { transaction: async () => 'open' },
       drizzle: { run: vi.fn(), all: async () => [{ query_only: readonly }] },
     }
@@ -113,6 +114,25 @@ describe('sealDb', () => {
     const api = p as unknown as Record<string, (a: unknown) => Promise<unknown>>
     for (const w of LOCAL_WRITES)
       await expect(api[w]({ collection: 'review-photos' }), w).rejects.toThrow(GUEST_MESSAGE)
+  })
+
+  it('keeps carts in memory, each behind its own number and secret', async () => {
+    const p = fake()
+    await sealDb(p)
+    const db = p.db as unknown as Record<string, (a: unknown) => Promise<{ id: number } | null>>
+    const cart = await db.create({ collection: 'carts', data: { secret: 's', items: [1] } })
+    const by = (secret: string) => ({
+      collection: 'carts',
+      where: { and: [{ id: { equals: String(cart?.id) } }, { secret: { equals: secret } }] },
+    })
+    expect(await db.findOne(by('s'))).toMatchObject({ items: [1] })
+    expect(await db.findOne(by('other'))).toBe('from the database')
+    await db.updateOne({ collection: 'carts', id: cart?.id, data: { items: [1, 2] } })
+    expect(await db.findOne(by('s'))).toMatchObject({ items: [1, 2], secret: 's' })
+    await expect(db.updateOne({ collection: 'carts', id: 5, data: {} })).rejects.toThrow()
+    await expect(
+      db.create({ collection: 'carts', data: { note: 'x'.repeat(30_000) } }),
+    ).rejects.toThrow()
   })
 
   it('does not start on a real shop', async () => {

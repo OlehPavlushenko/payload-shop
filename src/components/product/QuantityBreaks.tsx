@@ -95,6 +95,12 @@ export function CourseRow({
               {chip}
             </span>
           )}
+          {/* In the line, not on the row's edge: there it covered the title */}
+          {badge && (
+            <span className="rounded-full bg-primary px-1.5 text-[11px] leading-4.5 font-semibold whitespace-nowrap text-primary-foreground">
+              {badge}
+            </span>
+          )}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">{sub}</span>
       </span>
@@ -108,11 +114,6 @@ export function CourseRow({
           </span>
         )}
       </span>
-      {badge && (
-        <span className="absolute -top-2 left-10 rounded-full bg-primary px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-primary-foreground">
-          {badge}
-        </span>
-      )}
     </label>
   )
 }

@@ -9,6 +9,9 @@
 export const GUEST_COOKIE = 'shop-guest'
 /** The made-up owner of the demo copy (scripts/demo-shop/owner.mjs). */
 export const GUEST_EMAIL = 'demo@example.test'
+/** The answer to «Оформити замовлення». */
+export const GUEST_ORDER =
+  'Це демо, тож замовлення не створюється. Як його бачить менеджер, дивіться в адмінці: «Замовлення».'
 export const GUEST_MESSAGE = 'Це гостьовий режим: дивитися можна все, але зміни не зберігаються.'
 
 /** On only in a production build: a dev server would push the schema without the lock tables (plugins/guestAdmin). */
@@ -27,6 +30,11 @@ const READING_POSTS = [
   /^\/api\/exports\/export-preview$/,
   /^\/api\/plugin-seo\/generate-(title|description|url|image)$/,
   /^\/next\/cart\/price$/,
+  /^\/next\/gift-card\/check$/,
+  // Writes in memory only (lib/guestCarts.server) or nothing (the wheel gives the sector's shared code)
+  /^\/api\/carts$/,
+  /^\/api\/carts\/\d+\/(add-item|remove-item|update-item|clear)$/,
+  /^\/next\/spin$/,
   /^\/next\/guest$/,
 ]
 
@@ -42,12 +50,9 @@ export function guestAnswer(req: {
   if (!guestMode()) return null
   const { pathname, searchParams } = new URL(req.url)
   const path = pathname.replace(/\/+$/, '')
-  const refuse = () =>
+  const refuse = (message = GUEST_MESSAGE) =>
     // `message` for our own api(), `errors` for Payload's forms: both show it as a toast
-    Response.json(
-      { ok: false, message: GUEST_MESSAGE, errors: [{ message: GUEST_MESSAGE }] },
-      { status: 403 },
-    )
+    Response.json({ ok: false, message, errors: [{ message }] }, { status: 403 })
   // The job runner is a GET that writes; GraphQL ignores the method-override header below, so it is closed first
   if (/^\/api\/(payload-jobs\/run|graphql)(\/|$)/.test(path)) return refuse()
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return null
@@ -57,12 +62,14 @@ export function guestAnswer(req: {
   if (path.startsWith('/api/payload-preferences/'))
     return Response.json({ message: 'OK', doc: null })
   if (path === '/next/track') return new Response(null, { status: 204 })
+  if (path === '/next/checkout') return refuse(GUEST_ORDER)
   // Payload sends long reads as POST with this header
   const override =
     req.headers.get('X-Payload-HTTP-Method-Override') ?? req.headers.get('X-HTTP-Method-Override')
   if (req.method === 'POST' && override === 'GET' && path.startsWith('/api/')) return null
-  // A subscription's page loads this way; its endpoint refuses a guest any other action
-  if (searchParams.has('view') && /^\/api\/subscriptions\/\d+\/manage$/.test(path)) return null
+  // A subscription's and an A/B test's page load this way; their endpoints refuse a guest any other action
+  if (searchParams.has('view') && /^\/api\/(subscriptions|ab-tests)\/\d+\/manage$/.test(path))
+    return null
   if (req.method === 'POST' && READING_POSTS.some((r) => r.test(path))) return null
   return refuse()
 }

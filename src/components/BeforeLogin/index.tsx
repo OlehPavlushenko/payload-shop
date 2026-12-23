@@ -9,13 +9,16 @@ export const BeforeLogin: React.FC = () => {
   if (guestMode())
     return (
       <form className="shop-guest-login" action="/next/guest" method="post">
-        <h1>Демо адмінки магазину</h1>
+        <h1>Демо-магазин</h1>
         <p>
           Замовлення, покупці й цифри вигадані.
           <br />
           Дивіться все, зміни не зберігаються.
         </p>
         <button type="submit">Увійти як гість</button>
+        <button className="shop-guest-login__shop" formAction="/next/guest?shop" type="submit">
+          Подивитися магазин
+        </button>
       </form>
     )
   return (
