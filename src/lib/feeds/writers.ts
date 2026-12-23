@@ -32,9 +32,11 @@ export function googleFeed(offers: FeedOffer[]): string {
       // With an old price: price = the old one, sale_price = what the buyer pays (Google shows it crossed out)
       `<g:price>${money(o.oldPrice ?? o.price)} UAH</g:price>`,
       ...(o.oldPrice ? [`<g:sale_price>${money(o.price)} UAH</g:sale_price>`] : []),
-      `<g:brand>${x(o.brand ?? shop)}</g:brand>`,
+      // The shop is not the brand of what it sells: Google compares with the product page, which names none either
+      ...(o.brand ? [`<g:brand>${x(o.brand)}</g:brand>`] : []),
+      ...(o.gtin ? [`<g:gtin>${x(o.gtin)}</g:gtin>`] : []),
       ...(o.sku ? [`<g:mpn>${x(o.sku)}</g:mpn>`] : []),
-      '<g:identifier_exists>no</g:identifier_exists>',
+      ...(o.gtin ? [] : ['<g:identifier_exists>no</g:identifier_exists>']),
       '<g:condition>new</g:condition>',
       ...(o.googleCategory
         ? [`<g:google_product_category>${o.googleCategory}</g:google_product_category>`]
@@ -103,6 +105,7 @@ export function ymlFeed(
         ...o.images.map((u) => `<picture>${x(u)}</picture>`),
         `<vendor>${x(o.brand ?? shop)}</vendor>`,
         ...(o.sku ? [`<vendorCode>${x(o.sku)}</vendorCode>`] : []),
+        ...(o.gtin ? [`<barcode>${x(o.gtin)}</barcode>`] : []),
         market === 'rozetka'
           ? `<stock_quantity>${o.quantity}</stock_quantity>`
           : `<quantity_in_stock>${o.quantity}</quantity_in_stock>`,

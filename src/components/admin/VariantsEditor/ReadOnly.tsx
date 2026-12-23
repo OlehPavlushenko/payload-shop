@@ -8,6 +8,7 @@ export type Cell = {
   compareAt: string
   inventory: string
   sku: string
+  gtin: string
   active: boolean
 }
 export const keyOf = (values: string[]) => values.map((v) => v.trim().toLowerCase()).join(' / ')
@@ -41,6 +42,7 @@ export function VariantsReadOnly({
                 <th>Ціна, ₴</th>
                 <th>Стара ціна, ₴</th>
                 <th>Залишок</th>
+                <th>Штрихкод</th>
                 <th>Артикул</th>
               </tr>
             </thead>
@@ -56,6 +58,7 @@ export function VariantsReadOnly({
                     <td data-label="Ціна, ₴">{uah(c.price)}</td>
                     <td data-label="Стара ціна, ₴">{uah(c.compareAt)}</td>
                     <td data-label="Залишок">{c.inventory}</td>
+                    <td data-label="Штрихкод">{c.gtin || '—'}</td>
                     <td data-label="Артикул">{c.sku || '—'}</td>
                   </tr>
                 )

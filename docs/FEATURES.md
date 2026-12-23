@@ -767,6 +767,8 @@
   passwords per account and 30 in all per address in 10 min, 10 sign-ups / reset letters an hour), site messages, carts.
   GraphQL is off. «Підтвердіть пошту» asks for the password (next/auth/verify, VerifyEmailForm): the link alone confirms
   nothing. Check: tests/int/publicLimits, tests/smoke/security-accounts.
+- **Barcodes** (2026-12-23, lib/gtin): «Штрихкод» on the product («Google і соцмережі») and in the variants table → JSON-LD, Google /
+  Meta / Rozetka / Prom feeds, Merchant; the check digit is verified. Check: tests/int/feeds.
 - **Backups outside the VPS** (2026-12-23, waits for the R2 key): deploy/backup-offsite.sh after the nightly deploy/backup.sh —
   encrypted rclone remote, the sent database is downloaded and opened, 60 days. Check: tests/int/backupOffsite.
 - **Staff sign-in with a code from an app** (2026-12-23, off until a person turns it on in their profile): TOTP rules

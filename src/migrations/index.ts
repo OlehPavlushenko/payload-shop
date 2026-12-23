@@ -90,6 +90,7 @@ import * as migration_20261219_183457_landing_builder_draft from './20261219_183
 import * as migration_20261222_130255_tiktok_ads from './20261222_130255_tiktok_ads'
 import * as migration_20261222_160116_speed_stats from './20261222_160116_speed_stats'
 import * as migration_20261223_171502_users_google_id from './20261223_171502_users_google_id'
+import * as migration_20261223_194133_gtin from './20261223_194133_gtin'
 
 export const migrations = [
   {
@@ -551,5 +552,10 @@ export const migrations = [
     up: migration_20261223_171502_users_google_id.up,
     down: migration_20261223_171502_users_google_id.down,
     name: '20261223_171502_users_google_id',
+  },
+  {
+    up: migration_20261223_194133_gtin.up,
+    down: migration_20261223_194133_gtin.down,
+    name: '20261223_194133_gtin',
   },
 ]

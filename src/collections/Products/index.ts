@@ -13,6 +13,7 @@
 // the list's quick changes (./endpoints); the «Основне» tab is ./mainTab.
 import {
   filterFields,
+  gtinField,
   landingField,
   productFaqField,
   specsField,
@@ -247,6 +248,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   'Так товар підпишуть у рекламі й «Покупках» Google та в каталозі Facebook: бренд + що це + головна властивість + обʼєм, до 150 знаків, без «знижка» й «безкоштовна доставка». Порожньо — зберемо самі з бренду, назви й обʼєму.',
               },
             },
+            gtinField({
+              description:
+                'Цифри під смужками на упаковці. За ними Google впізнає товар і частіше показує його в «Покупках». Немає на упаковці — лишіть порожнім. У товару з варіантами штрихкод вписують у таблиці варіантів.',
+            }),
             // the title / description the page really sends, fallbacks included (not the plugin's address-only box)
             {
               name: 'seoPreview',

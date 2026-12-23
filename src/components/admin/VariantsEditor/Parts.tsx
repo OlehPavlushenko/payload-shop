@@ -5,6 +5,7 @@
 
 import React from 'react'
 
+import { GTIN_WRONG, wrongGtin } from '@/lib/gtin'
 import { isDuplicateSku } from '@/lib/variantSku'
 
 import { keyOf, type Cell } from './ReadOnly'
@@ -88,7 +89,7 @@ export function OptionsEditor({
   )
 }
 
-/** Every combination: on sale, price, old price, stock and SKU. */
+/** Every combination: on sale, price, old price, stock, barcode and SKU. */
 export function VariantsTable({
   rows,
   cell,
@@ -107,11 +108,12 @@ export function VariantsTable({
       <table>
         <thead>
           <tr>
-            <th>Продається</th>
+            <th>Продаж</th>
             <th>Варіант</th>
             <th>Ціна, ₴</th>
             <th>Стара ціна, ₴</th>
             <th>Залишок</th>
+            <th>Штрихкод</th>
             <th>Артикул</th>
           </tr>
         </thead>
@@ -165,6 +167,18 @@ export function VariantsTable({
                     inputMode="numeric"
                     onChange={(e) => setCell(values, { inventory: e.target.value })}
                     value={c.inventory}
+                  />
+                </td>
+                <td data-label="Штрихкод">
+                  <input
+                    aria-label="Штрихкод"
+                    aria-invalid={wrongGtin(c.gtin)}
+                    className={`op-input${wrongGtin(c.gtin) ? ' is-error' : ''}`}
+                    inputMode="numeric"
+                    onChange={(e) => setCell(values, { gtin: e.target.value })}
+                    placeholder="—"
+                    title={wrongGtin(c.gtin) ? GTIN_WRONG : undefined}
+                    value={c.gtin}
                   />
                 </td>
                 <td data-label="Артикул">

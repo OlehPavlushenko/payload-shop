@@ -63,7 +63,7 @@ const isColor = (name: string) => /кол[іi]р|колор|цвет|colou?r/i.t
 const isSize = (name: string) => /розм[іi]р|размер|size/i.test(name)
 
 /** One feed offer → Merchant API ProductInput (products_v1). */
-export function toInput(o: FeedOffer, shop: string) {
+export function toInput(o: FeedOffer) {
   const color = o.params.find((p) => isColor(p.name))?.value
   const size = o.params.find((p) => isSize(p.name))?.value
   return {
@@ -80,9 +80,9 @@ export function toInput(o: FeedOffer, shop: string) {
       // With an old price: price = the old one, salePrice = what the buyer pays (as in the XML feed)
       price: money(o.oldPrice ?? o.price),
       ...(o.oldPrice ? { salePrice: money(o.price) } : {}),
-      brand: o.brand ?? shop,
+      ...(o.brand ? { brand: o.brand } : {}),
       ...(o.sku ? { mpn: o.sku } : {}),
-      identifierExists: false,
+      ...(o.gtin ? { gtins: [o.gtin] } : { identifierExists: false }),
       condition: 'NEW',
       ...(o.googleCategory ? { googleProductCategory: String(o.googleCategory) } : {}),
       ...(o.categoryPath.length ? { productTypes: [o.categoryPath.join(' > ')] } : {}),
@@ -109,9 +109,7 @@ export function pushProducts(payload: Payload, which: 'all' | string[]) {
     const s = await settings(payload)
     if (!merchantReady(s)) throw new MerchantError('Google Merchant не підключено.')
     const { loadFeed } = await import('@/lib/feeds.server')
-    const { siteName } = await import('@/lib/seo')
     const { offers } = await loadFeed()
-    const shop = siteName()
     const byProduct = new Map<string, FeedOffer[]>()
     for (const o of offers) byProduct.set(productOf(o), [...(byProduct.get(productOf(o)) ?? []), o])
     const sent: Record<string, string[]> = { ...(s.sent ?? {}) }
@@ -131,7 +129,7 @@ export function pushProducts(payload: Payload, which: 'all' | string[]) {
           await merchantApi(
             'POST',
             `/products/v1/${account}/productInputs:insert?dataSource=${ds}`,
-            toInput(o, shop),
+            toInput(o),
           )
           ok.push(o.id)
           pushed++

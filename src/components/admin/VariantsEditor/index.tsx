@@ -22,6 +22,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { askConfirm } from '@/components/admin/ui/askConfirm'
 import { leaving, useLeaveQuietly } from '@/components/admin/ui/useLeaveQuietly'
 import { api } from '@/utilities/api'
+import { wrongGtin } from '@/lib/gtin'
+import { pluralUk } from '@/lib/plural'
 import { duplicateSkus, optionCodes, skuBase, suggestSku } from '@/lib/variantSku'
 
 import { variantsBridge, type ProductFromVariants } from './bridge'
@@ -36,6 +38,7 @@ type Variant = {
   compareAt: number | null
   inventory: number
   sku: string
+  gtin: string
   active: boolean
 }
 
@@ -100,6 +103,7 @@ export const VariantsEditor: React.FC = () => {
             compareAt: toUah(v.compareAt),
             inventory: String(v.inventory ?? 0),
             sku: v.sku ?? '',
+            gtin: v.gtin ?? '',
             active: v.active,
           }
         }
@@ -126,6 +130,7 @@ export const VariantsEditor: React.FC = () => {
       compareAt: '',
       inventory: '0',
       sku: '',
+      gtin: '',
       active: !hadVariants,
     }
   const setCell = (values: string[], patch: Partial<Cell>) =>
@@ -151,6 +156,7 @@ export const VariantsEditor: React.FC = () => {
         inventory: Number(c.inventory) || 0,
         inventoryBase: bases[keyOf(values)] ?? null,
         sku: c.sku,
+        gtin: c.gtin,
         active: c.active,
       }
     }),
@@ -163,6 +169,9 @@ export const VariantsEditor: React.FC = () => {
   const oldNotHigher = (c: Cell) => !!c.compareAt && toKop(c.compareAt) <= toKop(c.price)
   const lowOld = rows.filter((v) => cell(v).active && oldNotHigher(cell(v))).length
   const dups = duplicateSkus(rows.map((v) => cell(v).sku))
+  // Typed barcodes that aren't real: the server refuses the whole table, so the line under it names them
+  const badGtins = rows.filter((v) => wrongGtin(cell(v).gtin))
+  const blocked = dups.size > 0 || badGtins.length > 0
   const anyOld = rows.some((v) => !!cell(v).compareAt)
   const emptySku = rows.some((v) => !cell(v).sku.trim())
   // New combinations left off sale aren't stored (variantsEndpoint skips them): say so before the save
@@ -370,19 +379,27 @@ export const VariantsEditor: React.FC = () => {
             {lowOld > 0 &&
               `${lowOld} зі старою ціною не вищою за ціну — закресленої ціни там не буде. `}
             {newOff > 0 &&
-              `${newOff} нових без «Продається» не збережуться — позначте ті, що продаєте. `}
+              `${newOff} ${pluralUk(newOff, ['новий', 'нові', 'нових'])} без позначки продажу не ${newOff === 1 ? 'збережеться' : 'збережуться'} — позначте ті, що продаєте. `}
             {dups.size > 0 && (
               <b className="variants-editor__error">
                 Однакові артикули ({[...dups].join(', ')}) — зробіть їх різними.{' '}
               </b>
             )}
-            {hasPublishedDoc
-              ? dirty
-                ? 'Є зміни у варіантах — «Опублікувати зміни» вгорі збереже їх і покаже на сайті.'
-                : 'Ціни й залишки варіантів — такі, як на сайті.'
-              : dirty
-                ? 'Є незбережені зміни — «Зберегти варіанти». Покупці побачать товар після «Опублікувати».'
-                : 'Товар ще не на сайті — покупці побачать варіанти після «Опублікувати».'}
+            {badGtins.length > 0 && (
+              <b className="variants-editor__error">
+                Неправильний штрихкод ({badGtins.map((v) => v.join(' / ')).join('; ')}) — перевірте
+                цифри під смужками на упаковці або зітріть.{' '}
+              </b>
+            )}
+            {blocked
+              ? 'Доки не виправите, зміни не збережуться.'
+              : hasPublishedDoc
+                ? dirty
+                  ? 'Є зміни у варіантах — «Опублікувати зміни» вгорі збереже їх і покаже на сайті.'
+                  : 'Ціни й залишки варіантів — такі, як на сайті.'
+                : dirty
+                  ? 'Є незбережені зміни — «Зберегти варіанти». Покупці побачать товар після «Опублікувати».'
+                  : 'Товар ще не на сайті — покупці побачать варіанти після «Опублікувати».'}
           </span>
         </p>
       )}

@@ -184,6 +184,7 @@ export default async function ProductPage({ params }: Args) {
         '@type': 'Offer',
         name: v.title || undefined,
         ...(v.sku ? { sku: v.sku } : {}),
+        ...(v.gtin ? { gtin: v.gtin } : {}),
         price: ((v.priceInUAH ?? 0) / 100).toFixed(2),
         priceCurrency: 'UAH',
         availability: inStock(v.inventory),
@@ -212,6 +213,7 @@ export default async function ProductPage({ params }: Args) {
     description: product.meta?.description || product.landing?.purpose || undefined,
     ...(images.length ? { image: images } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
+    ...(product.meta?.gtin ? { gtin: product.meta.gtin } : {}),
     ...(brandCat ? { brand: { '@type': 'Brand', name: brandCat.title } } : {}),
     ...((product.ratingCount ?? 0) > 0
       ? {

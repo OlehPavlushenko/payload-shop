@@ -700,6 +700,10 @@ export interface Product {
      * Так товар підпишуть у рекламі й «Покупках» Google та в каталозі Facebook: бренд + що це + головна властивість + обʼєм, до 150 знаків, без «знижка» й «безкоштовна доставка». Порожньо — зберемо самі з бренду, назви й обʼєму.
      */
     shoppingTitle?: string | null;
+    /**
+     * Цифри під смужками на упаковці. За ними Google впізнає товар і частіше показує його в «Покупках». Немає на упаковці — лишіть порожнім. У товару з варіантами штрихкод вписують у таблиці варіантів.
+     */
+    gtin?: string | null;
   };
   /**
    * Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.
@@ -931,6 +935,7 @@ export interface Variant {
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
+  gtin?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -4595,6 +4600,7 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
         shoppingTitle?: T;
+        gtin?: T;
       };
   volume?:
     | T
@@ -6369,6 +6375,7 @@ export interface VariantsSelect<T extends boolean = true> {
   priceInUAH?: T;
   compareAtPriceInUAH?: T;
   sku?: T;
+  gtin?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;

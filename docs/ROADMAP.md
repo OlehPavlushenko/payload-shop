@@ -546,6 +546,15 @@ Do NOT start these before the user names a real client. Then go through them in 
   ✓ 2026-12-23 backups outside the VPS: deploy/backup-offsite.sh, encrypted (off until
   the user makes the R2 bucket and key: deploy/README part 5; then the first run and a restore test). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
+- [ ] **SEO and launch check, 2026-12-23** (agents seo-check, launch-check: no blockers). Fixed the same day: the public demo
+  asks search engines in no more (noindex, empty sitemap), barcodes for Google (field «Штрихкод», variants too), no shop
+  name as a brand in the Google feed, /home → /, the demo's update runs nothing from the demo user's folder as root.
+  From the user: barcodes from the packages; brands of 12 products (3 Start Box, Festive Shine, Серцевий ритм, Чиста кухня, Без
+  плям, 2 Detox Box, Шейкер, bag, gift box); Google titles that say what it is (Melanin+, Chitosan+, Immune Formula, Anti-Age
+  Code, Start Box, Detox Box); AI bots: all or only the search ones. On the launch day also: the home title and /certificates
+  («демо-сторінка»). Ours, when the user agrees to change the server: a firewall rule so the demo's user can't reach Caddy's
+  control port (2019) and the shop's port (3000) directly; delete the old /root/env-before-from.bak.
+  In the morning of 2026-12-24: did demo-refill run at 04:30.
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
   From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in. ✓ 2026-12-23 the privacy
   template (docs/legal) says what Google gives us; Google asks for this page's address at the consent screen.

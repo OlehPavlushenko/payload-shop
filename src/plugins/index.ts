@@ -11,7 +11,7 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 
 import { formSubmissionNotify } from '@/lib/formNotify.server'
 import { ProductsCollection } from '@/collections/Products'
-import { compareAtPriceField, skuField } from '@/collections/Products/extraFields'
+import { compareAtPriceField, gtinField, skuField } from '@/collections/Products/extraFields'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
@@ -232,11 +232,11 @@ export const plugins: Plugin[] = [
             },
           ],
         }),
-        // Old (compare-at) price and SKU on each variant, like Shopify.
+        // Old (compare-at) price, SKU and barcode on each variant, like Shopify.
         variantsCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
           access: { ...defaultCollection.access, ...catalogWrite },
-          fields: [...defaultCollection.fields, compareAtPriceField(), skuField],
+          fields: [...defaultCollection.fields, compareAtPriceField(), skuField, gtinField()],
           // A variant back in stock tells the product's «Повідомити в Telegram» watchers (lib/productWatch.server)
           // and every change goes to its product's «Історія» (lib/changeLog.server)
           hooks: {

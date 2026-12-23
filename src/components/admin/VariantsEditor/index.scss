@@ -108,6 +108,7 @@
     .op-link[hidden] {
       display: inline;
       visibility: hidden;
+      order: 1; // the other link starts the line, no gap before it
     }
   }
   &__error {
@@ -125,11 +126,11 @@
     background: var(--theme-error-50);
   }
   // the admin's green focus ring (custom.scss, !important) would hide the mark while typing in the cell
-  .op-input.is-warn:focus {
+  .op-input.op-input.is-warn:focus {
     border-color: var(--theme-warning-500) !important;
     box-shadow: 0 0 0 3px var(--theme-warning-100) !important;
   }
-  .op-input.is-error:focus {
+  .op-input.op-input.is-error:focus {
     border-color: var(--theme-error-500) !important;
     box-shadow: 0 0 0 3px var(--theme-error-100) !important;
   }
@@ -140,7 +141,7 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 13px;
-    min-width: 640px;
+    min-width: 760px; // the product form is ~780 px wide at 1440–1680
   }
   th {
     white-space: nowrap;
@@ -150,22 +151,27 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--theme-elevation-500);
-    padding: 6px 8px;
+    padding: 6px;
     border-bottom: 1px solid var(--theme-elevation-150);
   }
   td {
-    padding: 6px 8px;
+    padding: 6px;
     border-bottom: 1px solid var(--theme-elevation-100);
   }
   td .op-input {
     width: 100%;
-    min-width: 80px;
+    min-width: 0;
+    padding-inline: 7px;
   }
-  // the SKU column takes the room: codes like START-BOX-3M-POVN read whole
+  // Fixed shares: a 13-digit barcode and a SKU like START-BOX-3M-POVN read whole, a long variant name wraps
   @media (min-width: 901px) {
-    th:last-child,
-    td:last-child {
-      width: 30%;
+    &:not(.variants-editor--readonly) table {
+      table-layout: fixed;
+      @each $n, $w in (1: 8%, 2: 18%, 3: 11%, 4: 14%, 5: 10%, 6: 18%, 7: 21%) {
+        th:nth-child(#{$n}) {
+          width: $w;
+        }
+      }
     }
   }
   td:first-child {
@@ -180,7 +186,7 @@
   }
   &__label {
     font-weight: 600;
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
   // «Продається» next to the box: shown on the cards (≤ 900 px), the table has it as its header
   &__sold {
@@ -197,7 +203,7 @@
     height: 16px;
     accent-color: var(--theme-success-500);
   }
-  // Phone and tablet (the six columns need ~770 px): each variant is a card — name + «Продається» on top, the four numbers in a 2×2 grid with their labels
+  // Phone and tablet (the table needs ~760 px): each variant is a card — name + «Продається» on top, price · old price, stock · barcode, then the SKU
   @media (max-width: 900px) {
     table {
       min-width: 0;
@@ -238,7 +244,7 @@
       white-space: normal;
       text-wrap: balance;
     }
-    // the SKU reads whole: a line of its own under the four numbers
+    // the SKU reads whole: its own line under the numbers
     td:last-child {
       grid-column: 1 / -1;
     }

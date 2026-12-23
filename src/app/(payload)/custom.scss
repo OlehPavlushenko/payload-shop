@@ -188,6 +188,24 @@ html[data-theme='dark'] .list-create-new-doc__create-new-button.btn {
 .field-label {
   font-weight: 500;
 }
+// Payload hides its error bubble at ≤ 1024 px: a red frame with no reason. There it is a line of text above the input
+@media (max-width: 1024px) {
+  .field-error.tooltip.tooltip--show {
+    display: block !important;
+    position: static;
+    transform: none;
+    max-width: 100%;
+    padding: 0 0 4px;
+    background: none;
+    color: var(--theme-error-600);
+    font-size: 13px;
+    line-height: 1.35;
+    white-space: normal;
+    &::after {
+      display: none;
+    }
+  }
+}
 
 // ── Breadcrumbs and page headers ────────────────────────────────────────────────────────────────────
 .step-nav {

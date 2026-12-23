@@ -16,6 +16,7 @@ export const productHistory = trackChanges({
     { path: 'compareAtPriceInUAH', label: 'Стара ціна', kind: 'money' },
     { path: 'inventory', label: 'Залишок', kind: 'int' },
     { path: 'sku', label: 'Артикул' },
+    { path: 'meta.gtin', label: 'Штрихкод' },
     { path: 'categories', label: 'Категорії', kind: 'categories' },
     { path: 'gallery', label: 'Фото', kind: 'photos' },
     { path: 'description', label: 'Опис', kind: 'richText' },
@@ -37,6 +38,7 @@ export const variantHistory = trackChanges({
     { path: 'compareAtPriceInUAH', label: 'Стара ціна', kind: 'money' },
     { path: 'inventory', label: 'Залишок', kind: 'int' },
     { path: 'sku', label: 'Артикул' },
+    { path: 'gtin', label: 'Штрихкод' },
   ],
 })
 

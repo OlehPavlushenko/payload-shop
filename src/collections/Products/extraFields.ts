@@ -1,4 +1,4 @@
-// Extra product/variant fields beyond the ecommerce plugin's: old (compare-at) price and SKU, the product
+// Extra product/variant fields beyond the ecommerce plugin's: old (compare-at) price, SKU and barcode, the product
 // «landing» (the long structured description BioHarmony keeps in the Shopify metafield bioharmony.landing:
 // subtitle, purpose, benefits, how to use, actives, composition…), the product's own FAQ and the catalogue
 // filter fields (form, purpose, features).
@@ -7,6 +7,7 @@ import { amountField } from '@payloadcms/plugin-ecommerce'
 import type { ArrayField, Field, GroupField } from 'payload'
 
 import { currenciesConfig, UAH } from '@/lib/currency'
+import { cleanGtin, GTIN_WRONG, isGtin } from '@/lib/gtin'
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 /** Old price shown crossed out next to the price (kopecks). Empty = no sale. */
@@ -36,6 +37,16 @@ export const skuField: Field = {
   label: 'Артикул (SKU)',
   index: true,
 }
+
+/** The barcode from the package (lib/gtin): Google finds the same product in its database by it. */
+export const gtinField = (admin: Field['admin'] = {}): Field => ({
+  name: 'gtin',
+  type: 'text',
+  label: 'Штрихкод',
+  validate: (v: unknown) => !v || isGtin(v) || GTIN_WRONG,
+  hooks: { beforeChange: [({ value }) => (value ? cleanGtin(value) : value)] },
+  admin: admin as never,
+})
 
 /** An array of plain lines, edited one per row. */
 const lines = (name: string, label: string, description?: string): ArrayField => ({

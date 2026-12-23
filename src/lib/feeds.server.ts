@@ -29,6 +29,8 @@ export type FeedOffer = {
   quantity: number
   brand: string | null
   sku: string | null
+  /** The barcode (lib/gtin) */
+  gtin: string | null
   categoryId: number | null
   categoryPath: string[]
   /** Google product taxonomy id of the main category (or its nearest parent with one). */
@@ -273,6 +275,7 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
           oldPrice: old && old > price ? old / 100 : null,
           quantity: Math.max(0, v.inventory ?? 0),
           sku: v.sku || null,
+          gtin: v.gtin || null,
           params: [...params, ...specs],
         })
       }
@@ -292,6 +295,7 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
       oldPrice: old && old > p.priceInUAH ? old / 100 : null,
       quantity: Math.max(0, p.inventory ?? 0),
       sku: p.sku || null,
+      gtin: p.meta?.gtin || null,
       params: specs,
     })
   }

@@ -15,6 +15,7 @@
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
+import { cleanGtin, GTIN_WRONG, isGtin } from '@/lib/gtin'
 import { fail, routeId } from '@/lib/api.server'
 import { mergeStock } from '@/lib/stock'
 import { duplicateSkus } from '@/lib/variantSku'
@@ -47,6 +48,8 @@ export type Row = {
   inventory: number
   inventoryBase?: number | null
   sku?: string
+  /** Left out (an import) → the variant keeps its own */
+  gtin?: string
   active: boolean
 }
 
@@ -109,6 +112,7 @@ async function read(payload: Payload, productId: number, trash = false) {
       compareAt: v.compareAtPriceInUAH ?? null,
       inventory: v.inventory ?? 0,
       sku: v.sku ?? '',
+      gtin: v.gtin ?? '',
       active: v._status !== 'draft',
     }
   })
@@ -223,6 +227,7 @@ export async function saveVariantMatrix(
       compareAtPriceInUAH: Number(r.compareAt) > 0 ? Math.round(Number(r.compareAt)) : null,
       inventory: 0,
       sku: String(r.sku ?? '').slice(0, 64),
+      ...(r.gtin === undefined ? {} : { gtin: cleanGtin(r.gtin) || null }),
       _status: r.active ? ('published' as const) : ('draft' as const),
     }
     const was = byKey.get(key(r.values))
@@ -306,6 +311,8 @@ const saveMatrix: Endpoint = {
         `Однаковий артикул у кількох варіантів: ${[...twice].join(', ')}. Зробіть їх різними.`,
         400,
       )
+    const wrong = rows.find((r) => r.gtin && !isGtin(r.gtin))
+    if (wrong) return fail(`${wrong.values.join(' / ')}: ${GTIN_WRONG}`, 400)
     try {
       await saveVariantMatrix(req.payload, productId, options, rows, req)
       // What the form must take over (the latest version: the draft when one is pending)
