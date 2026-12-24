@@ -15,7 +15,14 @@ import { reorderLink } from '@/lib/reorder.server'
 import { reviewLink } from '@/lib/reviewAsk.server'
 import { ensureDemoAb } from '../../scripts/lib/demo-ab'
 
-import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_SHOP_FILE, SMOKE_STAFF } from './env'
+import {
+  SMOKE_ADMIN,
+  SMOKE_BUYER,
+  SMOKE_CHAT,
+  SMOKE_REORDER,
+  SMOKE_SHOP_FILE,
+  SMOKE_STAFF,
+} from './env'
 
 if (!/data[\/](smoke|scale)[\/]/.test(process.env.DATABASE_URL ?? '')) {
   console.error(
@@ -92,7 +99,7 @@ await payload.create({
   context,
   data: { ...SMOKE_ADMIN, name: 'Smoke test', roles: ['admin'], _verified: true } as never,
 })
-for (const [role, who] of Object.entries(SMOKE_STAFF)) {
+for (const [role, who] of Object.entries({ ...SMOKE_STAFF, customer: SMOKE_BUYER })) {
   await payload.delete({
     collection: 'users',
     where: { email: { equals: who.email } },

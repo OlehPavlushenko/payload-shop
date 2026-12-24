@@ -12,6 +12,11 @@ export const SMOKE_STAFF = {
   developer: { email: 'smoke-developer@example.test', password: 'smoke-test-password-4' },
   tester: { email: 'smoke-tester@example.test', password: 'smoke-test-password-5' },
 }
+/** A buyer with a confirmed e-mail and no orders (tests/smoke/prepare.ts; addresses.spec signs in as them). */
+export const SMOKE_BUYER = {
+  email: 'smoke-cabinet@example.test',
+  password: 'smoke-test-password-6',
+}
 /** A site chat thread with one assistant's answer (tests/smoke/prepare.ts; assistant.admin.spec rates it 👎). */
 export const SMOKE_CHAT = {
   key: '5a0c5a0c5a0c5a0c5a0c5a0c',

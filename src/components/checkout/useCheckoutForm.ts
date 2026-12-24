@@ -1,10 +1,11 @@
 // The checkout form's state (client hook for ./CheckoutPage): the fields with the shop's first carrier and payment,
 // kept on this device (localStorage «bh-checkout-form», the comment left out) so a reload or a later visit doesn't
-// lose it; a signed-in buyer's name and email fill in where empty; set / patch re-check the fields once the buyer
+// lose it; a signed-in buyer's name, email and saved address (lib/checkout/savedAddress) fill in where empty; set / patch re-check the fields once the buyer
 // tried to submit; check() marks every error and returns them. The rules are lib/checkout/options checkForm plus
 // the directory carriers' «pick from the list».
 'use client'
 
+import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useMounted } from '@/utilities/useBrowser'
@@ -18,6 +19,7 @@ import {
   type FormErrors,
   type PaymentType,
 } from '@/lib/checkout/options'
+import { withSavedAddress } from '@/lib/checkout/savedAddress'
 
 const STORE = 'bh-checkout-form'
 /** Fields a carrier / method switch brings up empty. */
@@ -86,6 +88,15 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
       fullName: f.fullName || user.name || '',
       email: f.email || user.email || '',
     }))
+  }
+
+  // The newest address of the cabinet, once, into what is still empty (it arrives after the page)
+  const { addresses } = useAddresses()
+  const [addressUsed, setAddressUsed] = useState(false)
+  if (restored && user && !addressUsed && addresses?.length) {
+    setAddressUsed(true)
+    const newest = addresses[0]
+    setForm((f) => withSavedAddress(f, newest))
   }
 
   useEffect(() => {
