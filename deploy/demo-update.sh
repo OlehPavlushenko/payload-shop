@@ -64,7 +64,7 @@ rm -rf "$APP/.next"
 mv "$APP/.next-build" "$APP/.next"
 systemctl enable --now demo demo-refill.timer
 for _ in $(seq 1 40); do
-  if curl -s --max-time 10 "http://127.0.0.1:$DEMO_PORT/admin/login" | grep -q shop-guest-login; then
+  if curl -s --max-time 10 "http://127.0.0.1:$DEMO_PORT/admin/login" | grep shop-guest-login > /dev/null; then
     echo "The demo runs on $DEMO_URL (${SHA:0:8})"
     exit 0
   fi

@@ -253,7 +253,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   carousel down only moves the hole). The red order button vs a terracotta accent was the smoke DB theme; live is green.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups
-  (waits for the user's R2 bucket; restore tested 2026-12-22), launch-check agent on the live domain.
+  (✓ R2 since 2026-12-24), launch-check agent on the live domain.
 - [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, remove REMARKS_PUBLIC=1 from
   /srv/shop/.env (the demo shows «Зауваження» to every visitor since 2026-12-11; rebuild after), then «Only when the user says «є клієнт»».
 - The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
@@ -543,8 +543,9 @@ Do NOT start these before the user names a real client. Then go through them in 
   site messages, buyers' data in the Telegram of staff without orders, paying again for sent / refunded orders, GraphQL off).
   Accepted: happy-dom / dompurify advisories (not reachable, wait for Payload), no current password asked on a change,
   REMARKS_PUBLIC until the launch. ✓ 2026-12-23 a second step (code from an app) for staff sign-in: the owner and managers turn it on in the profile.
-  ✓ 2026-12-23 backups outside the VPS: deploy/backup-offsite.sh, encrypted (off until
-  the user makes the R2 bucket and key: deploy/README part 5; then the first run and a restore test). VPS on 2026-12-23: keys-only SSH,
+  ✓ 2026-12-23 backups outside the VPS: deploy/backup-offsite.sh, encrypted, on since
+  2026-12-24 (R2 `shop-backups`, cron 04:00; restored from the passwords alone: database whole, 374 of 374 photos). After the next deploy: point
+  the shop's cron at /srv/shop/deploy/backup-offsite.sh and delete /home/shop/bin (a fixed copy lives there until then). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
   2026-12-23 deploy/shop.service locked down (systemd-analyze 9.2 → 1.5: code, .env and scripts read-only, no other folders);
   ✓ on the live server the same evening (tried on a second port with a DB copy; the old unit: /root/shop.service.before-20261223).
@@ -598,7 +599,7 @@ Do NOT start these before the user names a real client. Then go through them in 
   addresses, «Demo» in the shop name, DEMO10 and wheel test codes, stock 100 placeholders, test Checkbox licence, SMS on
   without a key, SMTP_FROM on gmail, no Turnstile, a Telegram bot shared with another project, STRIPE_* / TWITTER_* in .env.
 
-- [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; 2026-12-22 a copy per day for 14 days, each checked, and a test restore of a nightly copy on the VPS: database whole, 363 of 363 photos; the off-server copy still waits for the user's R2 bucket): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
+- [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; 2026-12-22 a copy per day for 14 days, each checked, and a test restore of a nightly copy on the VPS: database whole, 363 of 363 photos; the off-server copy runs since 2026-12-24): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
 
 ## Weak spots vs Horoshop / Prom / WooCommerce
 

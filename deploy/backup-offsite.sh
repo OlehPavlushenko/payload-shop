@@ -20,7 +20,9 @@ fail() {
 }
 
 # Personal data never leaves unencrypted, whatever the remote was set up as
-rclone config show "${REMOTE%%:*}" 2> /dev/null | grep -Eq '^type *= *crypt *$' ||
+# (read whole first: «rclone | grep -q» stops rclone half-way, and pipefail takes that for a failure)
+kind="$(rclone config show "${REMOTE%%:*}" 2> /dev/null)" || true
+grep -Eq '^type *= *crypt *$' <<< "$kind" ||
   fail "$REMOTE is not an encrypted remote (rclone config, type crypt)"
 
 name="$(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; |

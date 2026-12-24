@@ -24,12 +24,13 @@ const unix = (p: string) =>
     ? p.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d: string) => `/${d.toLowerCase()}`)
     : p
 
-// BREAK=1: what comes back is another file
+// BREAK=1: what comes back is another file. «config» answers long: a check that stops reading early must not fail
+// (2026-12-24, the first real run: 4 of 5 refused a good remote)
 const RCLONE = `#!/usr/bin/env bash
 echo "$*" >> "$CLOUD/log"
 to() { case "$1" in offsite:*) echo "$CLOUD/\${1#offsite:}" ;; *) echo "$1" ;; esac; }
 case "$1" in
-  config) echo "type = \${KIND:-crypt}" ;;
+  config) echo "type = \${KIND:-crypt}"; seq 50000 || exit 1 ;;
   copyto) mkdir -p "$(dirname "$(to "$3")")"; cp "$(to "$2")" "$(to "$3")"
     case "$2" in offsite:*) if [ -n "\${BREAK:-}" ]; then echo BAD | gzip > "$3"; fi ;; esac ;;
   copy) mkdir -p "$(to "$3")"; cp -r "$2/." "$(to "$3")" ;;
