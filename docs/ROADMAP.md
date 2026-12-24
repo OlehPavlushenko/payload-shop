@@ -9,6 +9,26 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 
 Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: open work and decisions waiting for the user.
 
+**TWO PARTS (user 2026-12-24) — this goes before everything below.** Goal: organic traffic, as high in search as possible, first
+sales. No more polish rounds of the storefront; «далі по формі» = the next step here, and when a step waits for the user, say so.
+- [ ] **Part 1: the public demo + LinkedIn post 1.** Ready (D:/MyNewWork/linkedin/payload-shop); the user publishes.
+- [ ] **Part 2: the real shop and organic search**, in this order:
+  1. **May we sell and how** (user): CHOICE in writing — own shop, their names in ads, photos and texts, discounts,
+     marketplaces; every supplement is in the public register (law 4122-IX, docs/market/bioharmony-launch.md 2.2).
+  2. **Real data** (user): FOP, keys, stock, Start Box prices, drafts; remove the 83 demo reviews. Then legal pages, products
+     and prices checked against choice.ua, one real order with a receipt and a refund.
+  3. **What people search for**: a keyword list → one page per query (product / category / article / partner landing). The study says:
+     not CHOICE product names, but «як приймати / скільки курс / що обрати / порівняння» and «партнер choice».
+  4. **Texts**: categories and main products in our own words (check how much repeats choice.ua), claims without treatment
+     promises, an author with a name and qualification, sources (health is a strict topic for Google).
+  5. **Open the site**: noindex off, Search Console, Bing, Merchant (free listings), GA4; launch-check, seo-check.
+  6. **Blog flow**: topic from the keyword list → AI draft (lib/ai/writers.server exists) → checks (facts, claims, repeats) → a
+     person approves in the admin → publish → IndexNow. Not published without a person: Google punishes mass AI texts.
+  7. **Internal links**: suggestions article ↔ product ↔ category, a report of pages nobody links to.
+  8. **Links from other sites**: by hand (catalogues, business profiles, partners, guest articles, the owner's social
+     pages); AI prepares texts and a tracking list. No automatic posting on portals: link spam, a risk for the domain.
+  9. **Weekly loop**: Search Console data in the admin — queries at places 5–20 → improve that page; real reviews after orders.
+
 **Claude Code process (user 2026-12-15: «бест практики… як правильно налаштувати процес», docs/claude-process.md).**
 - [ ] Try it for a few tasks: a rule should load by itself when its files are opened; `/doctor` shows the setup.
 
