@@ -544,8 +544,7 @@ Do NOT start these before the user names a real client. Then go through them in 
   Accepted: happy-dom / dompurify advisories (not reachable, wait for Payload), no current password asked on a change,
   REMARKS_PUBLIC until the launch. ✓ 2026-12-23 a second step (code from an app) for staff sign-in: the owner and managers turn it on in the profile.
   ✓ 2026-12-23 backups outside the VPS: deploy/backup-offsite.sh, encrypted, on since
-  2026-12-24 (R2 `shop-backups`, cron 04:00; restored from the passwords alone: database whole, 374 of 374 photos). After the next deploy: point
-  the shop's cron at /srv/shop/deploy/backup-offsite.sh and delete /home/shop/bin (a fixed copy lives there until then). VPS on 2026-12-23: keys-only SSH,
+  2026-12-24 (R2 `shop-backups`, cron 04:00; restored from the passwords alone: database whole, 374 of 374 photos). VPS on 2026-12-23: keys-only SSH,
   firewall 22 / 80 / 443, app on localhost, .env and DB 600, automatic updates on; no fail2ban (passwords are off).
   2026-12-23 deploy/shop.service locked down (systemd-analyze 9.2 → 1.5: code, .env and scripts read-only, no other folders);
   ✓ on the live server the same evening (tried on a second port with a DB copy; the old unit: /root/shop.service.before-20261223).
@@ -562,7 +561,7 @@ Do NOT start these before the user names a real client. Then go through them in 
   checkout, admin home on phones, hearts over the filter bar, tab titles, add-ons with the automatic discount, full-width orders.
   Left on purpose: contact buttons with a zero phone, «збережемо введені дані» in the demo checkout.
 - [ ] **«Увійти через Google» for buyers** (user 2026-12-23): built (FEATURES), hidden until the keys are in the server's .env.
-  From the user: an OAuth client in Google Cloud (steps in deploy/README). Then: a real sign-in. ✓ 2026-12-23 the privacy
+  ✓ 2026-12-24 on at the live shop; a real sign-in into an existing buyer account worked. Left to try: a brand-new buyer. ✓ 2026-12-23 the privacy
   template (docs/legal) says what Google gives us; Google asks for this page's address at the consent screen.
 - [ ] **LinkedIn, two posts** (user 2026-12-23). 1) Now, before the launch: why Payload and what was built — text and pictures in
   D:/MyNewWork/linkedin/payload-shop, the public repo https://github.com/OlehPavlushenko/payload-shop-showcase (pushed 2026-12-23; local copy

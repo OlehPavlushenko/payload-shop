@@ -222,9 +222,9 @@ Secrets and variables → Actions → **Variables**): `CLIENT` і `NEXT_PUBLIC_S
 
 Без ключів кнопки на сайті немає. Працівники завжди входять за поштою й паролем.
 
-1. https://console.cloud.google.com → «APIs & Services» → «OAuth consent screen»: тип «External», назва магазину, пошта, домен,
-   посилання на політику конфіденційності; потім «Publish app» (інакше входять лише тестові користувачі).
-2. «Credentials» → «Create credentials» → «OAuth client ID» → «Web application». «Authorized redirect URIs»:
+1. https://console.cloud.google.com → новий проєкт → «Google Auth Platform» → «Get started»: назва магазину, пошта, «External». «Branding»:
+   домен і посилання на політику конфіденційності (без логотипа: він потребує перевірки). «Audience» → «Publish app» (інакше входять лише тестові користувачі).
+2. «Clients» → «Create client» → «Web application». «Authorized redirect URIs»:
    `https://<домен>/next/auth/google/callback`.
 3. У `/srv/shop/.env` додати `GOOGLE_LOGIN_CLIENT_ID=…` і `GOOGLE_LOGIN_CLIENT_SECRET=…`, потім `systemctl restart shop`.
 
