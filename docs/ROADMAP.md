@@ -11,13 +11,18 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 
 **TWO PARTS (user 2026-12-24) — this goes before everything below.** Goal: organic traffic, as high in search as possible, first
 sales. No more polish rounds of the storefront; «далі по формі» = the next step here, and when a step waits for the user, say so.
-- [ ] **Part 1: the public demo + LinkedIn post 1.** Ready (D:/MyNewWork/linkedin/payload-shop); the user publishes.
+- [ ] **Part 1: the public demo + LinkedIn post 1.** Ready (D:/MyNewWork/linkedin/payload-shop: post-1.md,
+  post-1-comment.md); the user schedules it for Tue 2026-12-29 9:00 Kyiv and adds the first comment by hand right after.
+  Pictures in order: 2-admin, 6-pagespeed, 3-order, 1-store, 5-builder (not 4-analytics, not 7-mobile). Post texts: in
+  the user's own words and facts, shown in the chat, one version — not a set of variants. Then: help with comments.
 - [ ] **Part 2: the real shop and organic search**, in this order:
   1. **May we sell and how** (user): CHOICE in writing — own shop, their names in ads, photos and texts, discounts,
      marketplaces; every supplement is in the public register (law 4122-IX, docs/market/bioharmony-launch.md 2.2).
+     Waits for the user's yes: until CHOICE confirms, take «Офіційний представник CHOICE в Україні» off the live site
+     (the top strip, set in the admin; ProductBuyBox.tsx has the words «Офіційний представник» too).
   2. **Real data** (user): FOP, keys, stock, Start Box prices, drafts; remove the 83 demo reviews. Then legal pages, products
      and prices checked against choice.ua, one real order with a receipt and a refund.
-  3. **What people search for**: a keyword list → one page per query (product / category / article / partner landing). The study says:
+  3. **What people search for** (can start without the user — the next step): a keyword list → one page per query (product / category / article / partner landing). The study says:
      not CHOICE product names, but «як приймати / скільки курс / що обрати / порівняння» and «партнер choice».
   4. **Texts**: categories and main products in our own words (check how much repeats choice.ua), claims without treatment
      promises, an author with a name and qualification, sources (health is a strict topic for Google).
