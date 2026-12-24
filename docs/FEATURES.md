@@ -781,7 +781,7 @@
   `pnpm owner:link <e-mail> --no-code` on the server. Check: tests/int/twoStep, tests/smoke/two-step.admin.
 - **Saved address in the checkout** (2026-12-24): the newest address of the cabinet fills the empty fields once (name, phone,
   city, index, street / house / flat) — lib/checkout/savedAddress, components/checkout/useCheckoutForm. The cabinet's form:
-  components/forms/AddressForm. Check: tests/int/savedAddress, `pnpm test:smoke addresses`.
+  components/forms/AddressForm; «Видалити»: components/addresses/DeleteAddressButton. Check: tests/int/savedAddress, `pnpm test:smoke addresses`.
 - **«Увійти через Google» for buyers** (2026-12-23): GoogleButton on /login and /create-account → /next/auth/google →
   callback; lib/googleLogin.server (PKCE, state, nonce, whose account it opens, the Payload session). Shown only with
   GOOGLE_LOGIN_CLIENT_ID / _SECRET (deploy/README); staff always use a password; users.googleId is server-only.

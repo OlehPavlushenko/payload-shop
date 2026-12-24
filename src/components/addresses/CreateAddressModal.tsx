@@ -70,7 +70,7 @@ export const CreateAddressModal: React.FC<Props> = ({
             )}
           </button>
         ) : (
-          <Button size="sm" variant="outline">
+          <Button className="h-10" size="sm" variant="outline">
             {buttonText}
           </Button>
         )}

@@ -1,9 +1,10 @@
 // Smoke — the cabinet's «Адреси» on a computer and a phone: an empty form says what is missing and stays open; a filled
 // one is saved, the dialog closes and the card appears (also right after opening the page, before the shop plugin knows
-// its user); editing changes the card; a refusal is said in the dialog; the checkout starts with the newest one. Signs in as SMOKE_BUYER (tests/smoke/prepare.ts).
+// its user); editing changes the card; a refusal is said in the dialog; the checkout starts with the newest one;
+// «Видалити» asks first, and nobody deletes another buyer's address. Signs in as SMOKE_BUYER (tests/smoke/prepare.ts).
 import type { Page } from '@playwright/test'
 
-import { SMOKE_BUYER } from './env'
+import { SMOKE_BUYER, SMOKE_STAFF, SMOKE_URL } from './env'
 import { expect, test } from './fixtures'
 import { addProductToCart } from './shop'
 
@@ -80,4 +81,60 @@ test('addresses: the checkout starts with the saved address', async ({ page, stu
   await page.getByRole('radio', { name: 'Кур’єр' }).check({ force: true })
   await expect(page.locator('#co-street')).toHaveValue('вул. Тестова')
   await expect(page.locator('#co-house')).toHaveValue('1')
+})
+
+test('addresses: «Видалити» asks first, the last card leaves the empty tile', async ({
+  page,
+  playwright,
+}) => {
+  await page.goto('/account/addresses')
+  const cards = page.locator('article')
+  await expect(cards.first()).toBeVisible()
+  if (process.env.SHOTS)
+    for (const width of [360, 402, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.screenshot({ path: `${process.env.SHOTS}/addresses-${width}.png` })
+      await cards.first().getByRole('button', { name: 'Видалити' }).click()
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: `${process.env.SHOTS}/addresses-delete-${width}.png` })
+      await dialog(page).getByRole('button', { name: 'Залишити' }).click()
+      await expect(dialog(page)).toBeHidden()
+    }
+  const before = await cards.count()
+  await cards.first().getByRole('button', { name: 'Видалити' }).click()
+  await dialog(page).getByRole('button', { name: 'Залишити' }).click()
+  await expect(dialog(page)).toBeHidden()
+  await expect(cards).toHaveCount(before)
+
+  // Neither a guest nor another signed-in person can
+  const { docs } = await (await page.request.get('/api/addresses?depth=0')).json()
+  const stranger = await playwright.request.newContext({ baseURL: SMOKE_URL })
+  expect((await stranger.delete(`/api/addresses/${docs[0].id}`)).ok()).toBe(false)
+  expect((await stranger.post('/api/users/login', { data: SMOKE_STAFF.editor })).ok()).toBe(true)
+  expect((await stranger.delete(`/api/addresses/${docs[0].id}`)).ok()).toBe(false)
+  await stranger.dispose()
+
+  // Refused by the server: said in the dialog, the card stays
+  await page.route('**/api/addresses/*', (r) => r.fulfill({ status: 500, body: '{}' }))
+  await cards.first().getByRole('button', { name: 'Видалити' }).click()
+  await dialog(page).getByRole('button', { name: 'Видалити' }).click()
+  await expect(dialog(page).getByText(/Не вдалося видалити/)).toBeVisible()
+  if (process.env.SHOTS)
+    for (const width of [360, 402, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.screenshot({ path: `${process.env.SHOTS}/addresses-error-${width}.png` })
+    }
+  await page.unroute('**/api/addresses/*')
+  for (let left = before; left > 0; left--) {
+    if (left < before) await cards.first().getByRole('button', { name: 'Видалити' }).click()
+    await dialog(page).getByRole('button', { name: 'Видалити' }).click()
+    await expect(dialog(page)).toBeHidden()
+    await expect(cards).toHaveCount(left - 1)
+  }
+  await expect(
+    page.getByText('Збережіть адресу — при оформленні вона підставиться сама'),
+  ).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Додати адресу/ })).toBeVisible()
+  await expect(cards).toHaveCount(0)
 })

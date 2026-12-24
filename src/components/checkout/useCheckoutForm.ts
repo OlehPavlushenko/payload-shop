@@ -5,9 +5,9 @@
 // the directory carriers' «pick from the list».
 'use client'
 
-import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useSavedAddresses } from '@/components/addresses/useSavedAddresses'
 import { useMounted } from '@/utilities/useBrowser'
 import {
   CARRIERS,
@@ -91,9 +91,9 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
   }
 
   // The newest address of the cabinet, once, into what is still empty (it arrives after the page)
-  const { addresses } = useAddresses()
+  const addresses = useSavedAddresses()
   const [addressUsed, setAddressUsed] = useState(false)
-  if (restored && user && !addressUsed && addresses?.length) {
+  if (restored && user && !addressUsed && addresses.length) {
     setAddressUsed(true)
     const newest = addresses[0]
     setForm((f) => withSavedAddress(f, newest))

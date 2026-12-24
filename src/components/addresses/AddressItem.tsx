@@ -1,5 +1,5 @@
-// One saved address as a card: the name and phone, the address lines, the city and country, and «Редагувати»
-// (opens the address modal); `actions` replaces the default action, `hideActions` drops it. Client component;
+// One saved address as a card: the name and phone, the address lines, the city and country, «Редагувати»
+// (opens the address modal) and «Видалити» (./DeleteAddressButton); `actions` replaces the default action, `hideActions` drops it. Client component;
 // country names in Ukrainian (Intl.DisplayNames); lucide icon.
 'use client'
 
@@ -7,6 +7,7 @@ import { MapPin } from 'lucide-react'
 import React from 'react'
 
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
+import { DeleteAddressButton } from '@/components/addresses/DeleteAddressButton'
 import type { Address } from '@/payload-types'
 
 const countryNames = new Intl.DisplayNames(['uk'], { type: 'region' })
@@ -61,6 +62,12 @@ export const AddressItem: React.FC<Props> = ({
                 buttonText="Редагувати"
                 initialData={address}
                 modalTitle="Редагувати адресу"
+              />
+              <DeleteAddressButton
+                id={address.id}
+                line={[address.addressLine1, address.addressLine2, address.city]
+                  .filter(Boolean)
+                  .join(', ')}
               />
               {afterActions}
             </>
