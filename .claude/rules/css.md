@@ -20,7 +20,8 @@ paths:
   build version. When upgrading Tailwind: compile globals.css before / after and compare the selectors, then smoke + visual-qa.
 - No apostrophes in CSS comments in globals.css: Tailwind's parser then silently drops the rule that follows
   (seen 2026-12-04 with «product's»). Check the served CSS when a new rule doesn't apply.
-- Theme variables, not hex: --primary, --heading, --brand / --brand-ink (drawings), --ink (dark panels), --cream;
+- Theme variables, not hex: --primary, --heading, --brand (drawings), --brand-ink (drawings, accent text on a
+  tinted background: --primary there fails the contrast check, `pnpm test:smoke a11y`), --ink (dark panels), --cream;
   buttons rounded-[var(--btn-radius)], not --radius. Layout variants = attributes on <html> (lib/theme THEME_ATTRS),
   styled at the end of globals.css on hook classes. The storefront is light-only.
 - Turbopack panic «exit code 0xc0000142» on a .scss = a Windows spawn failure cached by Turbopack: stop, delete .next/dev.

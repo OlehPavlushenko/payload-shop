@@ -1,6 +1,401 @@
 <!-- Archive of closed ROADMAP work-queue items (moved out of docs/ROADMAP.md to keep the queue short). Newest archive first. -->
 # ROADMAP — done
 
+## Archived 2026-12-24
+
+**Nova Poshta statuses (user 2026-12-15: «де позначати, що відправив, чи воно саме оновить статус?»).**
+- [x] 2026-12-20 A parcel NP still hasn't received a day after the ТТН (code 1) → one Telegram alert + a note line
+  (hourly run; tests/int/npAutoStatus). Ukrposhta price estimate waits for a client with an Ukrposhta contract (API token).
+
+**Load test of the live shop (user 2026-12-16: «чи витримає 100 / 1000 відвідувачів? клієнту одразу 2 ядра?»).**
+- [x] Night 2026-12-17: 1 core holds ~15 requests / s with 0 errors (≈150–400 people browsing at once), stops at 50
+  shoppers by p95 5.7 s; results in docs/scale-test.md «Round 4», advice «1 core is enough, 2 for ad bursts / faster
+  updates» in deploy/README.md. Next lever: cache catalogue / category pages like the product page.
+
+**Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
+- [x] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
+  1. ✓ 2026-12-16 Local API: explicit overrideAccess / depth in 60 calls (same behaviour, written out; 60b2e66).
+  2. Browser fetch: ✓ utilities/api (`api`, `tryApi`, `useJson` with AbortController) + `useDebounced`; 9 admin
+     wrappers replaced (0332e86); useJson in Discounts Summary, SearchStatus, VariantTypeSelect, BranchPicker,
+     SenderPicker, EditDialog product search, GoogleCategoryField search (smoke types in the search). Left:
+     NewOrderForm getJson (reads Payload `errors` itself), ~25 fetch-in-effect places — many
+     already guarded (useCodGuard, Lookup counter, useBundles alive); convert when touching the file.
+  ✓ 2026-12-16 Vercel skills installed (.claude/skills/vercel-*, code-style §9 says where ours win); async-parallel:
+     layout, product, search, bundle, thank-you pages read side by side (202edeb); routes log through lib/log.server
+     logError (7eded34). ✓ server-serialization: populate narrows linked categories / products — RSC data of a
+     product page 350 → 192 KB, /shop 225 → 181 KB, search 126 → 115 KB (cardPopulate in 11 card queries).
+     bundle-barrel-imports: nothing to do (lucide-react / date-fns are optimised by Next itself). Live after deploy
+     2026-12-16: product page HTML 560 → 403 KB; the rest is markup (233 KB: icons 74, classes 78, srcset 41) — no
+     phone / desktop double render, nothing to cut cheaply. ✓ database skill (fields, Local API, SQL, migrations,
+     Postgres readiness) + vendored supabase-postgres-best-practices for Postgres work. Next: rerender-* in
+     the big client components of step 3.
+  3. Split the big client components with a smoke / visual-qa check each (state → hooks, parts → files):
+     ✓ 2026-12-16 BundleBuilder 1307 lines → BundleBuilder 403 + useBundleBuilder, SetSummary, ProductTile,
+     PresetList, bundleView (same markup). ✓ 2026-12-16 ProductFilters 900 → 315 + filtersState, useCounts,
+     filterEntries, FilterBar; FilterGroups 613 → 285 + FilterOptions, FilterPieces (HTML byte-equal to live,
+     visual-qa; the «рядок зверху» bar not shown on this shop, unchecked). ✓ Remarks/Layer 974 → 394 + layerKit,
+     useLayer, RemarkCard; ThemeEditor/Editor 770 → 396 + editorParts (Segment), useThemeDraft; PageBuilder 607 → 322
+     + builderKit, usePageBuilder; NewOrderForm 751 → 377 + useNewOrder, OrderSums, OrderCreated, newOrderKit (+ smoke
+     new-order.admin). Step 3 done (2026-12-16, live e8ffcc3). Tailwind canonical classes everywhere.
+     ✓ Filter UX pass (user: «все пригает скакає»), 3 rounds of measuring live vs new: no scroll jump, the column
+     still under the cursor (results hold their height while the pointer is in it), chosen filters lead the quick
+     row (no extra row), stable quick chips, price chart keeps its place. Open:
+     REMARKS_PUBLIC tab overlaps cards at 402
+     (demo only, off at launch).
+  4. Server: ✓ 2026-12-16 endpoints out of 15 config files into <X>.endpoints.ts (AbTests, Categories, ChatKnowledge,
+     ChatThreads, CheckoutDrafts, Remarks, Subscribers, Subscriptions, Suppliers; globals AdTracking, AiSettings,
+     GoogleMerchant, SearchEngines, ShopApps, ShopImport; smoke 45/45). ✓ Hooks' bodies of 12 configs → 10 lib files
+     (abHooks, remarkHooks, subscriberHooks, userHooks, productHooks, reviewHooks, blog/hooks, mediaHooks, categoryHooks,
+     settingsHooks).
+     ✓ Agent seo-check (.claude/agents/seo-check.md): what is indexed, meta, JSON-LD, sitemap, AI bots.
+  5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
+     ✓ 2026-12-20 placeOrder 728 → 316 + orderLines (types, heldBy, tagSets, giftNoteOf), orderLines.server (linesFromDb,
+     splitDiscounts), orderCreate.server (cleanForm, number, countUses), orderPay.server (token, prepay, WayForPay);
+     tests/int/placeOrder (13) written on the old code first; discounts/orderLines → lineValues. The engine examples
+     (`pnpm test:discounts`) had drifted since whole-hryvnia percents (8 of 30 red, kopeck rounding only) → updated,
+     now in CI and /check. ✓ discounts/engine 789 → 334 (evaluate, priceCart; the one entry point) + engineTypes,
+     engineMath (allocate, whole percents, classes), propose (one product discount), explain (code texts, goals, hints,
+     badges); bodies moved unchanged. ✓ subscriptions.server 1056 → 376 (actions, renew, manage endpoint) +
+     subscriptionKit (days, signed link, timeline), subscriptionStart (start, orders hook), subscriptionView (box, page
+     view), subscriptionRemind (reminders, nightly job); tests/int/subscriptions (13) first. ✓ CheckoutSettings 1139 →
+     60 + a file per tab in globals/checkoutSettings (the config dumped before / after: byte-identical, no schema change).
+     Step 5 done; left from the list: «Later» below.
+  ✓ 2026-12-20 typed lint no-floating-promises in `pnpm lint` (CI, /check; ESLINT_TYPED=1, ~50 s): 22 places, all in
+  browser code (none on the server / money path) → `void`, a failed e-mail confirmation no longer cached.
+  ✓ 2026-12-22 no code file over 400 lines by lint’s count (max-lines skips blanks and comments; Form/Country/options is
+  data), `pnpm lint` 0 errors and 0 warnings. Reviews of the admin splits: code-review — no bugs; admin-ux (7 jobs, desktop
+  + phone) — nothing broke; its findings fixed the same day (24de379: React #418 in «Незавершені» on a phone, sums in
+  discounts, «Заповніть поле», empty search and counts in «Категорії», a note about new variants left off sale).
+  Later, when a file is touched anyway: fetch-in-effect places of step 2.
+  ✗ noUncheckedIndexedAccess (decided 2026-12-20): 221 places in src/lib (706 in all), nearly all parallel arrays
+  of one length (lines[i] / values[i]) — `!` everywhere would be noise, and TS can't turn it on for one folder. The
+  real case it showed is fixed: Nova Poshta «success» with an empty list → a readable error (tests/int/npWaybill).
+
+**Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
+- [x] Left from the checkout review: ✓ 2026-12-20 delivery price on the method pills (Nova Poshta «≈ N ₴» per method,
+  «Безкоштовно», «за тарифом») (Ukrposhta estimate → «є клієнт»; default payment stays the card, decided 2026-12-20).
+- [x] Visual QA list re-checked and fixed 2026-12-19 (visual-qa twice): grid titles keep 2 lines (prices in a row on
+  one line); phones show «N товарів» on its own line; checkout buttons sentence case; dates «3 грудня 2026» (lib/dates
+  longDate) and ’; one «Шукати» style; login / contact gaps; one focus ring in the filter search; the chat steps aside
+  over «Разом вигідніше», bundle tiles and panel (data-floating-avoid="box"); badge 11 px; no offer tiles on a sold-out
+  product; «До / Від N ₴» chips; 40 px sheet ×; the big bento card (framed theme: the photo fills it, no white strip).
+  Leftovers closed 2026-12-20 (visual-qa): gallery thumbs ↑ / ↓ buttons, a page of whole thumbs per click, the photos
+  fade (mask, no white box); «Для чого» tiles one height (count in the corner, 2-line room only in the sidebar, «і»
+  glued); search: chosen filters inline in the desktop bar, one sideways line (the bar stays 48 px, count not cut);
+  price chips «1 500 ₴»; `scrollbar-none` was undefined in 12 places (now a utility); NavProgress no longer sets state
+  inside Next's useInsertionEffect (console error at every filter pick). The list as it was:
+  grid prices on one line (title line-clamp-2 + min-h); red CAPS checkout buttons vs green
+  everywhere; /account/login empty strip; /contact form card gap; «Шукати» button colours; section heading sizes; date
+  «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);
+  8 gallery thumbs cut at 1440; «3 фото 1» pill; «Найвигідніше» badge squeezed; volume tiles on a sold-out product.
+  Product 402: the chat button covers the price in «Разом вигідніше» while scrolling (visual-qa 2026-12-15).
+  Bundle builder (visual-qa 2026-12-16, older than the split): 1440 the chat button touches the panel's CTA; 1280×800
+  the panel's button below the first screen; 768 tiles reserve 3 title lines (2 from sm:); 768 sheet × at the screen
+  edge, not the content column; 360–402 the chat covers a right tile's button at the bottom.
+  Filters (visual-qa 2026-12-16, older than the split): search «Категорія» list jumps when hidden options appear after
+  a pick; phones: a chosen quick chip runs off the edge and duplicates «Ви обрали»; 360 «Для чого» tiles cramped;
+  chips / «Скинути все» h-8, «Фільтри» h-9 (< 40 px); no «N товарів» on 360–402; double focus ring in the list
+  search; chip case «до 500 ₴» vs «Від 4★».
+
+**Admin UX and page builder (user 2026-12-16: «юі експіріенс адмінки печальний… готові рішення… білдер окремо»).**
+Audit docs/admin-pass/9-ux-audit.md (top 10, builder, 14 quick wins), research docs/admin-ux-research.md (Payload 3
+features we don't use, Puck / Builder.io / Plasmic compared, Shopify / Medusa / WooCommerce practices, Payload 4 risk).
+Decision: keep our PageBuilder and grow it (Puck stores its own JSON — 45 blocks, A/B, hidden sections, cache would be
+rewritten, 3–5 weeks, high risk; Builder.io / Plasmic are paid clouds). Our own screens keep our classes (Payload 4
+drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and config only.
+- [x] A. Quick wins (done 2026-12-16, 3 rounds of visual-qa, smoke 45/45; left: a builder hide→unhide slower than
+  0.7 s still costs 2 versions — Payload REST can't delete one; the remarks phone tab's hit area is 32 px). The list of 14: dashboard counts real jobs (unfinished checkouts grey, not
+  «справи»; «▲100%» vs 0 → «—»; dates «10 груд.»), readiness checklist folds; lists 50 rows, product search title +
+  SKU, «Адреса» instead of SLUG, home first; «Створити» primary; labels («Нова знижка»); price «912 ₴», old price 0
+  empty; builder: confirm «Скасувати зміни», no template duplicates in the block chooser, «Сховано в конструкторі» in
+  the page form, phone subtitle; remarks button off the content on phones; order form: no «1001» duplicate, review-ask
+  text for developers only. Bugs: the builder's preview first shows the wrong theme (regression); «Скасувати зміни»
+  writes a new draft; every builder click is a version (home hit maxPerDoc 50).
+  - [x] B1 products list (tabs with counts, search title / SKU / variant SKU, price and stock in the row, bulk ±% /
+    publish / drafts, manager read-only) and B3 Ctrl+K (orders by number / phone / ТТН / name, products, customers,
+    sections, actions) — 2026-12-16, visual-qa + fixes. Also: Payload patch — the list picker's search keeps focus
+    (patches/@payloadcms__ui: the drawer list swaps in a transition); share cards /og for pages without a picture;
+    /thank-you leftover page deleted on live (service pages noindex: lib/noindexPages).
+  - [x] B2 step 1 (2026-12-17): unpublished drafts show their name / price / photo in the list and are found
+    (lib/drafts.server copies the draft to the main row; the nightly clean-up no longer deletes a titled draft of a
+    product / post / page); «Бренд» / «Категорія» filters in the products list.
+  - [x] B2 step 2 (2026-12-17): «Новий товар» dialog (no empty products), publish button «Опублікувати» / «…зміни» /
+    «Усе вже на сайті», «Статус» + «Готовність» + «Сховати з сайту» in the sidebar, Бренд / Категорії / Підбірки,
+    variants saved by «Опублікувати» (history names the staff member; no silent publish of a pending draft), a
+    deleted product's variants go too.
+  - [x] B2 step 3 (2026-12-17): «Опублікувати» on an unready product = one message «Щоб опублікувати, додайте: …»,
+    the fields outlined, the first in view; «Коротко під назвою» + «Обʼєм» on top of «Основне»; tabs «Блоки
+    сторінки» / «Google і соцмережі» / «Знижки й рекомендації»; description placeholder; variants as cards on phone;
+    the side preview no longer opens by itself.
+  - [x] B2 step 4 (2026-12-17): photo tiles; list search without Enter, old price in the row, ±% example.
+  - [x] B2 step 5 (2026-12-17): «Без загальних текстів» in «Блоки сторінки»; the Google tab opens with a plain line
+    (what empty fields mean) instead of red «Відсутнє». Description doubling: not reproduced by typing across
+    autosaves / other fields (smoke product 69 came from the test's API PATCH while the form was open — two writers).
+  - [x] B2 step 6 (2026-12-17): admin-ux re-run (docs/admin-pass/admin-ux-2026-12-17-b.md) fixed: «Видалені (N)» in
+    the products list (own page, uk wording), phone «Усі» + old price on cards + 40px touch fields, ±% warns when the
+    new price reaches the old one, «Сховати з сайту» everywhere, «Головне» badge on the photo, «Збережено.», toast
+    «додайте: фото, ціну, категорію».
+  - [x] B2 step 7 (2026-12-17): read-only staff see the variants table as text (GET variant-matrix for staff); with
+    variants the top «Ціна» / «Стара ціна» are grey and take no typing; a draft has «Показати на сайті» by «Статус».
+  - [x] B2 step 8 (2026-12-17): the products list is by name by default (±% and row edits no longer move rows);
+    «Порядок»: Назва А–Я / Нещодавно змінені / Спершу дешевші / Спершу дорожчі (?sort=, lib/products/sorts).
+  - [x] B2 step 9 (2026-12-17): price-row hints follow the product: a simple one says nothing about variants; with
+    variants the price / old price explain themselves and the top «Артикул» hides (SkuField); HryvniaField
+    keeps admin.width (the price row is one line of four again; gift cards' 50% / 25% rows too).
+  - [x] B2 step 10 (2026-12-17): the form's «Оцінка» / «Відгуків» grey boxes → one line «★ 4,8 · 4 відгуки» linking to
+    the product's reviews (ProductRating, a ui field).
+  - [x] B2 step 11 (2026-12-17, admin-ux pass c: docs/admin-pass/admin-ux-2026-12-17-c.md): toasts «Опубліковано — товар
+    на сайті.» / «Товар сховано з сайту — …»; «Додайте фото / ціну / категорію»; AI description asks before replacing a
+    written one, a readable OUTBOUND_OFF reason; variants «Поставити ціну / залишок» (real buttons), «N у продажу із
+    залишком 0», a hint instead of «0 з 0»; «Ціна» without a second ₴; «Збереження…».
+  - [x] B2 step 12 (2026-12-17): Google tab — grey length hints in Ukrainian (plugin-seo uk overrides + custom.scss),
+    no English article link, «Як це виглядатиме в Google» with the real fallbacks (SeoPreview); the top hint fixed
+    (an empty description takes «Для чого (вступ)», not the description).
+  - [x] B2 step 13 (2026-12-17): up to 1024 px the whole «Статус / Готовність / Сховати» card is on top of the form.
+  - [x] B2 step 14 (2026-12-17, user: «що це за вікно, страшне»): no browser windows in the admin — every
+    window.confirm → our askConfirm (orders, ТТН, theme / page builder, categories menu, AI, assistant, A/B); after
+    «Зберегти варіанти», «Сховати з сайту» and the AI writers the page reloads without «Уйти со страницы?»
+    (ui/useLeaveQuietly); leaving an unsaved variants table asks in our window.
+  - [x] B2 step 15 (2026-12-18): «Основне» = Фото → Ціна → Варіанти → Опис; no «Статус · Востаннє змінено · Створено»
+    line over a product form; phone tabs wrap as pills (all in sight); a hidden product says «Сховано з сайту».
+  - [x] B2 step 16: «Картинка для соцмереж» = tiles of the product's photos (main one by default), «Інша з медіатеки».
+  - [x] B2 step 17: a draft has one publish button (top); a product has one «Історія змін» tab (restore link inside).
+  - [x] B2 step 18 (admin-ux pass d, docs/admin-pass/admin-ux-2026-12-18-d.md): one toast on publish, upload lines go
+    after publishing, the form opens on «Основне», «залишок 0» in «Готовність», AI greyed out with the reason, «−21 %»
+    under the old price, «Адреса сторінки · Змінити», ad title wording, solid sticky bar, 3-line Google preview on phones.
+  - [x] B2 step 19: «Повернути як було» on a product's history rows (price, old price, stock by the change, SKU, name,
+    SEO texts; not for orders' changes or a product with unpublished edits). Rows written before 2026-12-18 have no button.
+  - [x] B2 step 20: phone / tablet — «Бренд / Категорії / Підбірки» right after the price (CategoryPicker/slot portal);
+    photos 4 in a row, the tapped one gets «← Раніше / Пізніше → / Прибрати» under the grid.
+  - [x] B2 step 21: variants — one save model: a live product has no «Зберегти варіанти», a variant edit lights
+    «Опублікувати зміни», one toast «Опубліковано — товар і варіанти на сайті.»; a draft keeps «Зберегти варіанти».
+  - [x] B2 step 22: a section with its category chosen shows one chip «Розділ › Категорія» (× removes both); reviews
+    opened from a product's rating show «Товар: … ×». Admin-ux pass d is closed.
+- [x] B. Medium (~2 weeks, closed 2026-12-19): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
+  чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
+  stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
+  one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule).
+  Done: one save bar (2026-12-19), phone pass of orders (one-row tabs, bulk bar at the bottom, order cards order; 2026-12-18), B1, B3, B2 (steps 1–22), menu «Вигляд сайту» (Конструктор сторінок · Тема ·
+  Шапка й меню · Підвал · Пошук на сайті; 2026-12-18), order «Хронологія» (who / when for stage, payment, ТТН, note;
+  WayForPay, refunds, calls, SMS; 2026-12-18).
+  - [x] Media folders (2026-12-18): «Усі медіа / За папкою», folders made by content staff, a photo moved from
+    the list's «Папка» column; migration applied to the dev DB by its SQL (backup data/payload-shop.before-folders.db).
+  - [x] Saved list filters (2026-12-19): orders filters «Доставка / Оплата / Звідки / Період» (+ CSV) and «Мої
+    вигляди» on the orders and products lists (per person, Payload preferences — no table / migration).
+  - [x] A deleted order takes its «Хронологія» rows along (lib/orders/orderHistory.server forgetOrderHistory, 2026-12-19);
+    a future «стерти дані покупця» job must do the same for kept orders.
+  - [x] Files over 400 lines split (2026-12-19): Orders/checkoutFields → orderSidebar, orderDataTab, orderMoneyFields,
+    fieldKit; OrderPanel → GoodsCard, BuyerCard; endpoints/manage → manageRead (GET manage, label); lib/changeLog.server
+    → lib/catalogHistory.server (what each catalogue collection tracks). No schema change.
+- [x] C. Page builder (closed 2026-12-19, C1–C4 live): click a section in the preview → its fields; real fields in the side panel
+  (slides / cards arrays, photos from Media, links, products, rich text), the preview refreshes only the changed
+  section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions
+  only on «Опублікувати»), width switch 360 / 768 / 1440, grouped block chooser with «+» between sections, section
+  templates and copy between pages, one save model for landings.
+  - [x] C1 (2026-12-19): click a section in the preview → its row opens (links in the frame don't navigate); undo /
+    redo (↶ ↷, Ctrl+Z); «+» between rows.
+  - [x] C2 (2026-12-19): real fields in the side panel — photos from Media, products / categories, slides / cards
+    lists, hints, required marks. Left in «Усі поля»: rich text, conditional fields, filtered pickers (brands).
+  - [x] C3 (2026-12-19): the frame loads light — no chat, popup, spin wheel, ad tags, visit / A/B counting, chat
+    button or remarks tab (utilities/builderFrame); an open slide shows in the preview and holds (no autoplay).
+  - [x] 2026-12-20 one edited section re-renders alone in the preview (server action ThemePreview/renderSection +
+    BuilderSlot): heading typed → shown 3.3 → 1.3 s; order / hide / add / landings still refresh the whole page.
+    Review fixes: a hero slider keeps the open slide after a swap; a quiz + set pair across a feature-off section is
+    seen as a pair; undo / redo moved to useUndoHistory; smoke checks the path by its requests.
+  - [x] C4 (2026-12-19): the block chooser by groups with a search; «Готові секції» — a copy of a section from another
+    page or landing (serves as templates and copying between pages); landings save like pages (a draft in
+    Categories.builderDraft, the preview shows it, «Опублікувати»).
+
+**Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —
+пройти по пунктам, посмотреть функционал, протестировать, докрутить, отключить лишнее»).** One section at a time, together:
+I prepare each section first (screenshots at 1680, what every field does, what is unclear / duplicated / unused, test
+result, proposal: keep / simplify / merge / switch off), the user goes through it, then I rework it. Order:
+- [x] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
+  і як»): which letters go out, from which address, SMTP / a mail service on the client's domain (SPF, DKIM), the
+  managers' list, how they look; explain it simply first, then set it up.
+  Done 2026-12-14: Cloudflare DNS (one SPF = Cloudflare + SendPulse, DKIM sign._domainkey, DMARC p=none), Email Routing
+  shop@bioharmony.com.ua → the owner's Gmail, SendPulse SMTP sender shop@ on the authenticated domain, live SMTP_FROM =
+  «BioHarmony <shop@bioharmony.com.ua>» (was gmail); a test letter landed in the Gmail inbox. Left: the managers' e-mails
+  in «Оформлення й доставка → Менеджерам», look at the «прийнято / відправлено» letters on a real order.
+  2026-12-19: the four order letters looked at (`pnpm email:preview`, phone 390 / 700 px): fine; fixed the buyer's phone
+  breaking mid-number and the bare «http://…» footer. Decided 2026-12-20 (user: «на своє усмотрение»): managers' e-mails stay empty on the demo
+  (Telegram alerts; moved to «є клієнт»); the footer contact e-mail → shop@bioharmony.com.ua and the about-us figure label
+  «поріг безкоштовної доставки» (done on live 2026-12-20 with the user's OK). Default payment stays
+  the card (a prepayment saves two-way shipping on refusals; COD is one click).
+- SMS (user 2026-12-14): the owner is checking the SendPulse package and the sender name «BioHarmony» himself; SMS stay
+  on until then (each order writes «не надіслано» to the SMS log).
+Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
+no technical words, an example / preview where a setting changes the storefront; the Довідка (docs/ADMIN-GUIDE.md) follows.
+
+**Demo on a host (user 2026-12-10: «пока что запускаем как демо и без индексации»; later a friend gives WayForPay access
+and tests real orders in the admin)** — the shop stays a demo: test payments, the «Демо-магазин» notices, orders work for testers.
+- [x] Old note re-checked 2026-12-20 (visual-qa): about-us gap, «Фаворити клієнтів» card, /faqs chat over «+» and the
+  checkout scroll no longer reproduce; short words / prepositions now stick to the next word in section texts, page
+  headers, post excerpts, stats and filter tiles (utilities/tieNumbers). Left: the about-us figure «2 500 ₴» has the label
+  «безкоштовна доставка від» (ends in «від») — content, reword in the admin; the folded footer column on phones hides the
+  current page's link (breadcrumbs and the title already say where you are: left as is).
+- [x] Left from the item above: ✓ 2026-12-20 the goals message leads with what is won («Подарунок ваш · ще 140 ₴ — і
+  доставка 0 ₴», one line in the drawer); ✓ 2026-12-22 phone, scrolled page → cart → /checkout:
+  measured frame by frame, 4 of 4 paint at the top at once (the old-scroll frame is gone).
+  Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles
+  (visual-qa 2026-12-12). 2026-12-13: titles take two lines there (prices on one line); the strip itself stays (moving the
+  carousel down only moves the hole). The red order button vs a terracotta accent was the smoke DB theme; live is green.
+  - [x] Speed first (2026-12-10 – 2026-12-22): Lighthouse phone 90+ (images via the optimizer ✓, inline CSS ✓, warm-up after
+    a deploy ✓, click feedback ✓; client code on demand ✓ (product page JS 248 → 116 KB gz); building on GitHub Actions ✓ 2026-12-11 — compile there,
+    `generate` on the VPS with the real DB (deploy/fetch-build.sh; read-only token /etc/shop/github-token in place 2026-12-13:
+    a whole update now takes ~65 s instead of 10–15 min; on this VPS run update.sh as shop with RESTART=: and restart `shop` as root)).
+    PageSpeed 2026-12-13 home: phone 80 (LCP 4.1 s, SI 6.5 s), the hero photo starved by 6 full-size video posters, 5 story
+    preloads React adds to every eager <img> and a 640 px logo preload; the hero <picture> had no preload at all. Fixed: card
+    posters = lazy resized <img>, hero preloads itself per screen (react-dom preload + media), quality 90 → 75, srcset on
+    review photos / story circles, logo at its real size, 24 px slider dots → home images on a slow phone 595 → 181 KB,
+    LCP 2.9 → 1.9 s. Left: Next's own polyfill module (~2 KB gz), 40 KB render-blocking CSS (inlining doubled pages).
+    Tablets take the desktop hero picture (from 640 px) and the story row is data-floating-avoid — both were done.
+    Lighthouse phone 2026-12-20 (live): home 92 (LCP 2.6 s); product 69 cold → 88 warm (LCP 5.9 → 2.2 s: its first photo
+    at w=750 — the width a 412 px 1.75× phone takes — wasn't warmed; warm.mjs now also asks 96 / 256 / 750 / 1200);
+    /shop 75–79 (LCP 4.2 s simulated). Measured 2026-12-20 (phone, CPU ×4, live): scripts 736 ms on /shop vs 696 ms on a
+    search with no results — the 24 cards cost ~50 ms, so a server-rendered card isn't worth it; the first cards' photos
+    are preloaded and load in ~70 ms. The rest is the shell shared by every page (React 265 ms, module start 160 ms,
+    browser work, many small parts — no single big piece) and the per-request render (~450 ms in the test): the lever
+    left is the catalogue cache (postponed: a route swap remounts the filters).
+    Lighthouse phone 2026-12-22 (live, 3 runs each, after the catalogue cache): home 88–92, category 85–89, product 85–96,
+    /shop 75 / 76 / 88 (server answer ~20 ms; its LCP jumps 2.5–4.9 s). Found and fixed: phones downloaded pictures nobody
+    sees — the cards' hover photo, the desktop menu's promo tiles, the footer logo at 828 px: /shop 28 → 15 pictures,
+    269 → 112 KB; home 222 → 158 KB. That alone left /shop at 74–91: the kept page still held React's streamed order
+    (skeleton, then the catalogue in a hidden block, shown up to 0.3 s after the first paint). lib/settleHtml puts the
+    parts in place when a page is kept: locally 7 of 7 runs 93–96, no jumps (before 81–95). Live after the
+    deploy: /shop 87–93 (5 of 5, was 74–91), category 92–93, home 85–92; no late photo in any run.
+    Taps measured 2026-12-20 (smoke build, phone 412, CPU ×4; INP «good» ≤ 200 ms): checkout typing p50 24 ms, menu
+    56–72, filter tile 88–112, card «+» / stepper 120–130 — fine. Opening the cart drawer ~290 ms and the filter sheet
+    ~300 ms: our components render in ~20–30 ms, the rest is the browser restyling / laying out the page under a Radix
+    modal (its pointer-events lock on body, ~30 ms of it) and painting the panel. Fixed: the scroll lock's body custom
+    property made every element restyle (registered non-inherited in globals.css: closing the cart 104 → 72 ms); the
+    just-added line scrolled before the first frame (now after it: open right after «У кошик» 392 → 328 ms). Left: a
+    lighter own drawer instead of Radix Dialog would take ~100 ms more off opening — not worth the risk now.
+    CartModal 467 → 297 lines: one line, the gift line and the hint moved to Cart/CartLine (same markup, smoke 51/51).
+    QuickView 535 → 342 + useQuickView (loading, choice, add) + quickViewKit (pure); new smoke quickview.spec (52/52).
+    MobileMenuPanel 473 → 294 + Header/MenuParts (row picture, cabinet card, help); menu HTML byte-equal (smoke 52/52).
+    CartSets 445 → 207 + Cart/CartSetCard (set card, partial-set hint); bundle smoke checks the card (52/52).
+    CatalogView 467 → 386 + lib/catalog/cards.server (the cards' query) + faqText.server; 20 catalogue pages byte-equal.
+    CheckoutPage 477 → 367 + checkout/ContactStep (step 1); smoke tests written first on the old code: the POST body and «empty form not sent» (54/54).
+    filters/ProductFilters 412 → 251 + filters/QuickChips (the one-tap row and useQuickChips); 18 catalogue / search pages byte-equal (54/54).
+    compare/CompareTable 410 → 244 + CompareParts (empty state, switch, column head, pinned row); new smoke compare.spec written on the old code, table DOM byte-equal on desktop + phone (56/56).
+    bundles/BundleBuilder 406 → 305 + BuilderParts (phone bar, quick look); builder DOM byte-equal (empty, 2 picked, look; phone + desktop), smoke 56/56.
+    products/[slug]/page 544 → 372 + lib/products/page.server (product by slug, «Схожі», «Купують разом»); 9 product pages byte-equal (56/56). The product is read once per request (React cache; was twice: metadata + page).
+    search/page 503 → 358 + lib/search/results.server (matches, filters' data, the page of cards); 10 search pages byte-equal (56/56).
+    blocks/ShortVideos client 705 → 362 + Viewer (the <dialog>) + kit (shapes, constants); home «Відео» row + viewer DOM byte-equal (56/56).
+    InfoVisual 718 → index 76 + ShopVisuals (delivery, payment, chat) + MakerVisuals (partner, factory, quality, sprout) + DataVisuals (range, brands) + kit; 6 info pages byte-equal (56/56).
+    Chat/ChatWindow 553 → 369 + useChat (state, polling, start / send / rate); new smoke chat.spec written on the old code, chat DOM byte-equal (form, errors, thread; desktop + phone), 58/58.
+    subscription/SubscriptionManage 605 → 324 + SubscriptionParts (next delivery, cancel flow; state stays in the page); subscription smoke extended on the old code (pause → resume → cancel with a reason), moved JSX identical, 58/58.
+    quiz/QuizClient 493 → 261 + QuizResult (answer chips, result, e-mail offer); quiz DOM (start, question, result; desktop + phone) identical; page-builder smoke counts home blocks once they stop streaming in (was flaky 11 vs 12), 58/58.
+    blocks/Stories/StoriesClient 469 → 174 + Viewer (full-screen story, product chips); stories row + open viewer + next story DOM identical (desktop + phone), 58/58.
+    blocks/HeroSlider/Component.client 465 → 330 + Parts (SlidePicture, the «slide» track, controls); hero DOM (first paint, next, dot 1; desktop + phone) identical, moved JSX identical, 58/58.
+    SearchPanel/PanelBody 453 → 206 + Parts (groups, highlight, product rows, chips, skeletons, category photos, «all results»); panel DOM (empty, query, typo, sentence, not found; desktop + phone) identical, 58/58.
+    lib/chat.server 690 → 420 + chat/managers.server (managers' chats, admin answers, status, Telegram replies, /kb) + chat/kit (TgRef, MAX_TEXT, tgKeys, cleanText); re-exported, importers unchanged; every moved chunk identical to the old code, int 203/203, smoke 58/58.
+    lib/discounts/server 612 → 313 + lines.server (cart lines from the DB, subscription percents) + codeCheck.server (liveError, eligible) + toEngine.server; re-exported, importers unchanged. Before the change: scripts/discounts-golden.ts (87 carts: codes, strict buyers, sets, subscriptions, include) and tests/int/discountLive; golden JSON identical old vs new, int 207/207, smoke 58/58.
+    lib/discounts/adminEndpoints 449 → 320 + adminStats.server («Результати»: uses, revenue, cost, average order, first orders); discounts-golden now also calls the read-only admin endpoints as an admin (stats 90 / 3650 days, warnings, codes, CSV, preview), identical old vs new, smoke 58/58.
+    lib/seo/generate.server 547 → 260 + seo/templates (title / description candidates, the pick, facts for the AI); tests/int/seoGenerate (seeded random, 6 kinds × 5 clicks, snapshot written on the old code) identical, int 213/213, smoke 58/58.
+    lib/migration/read.server 552 → 201 + source (shapes, cell helpers) + readYml.server + readTable.server; migration test got whole-catalogue snapshots (WooCommerce, Prom, Horoshop, YML) on the old code, identical; moved code verbatim, int 213/213, smoke 58/58.
+    lib/migration/import.server 490 → 340 + existing.server (what the shop has by importKey / SKU / title, category nodes, free slugs, redirects). Before: scripts/migration-golden.ts (a YML + a Prom table planned, imported, imported again on two identical DB copies; products, variants, categories, redirects) — identical old vs new, int 213/213, smoke 58/58.
+    lib/feeds.server 488 → 301 + feeds/writers (Google / Meta RSS, YML for Rozetka and Prom, Hotline); all 5 feeds byte-identical old vs new (fresh DB copy each), smoke 58/58.
+    lib/suppliers/sync.server 483 → 175 + plan.server (matching, prices, held jumps, missing, new drafts) + kit (types, normalising, retailPrice); supplier test got whole-plan snapshots on the old code (incl. markup «.99», name match, variants, new drafts, no-price rows), identical, int 214/214, smoke 58/58.
+    lib/reviewAsk.server 425 → 310 + reviewPage.server (signed link, «Отримане» hook, the order behind a link, the page data); re-exported; scripts/review-ask-check.ts 16/16 on the old and the new code, int 214/214, smoke 58/58.
+    collections/Discounts.ts 674 → Discounts/ index 191 + template (templateOf, is, checkFilled, followTemplate) + fields (the «Знижка» tab); generated types and DB schema identical, moved code verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    collections/Products/index 655 → 391 + mainTab (the «Основне» tab: photos, price row, tidy / priceRow, inventoryBase, variants, description); types and schema identical, moved code verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/Analytics 579 → 391 + Parts (funnel, channels, insight cards, «Повернення покупців»); moved JSX verbatim, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/VariantsEditor 540 → 386 + Parts (options chips, «Для всіх» row, combinations table); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/Assistant/Board 509 → 225 + Knowledge (the knowledge base and the entry editor) + kit (types, Kyiv time, chat links); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/CategoryTree/TreeClient 494 → 378 + Parts (row thumbnail, count, menu badge, site link, «Бренди» and «Добірки» tabs); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/Recovery/RecoveryActions 411 → 99 + ContactDialog (the «Подзвонити» window: QR, messengers, message, call outcome, earlier calls); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    admin/SupplierSync 409 → 337 + Parts (plan / last-run shapes, formats, price and stock cells); admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+    payload.config 522 → 420 + jobTasks (the nightly jobs); generated types and DB schema identical, admin DOM identical to the old build (smoke admin, every tab), int 214/214, smoke 58/58.
+  - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
+    products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
+    /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
+    photos (choice.ua has only 500 px images and 445 px packshots) → new slides for desktop + phone.
+  - [x] Flaky smoke pagebuilder.admin.spec (1 of 3 runs, 2026-12-13; fixed: lib/revalidate third pass 3 s after the save — a
+    re-render started before the save stored the old page; 4/4 runs, 27–31 s instead of 42–58): after the SECOND «Опублікувати» the buyer home
+    stays at the hidden state for 30 s+ (expected 12 sections, got 11). Buyers would see it after the page's own
+    revalidate (≤ 2 min). Check the publish → revalidatePath / after() order against a background regeneration started
+    by the reload loop before the publish.
+- [x] SendPulse SMTP «click tracking» is OFF (the user switched it off 2026-12-22 and says letters arrive; the links in a new
+  letter were not looked at by us). It used to rewrite links in our transactional letters to
+  http://devtest.sendpulse.net/... (password reset, order, review, reorder links blocked by browsers). Our own letters'
+  links carry utm and «Аналітика → Повернення покупців» counts what they bring back. Campaign stats (sent / opened /
+  clicked per newsletter) in our admin through the SendPulse API — idea (user 2026-12-10), when SENDPULSE keys are on the server.
+
+**Weak spots and promised features, closed part:** the weak spots and promised features below, by value for a small UA shop.
+   - [x] 2026-12-06: «Нове замовлення» in the admin for phone / Instagram / Viber / Telegram buyers: product search,
+     a known phone fills the name and the last delivery, the carrier's directory, the server's sums with the shop's
+     discounts, «already agreed» → «Підтверджене», the order page link to send (card payment).
+   - [x] 2026-12-07: «Змінити товари» on an order after the call (add / remove / quantity; stock by the difference,
+     the order's promo code kept, sums and bonus recounted, the buyer told in Telegram) — until paid / ТТН / receipt
+     (lib/checkout/editOrder.server, OrderPanel/EditDialog, manage actions editPlan / edit; smoke step).
+   - [x] 2026-12-06: «Історія змін» — a product's / category's «Історія» tab: who changed what on the shop, in words
+     («Ціна: 398 ₴ → 358 ₴», «Залишок 12 → 11 — Замовлення №1014»), staff vs orders / supplier / imports, draft autosaves
+     skipped (collections/ChangeLog, lib/changeLog.server, a year kept); products keep 20 versions instead of 100;
+     pages (blocks count / order), posts and discounts (percent, sums, dates; not timesUsed) have the tab too;
+     the stock typed in the admin is a change to what was loaded (a sale isn't undone); cart recommendations in one
+     place; quiz steps with chips; the newsletter moved into the footer; block chooser previews.
+   - [x] 2026-12-05: stock changes in one queue (lib/stock.server: checkout, cancel and refund can't overwrite each
+     other) + Telegram «Товар закінчується» at ≤ 5 pcs (switch in Сповіщення; migration low_stock_alert);
+     «Оформлення замовлення» as tabs (Доставка й оплата · Знижки й бонуси · Вітрина · Сповіщення · Фіскальні чеки);
+     every staff member connects their own Telegram in «Мій профіль»; the product page's delivery line counts the
+     cart («Ще N ₴ до безкоштовної доставки»); /feeds/hotline.xml (firmId from HOTLINE_FIRM_ID once registered).
+   - [x] Categories and brands in the admin (2026-12-05; the user found the flat table confusing): «Категорії й
+     бренди» is a tree page /admin/catalog (components/admin/CategoryTree, lib/categories/tree.server) — tabs Каталог
+     (sections → categories, drag or ↑↓ to reorder, product counts, «У меню / Немає в меню»), Бренди (logo tiles),
+     Добірки (where each is used); «Упорядкувати меню як у дереві» rebuilds the header dropdowns. The category form
+     shows «Розділ» only for a category and offers only sections; «Підбірка» renamed «Добірка (не в меню)».
+     The table stays («Таблицею»: CSV import / export).
+   - [x] Header menu from the tree (2026-12-05): a section's menu item takes its dropdown from the tree
+     (lib/menuFromTree.server; «Підпункти з дерева», empty = on, migration header_menu_from_tree), its own links
+     after; a category change drops the menu cache. Header / Footer array rows titled (RowTitle) and collapsed.
+**Agreed with the user 2026-12-07** (the user: XML feeds not for the release now; Google Merchant through its API
+   «как в Shopify»):
+   - [x] «Додатки» (2026-12-07): the developer offers apps per client (client.config), the owner switches them in
+     «Налаштування → Додатки» (Wix-like; global shop-apps). Feeds default off; the code stays.
+   - [x] Google Merchant via the Merchant API (2026-12-07, code done; a live test waits for the user's service account
+     key): app «merchant», global google-merchant + components/admin/MerchantPanel, lib/merchant (api.server: JWT
+     token, products_v1 productInputs insert / delete, datasources_v1; sync.server: offers from loadFeed, push ~10 s
+     after a product / variant change, nightly job merchantSync 05:30, statuses with Google's reasons). Docs say a
+     service account only works for its OWN Merchant Center, so one small Google Cloud project per shop (docs/
+     google-merchant.md, `pnpm merchant:register` once). One login for many shops = an OAuth app with Google's
+     verification — only if ever needed.
+   - [x] More apps in «Додатки» (2026-12-07): «Відгуки покупців» (reviews off = the rating reads empty everywhere via
+     field hooks on products.ratingAvg / ratingCount, a save keeps the stored value; ProductReviews, the reviews
+     wall and bento review tile, POST /next/reviews, the menu link and badge off) and «Незавершені оформлення»
+     (draft autosave, «Передзвоніть мені», /next/checkout/draft|callback|resume 404, /admin/recovery says it's off,
+     recoveryCount 0). «Вбудовані можливості» on the same page: bonuses, gift cards, «Більше — вигідніше»,
+     installments info, SMS — their switch IS their own CheckoutSettings `enabled` (features/catalog SETTING_APPS,
+     lib/settingApps.server), so there is one switch, not two. «Збери набір» (2026-12-08): bundleDefs / bundleGift
+     return nothing while it is off, so the /bundle pages 404 and neither the cart nor the order counts a set; the
+     teaser block, the admin link and the global hide. Features got `paths`: header and footer links to an app that
+     is off are left out (lib/features pathOn; /quiz too).
+   - [x] **«Реклама й конверсії»** (2026-12-08, the user's idea: sell it as «магазин, який не губить продажі через
+     блокувальники й iOS»): app «ads», global ad-tracking — GA4, Google Ads (Enhanced Conversions), Meta pixel, an
+     optional server GTM; the purchase also goes from the server (GA4 Measurement Protocol, Meta Conversions API,
+     deduplicated by the order number), only with the cookie choice; docs/ads-tracking.md. Live test with a client's
+     accounts («є клієнт»). TikTok: 2026-12-22. Later if asked: Google Ads offline upload via the Ads API.
+     AI features asked together (semantic search, SEO / descriptions in the admin) were already there: lib/ai/search,
+     the SEO generator, AiWriters — show them in the sales pitch.
+   - [x] **Developer level** (done 2026-12-08: role developer «Розробник» = content + jobs setup / develop; «Додатки» shows
+     him every app with «Запропоновано»; shop-apps `offered` overrides client.config; ads, Merchant, the move are
+     `setup` (owner + developer); smoke roles.spec checks he reads no orders / buyers / subscribers / analytics.
+     No global refactor was needed: the registry + client.config + owner's choice already split core and apps. Hub
+     still later.) (user 2026-12-08: «я супер юзер: включаю клієнту віджети, але не бачу його замовлень»):
+     role «Розробник» in every shop (apps, integrations, logs, version — no orders, buyers, money, analytics); the
+     offered apps move from client.config.ts (needs a rebuild) to the database, edited by the developer in the client's
+     admin; client.config stays as the default for a new shop. Later, with several clients: one hub of the
+     developer's, each shop pulls its offered apps by a signed key.
+   - [x] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі»; done
+     2026-12-08): /admin/theme = components/admin/ThemeEditor — presets, accent + 10 colour roles, heading / text /
+     accent-word fonts (14 faces with Cyrillic), radius, grain, logo and favicon, contrast warnings, and the storefront
+     live in a frame (components/ThemePreview gets the unsaved CSS by postMessage; desktop / phone, 4 pages).
+     Then (2026-12-08): button shape (--btn-radius on the 37 storefront buttons + ui/button; chips and inputs keep
+     their own), header «логотип по центру» and product cards «у рамці» / «текст по центру» — html data-header /
+     data-card (lib/theme themeAttrs), CSS at the end of globals.css, previewed live. Then the product page (photos
+     right / two even columns: data-product) and a dark footer (data-footer: local colour variables on .site-footer).
+
 ## Archived 2026-12-22
 
 **Claude Code process (user 2026-12-15: «бест практики… як правильно налаштувати процес», docs/claude-process.md).**

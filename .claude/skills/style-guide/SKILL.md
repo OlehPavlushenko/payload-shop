@@ -50,6 +50,7 @@ Use theme variables, never hex (the theme editor and presets change them; lib/th
 | Lines | `border-border` | 1 px |
 | Discounts, gifts, sale | `--sale` / `text-sale`, tint `bg-sale/10` | money off, «Подарунок», errors |
 | Drawings | `--brand` / `--brand-ink` | InfoVisual, icons in drawings |
+| Accent text on a tinted background | `--brand-ink` | not `--primary`: too little contrast (`pnpm test:smoke a11y`) |
 | Dark panels | `--ink`, light `--cream` | hero bands, chips over photos |
 | Corners | cards `rounded-(--radius)` / `rounded-2xl`, buttons `rounded-(--btn-radius)`, pills `rounded-full` | |
 
