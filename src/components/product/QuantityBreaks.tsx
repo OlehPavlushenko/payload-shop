@@ -95,14 +95,16 @@ export function CourseRow({
               {chip}
             </span>
           )}
-          {/* In the line, not on the row's edge: there it covered the title */}
+        </span>
+        {/* The badge sits in the second line: beside the title and the chip it wrapped into a third one (narrow column) */}
+        <span className="flex items-center gap-x-1.5 text-xs text-muted-foreground tabular-nums">
+          <span>{sub}</span>
           {badge && (
-            <span className="rounded-full bg-primary px-1.5 text-[11px] leading-4.5 font-semibold whitespace-nowrap text-primary-foreground">
+            <span className="rounded-full bg-primary px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-primary-foreground">
               {badge}
             </span>
           )}
         </span>
-        <span className="text-xs text-muted-foreground tabular-nums">{sub}</span>
       </span>
       <span className="flex shrink-0 flex-col items-end tabular-nums">
         <span className="text-sm font-semibold whitespace-nowrap text-heading">

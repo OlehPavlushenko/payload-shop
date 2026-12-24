@@ -70,7 +70,7 @@ export default function Error({
           .
         </p>
         {error.digest && (
-          <p className="mt-8 text-xs text-muted-foreground/70">Код помилки: {error.digest}</p>
+          <p className="mt-8 text-xs text-muted-foreground">Код помилки: {error.digest}</p>
         )}
       </div>
     </section>

@@ -12,7 +12,12 @@ export const TrustBarBlock: React.FC<Props> = ({ items }) => {
   if (!items?.length) return null
   return (
     <section className="border-y bg-background">
-      <ul className="container flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] overflow-x-auto scrollbar-none lg:grid lg:grid-cols-4 lg:overflow-visible">
+      {/* Focusable, so the phone strip scrolls from a keyboard too */}
+      <ul
+        aria-label="Переваги магазину"
+        className="container flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] overflow-x-auto scrollbar-none lg:grid lg:grid-cols-4 lg:overflow-visible focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        tabIndex={0}
+      >
         {items.map((item) => (
           <li
             className="flex w-max shrink-0 snap-start items-center gap-3 py-3.5 pr-6 lg:w-auto lg:border-l lg:px-6 lg:py-5 lg:first:border-l-0 lg:first:pl-0"

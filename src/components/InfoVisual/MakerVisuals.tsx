@@ -40,7 +40,7 @@ export function Partner({ title }: { title?: string | null }) {
       {/* The certificate */}
       <div className="absolute top-[4%] left-1/2 w-[64%] -translate-x-1/2 -rotate-2 rounded-[0.8em] bg-[#fbf9f3] p-[0.6em] shadow-[0_1.8em_3.4em_-1.4em_rgb(31_51_32/0.45)]">
         <div className="relative rounded-[0.5em] border-[0.12em] border-double border-[#c9a24a]/70 px-[1.4em] pt-[1.3em] pb-[1.5em] text-center">
-          <p className="text-[0.65em] font-semibold tracking-[0.28em] text-[#9a7a2e] uppercase">
+          <p className="text-[0.65em] font-semibold tracking-[0.28em] text-[#7d6122] uppercase">
             Сертифікат
           </p>
           <p className="mt-[0.5em] font-heading text-[1.35em] leading-[1.15] font-bold tracking-[-0.02em]">
@@ -91,7 +91,7 @@ export function Partner({ title }: { title?: string | null }) {
         ))}
       </div>
 
-      <span className={cn(chip, 'absolute top-[11%] left-[1%] text-[0.85em]')}>
+      <span className={cn(chip, 'absolute top-[4%] left-[1%] text-[0.85em]')}>
         <BadgeCheck className="size-[1.15em] text-primary" /> Без посередників
       </span>
     </>

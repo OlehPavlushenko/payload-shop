@@ -106,7 +106,7 @@ export function PurchaseOptions({
           <Repeat aria-hidden className="size-4 shrink-0" />
           Підписка
           {percent > 0 && (
-            <span className="rounded-full bg-sale/10 px-1.5 text-xs leading-5 font-semibold text-sale tabular-nums">
+            <span className="rounded-full bg-sale px-1.5 text-xs leading-5 font-semibold text-white tabular-nums">
               −{percent}%
             </span>
           )}

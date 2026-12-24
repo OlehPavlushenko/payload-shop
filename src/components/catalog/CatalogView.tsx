@@ -236,8 +236,11 @@ export async function CatalogView({
         id="catalog"
       >
         <div className="container">
-          {marker?.heading && (
+          {marker?.heading ? (
             <SectionIntro className="mb-8 md:mb-10" heading={marker.heading} text={marker.text} />
+          ) : (
+            // The cards are h3: without this a screen reader jumps from h1 straight to them
+            <h2 className="sr-only">Товари</h2>
           )}
           {scope.products.length > 0 ? (
             <PhoneBatchProvider later={phoneLater} page={page}>

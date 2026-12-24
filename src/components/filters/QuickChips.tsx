@@ -128,8 +128,8 @@ export function QuickChips({ className }: { className?: string }) {
       ref={row}
       aria-label="Швидкі фільтри"
       className={cn(
-        // Phones scroll the row sideways; desktops wrap it (a mouse can't swipe)
-        '-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none lg:flex-wrap lg:overflow-visible',
+        // Phones scroll the row sideways, out to the screen edge; desktops wrap it (a mouse can't swipe)
+        '-mx-[clamp(1rem,4vw,3rem)] mb-4 flex gap-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-1 scrollbar-none lg:-mx-1 lg:flex-wrap lg:overflow-visible lg:px-1',
         className,
       )}
     >

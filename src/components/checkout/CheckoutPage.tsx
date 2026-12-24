@@ -272,7 +272,11 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     return <EmptyCart />
   }
   if (!sending && !items.length && (isLoading || cart === undefined)) {
-    return <div className="min-h-svh" />
+    return (
+      <div className="min-h-svh">
+        <h1 className="sr-only">Оформлення замовлення</h1>
+      </div>
+    )
   }
 
   return (

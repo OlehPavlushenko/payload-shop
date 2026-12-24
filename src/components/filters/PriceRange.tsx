@@ -92,7 +92,7 @@ export function PriceRange({
         <input
           aria-label={which === 'lo' ? 'Ціна від, гривень' : 'Ціна до, гривень'}
           autoComplete="off"
-          className="h-10 w-full rounded-lg border border-input bg-background pr-7 pl-9 text-sm text-heading tabular-nums placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+          className="h-10 w-full rounded-lg border border-input bg-background pr-7 pl-9 text-sm text-heading tabular-nums placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           inputMode="numeric"
           onBlur={() => commit()}
           onChange={(e) => (which === 'lo' ? setLo : setHi)(digits(e.target.value))}
@@ -167,7 +167,8 @@ export function PriceRange({
           })}
         </div>
       )}
-      <div className="price-range relative h-5">
+      {/* 24 px to grab in the place of 20: the negative margin keeps the column where it was */}
+      <div className="price-range relative -my-0.5 h-6">
         <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-border" />
         <div
           className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-primary"

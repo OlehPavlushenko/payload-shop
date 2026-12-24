@@ -112,7 +112,7 @@ export function FilterButton() {
     <Sheet onOpenChange={onOpenChange} open={open}>
       <button
         className={cn(
-          'inline-flex h-10 items-center gap-2 rounded-(--btn-radius) border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
+          'inline-flex h-10 items-center gap-2 rounded-lg border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
           n > 0 && 'border-primary',
         )}
         onClick={() => onOpenChange(true)}
@@ -132,7 +132,7 @@ export function FilterButton() {
       {/* A fixed height: groups that stop mattering after a tap hide, and a shrinking sheet slid the list under the finger */}
       <SheetContent className="h-[88dvh] gap-0 rounded-t-2xl p-0" data-filter-ui="" side="bottom">
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border" aria-hidden />
-        <div className="flex items-center gap-2 border-b px-5 pt-2 pb-3 pr-12">
+        <div className="flex items-center gap-2 border-b px-5 pt-0.5 pb-4.5 pr-12">
           <SheetTitle className="text-base font-semibold text-heading">Фільтри</SheetTitle>
           <SheetDescription className="sr-only">
             Оберіть властивості товарів, щоб звузити список.

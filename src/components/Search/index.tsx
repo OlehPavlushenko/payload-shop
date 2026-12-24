@@ -227,7 +227,7 @@ function DropdownSearch({
         }
       }}
     >
-      <form role="search" action="/search" onSubmit={submit}>
+      <form role="search" aria-label="Пошук товарів" action="/search" onSubmit={submit}>
         <SearchIcon
           aria-hidden
           className="pointer-events-none absolute top-5.5 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -338,6 +338,7 @@ function SheetSearch({
         <div className="px-4 pt-3 pb-8">
           <form
             role="search"
+            aria-label="Пошук товарів"
             action="/search"
             className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background px-4 pt-0 pb-3"
             onSubmit={submit}

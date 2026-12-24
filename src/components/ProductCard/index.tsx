@@ -131,7 +131,8 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
           </>
         )}
         <Link
-          aria-label={product.title}
+          // The badges are drawn inside the link, so its name says them too
+          aria-label={[product.title, status?.label, promo?.short].filter(Boolean).join(', ')}
           className={cn(
             'relative block aspect-square overflow-hidden rounded-lg bg-muted',
             feature && 'sm:aspect-16/10 md:aspect-auto md:min-h-80 md:flex-1',
@@ -310,7 +311,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
           >
             <Star aria-hidden className="size-3 fill-amber-400 text-amber-400" />
             {product.ratingAvg.toLocaleString('uk-UA', { maximumFractionDigits: 1 })}
-            <span className="text-muted-foreground/70">({product.ratingCount})</span>
+            <span className="text-muted-foreground">({product.ratingCount})</span>
           </p>
         )}
         {swatches.length > 1 && (

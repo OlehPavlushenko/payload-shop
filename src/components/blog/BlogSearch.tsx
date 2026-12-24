@@ -77,7 +77,13 @@ export function BlogSearch({ initial = '', posts }: { initial?: string; posts: S
       }}
       ref={boxRef}
     >
-      <form action="/blog" className="flex gap-2" onSubmit={submit} role="search">
+      <form
+        aria-label="Пошук статей"
+        action="/blog"
+        className="flex gap-2"
+        onSubmit={submit}
+        role="search"
+      >
         <label className="sr-only" htmlFor={`${id}-q`}>
           Пошук статей
         </label>

@@ -23,7 +23,8 @@ export function Marquee({ items }: Props) {
   ))
 
   return (
-    <div
+    <section
+      aria-label="Коротко про магазин"
       data-section="marquee"
       className="marquee overflow-hidden border-b bg-muted text-sm text-heading"
     >
@@ -33,6 +34,6 @@ export function Marquee({ items }: Props) {
           {phrases}
         </ul>
       </div>
-    </div>
+    </section>
   )
 }
