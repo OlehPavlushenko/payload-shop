@@ -664,7 +664,8 @@
 - Speed (2026-12-10): plain <img> of our media go through `sizedImage(src, w)` (the optimizer, AVIF / WebP); parts that
   show later (popup, wheel, chat, admin bar, live preview) are next/dynamic client chunks loaded on idle / for staff /
   in a frame (utilities/useIdle). Server-side next/dynamic does NOT split client code with Turbopack (tried on
-  RenderBlocks). After a deploy scripts/warm.mjs renders the pages and encodes the pictures (~2 min). Lighthouse on this
+  RenderBlocks). After a deploy scripts/warm.mjs renders the pages and encodes the pictures (~2 min). src/instrumentation.ts (2026-12-24) makes Next read its
+  picture cache right after a start: before, the first visitor waited 7 s for every picture (check: restart, first /_next/image answers in ms). Lighthouse on this
   PC drifts ±15 points with the machine's load (benchmarkIndex) — compare runs with a similar index, or PageSpeed.
   experimental.inlineCss stays OFF (it doubled the CSS inside every page: <style> + RSC data; next.config). «₴» is only
   in the latin-ext files of Inter / Archivo (Archivo has no glyph at all): a 1.4 KB Inter cut public/fonts/hryvnia-inter.woff2
