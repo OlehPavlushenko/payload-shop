@@ -106,6 +106,7 @@ async function Results({
       <>
         {smart && <SmartNote note={smart.note} />}
         <Suspense fallback={null}>
+          <h2 className="sr-only">Товари</h2>
           <CatalogResults
             filters={filterData}
             footer={

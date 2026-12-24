@@ -47,6 +47,7 @@ export function RecRow({ product }: { product: ReturnType<typeof useRecommended>
   return (
     <li className="flex items-center gap-3 rounded-[10px] px-2 py-1.5 transition-colors hover:bg-muted/60">
       <Link
+        aria-hidden
         className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary"
         href={href}
         tabIndex={-1}

@@ -50,6 +50,7 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
           {items.map((it, i) => (
             <li className="flex items-center gap-3 p-3 md:gap-4 md:p-4" key={it.id}>
               <Link
+                aria-hidden
                 className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary md:size-16"
                 href={`/products/${it.slug}`}
                 tabIndex={-1}

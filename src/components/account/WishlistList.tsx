@@ -89,7 +89,7 @@ export function WishlistList() {
         <span className="grid size-16 place-items-center rounded-full bg-secondary text-primary">
           <Heart aria-hidden className="size-7" strokeWidth={1.6} />
         </span>
-        <h3 className="mt-2 text-lg font-semibold text-heading">В обраному поки порожньо</h3>
+        <h2 className="mt-2 text-lg font-semibold text-heading">В обраному поки порожньо</h2>
         <p className="max-w-sm text-sm text-muted-foreground">
           Натисніть сердечко на товарі — і він зʼявиться тут, щоб повернутися до нього пізніше.
         </p>

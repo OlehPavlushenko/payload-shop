@@ -140,6 +140,8 @@ export const FaqBlock = async ({
           )}
         </div>
 
+        {/* A page that is only questions: a heading between its h1 and the questions (h3) */}
+        {!heading && <h2 className="sr-only">Питання й відповіді</h2>}
         <Accordion
           className="border-t"
           collapsible

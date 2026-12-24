@@ -19,6 +19,7 @@ type Props = { data: SerializedEditorState; headings: TocHeading[]; id: string; 
 
 export function ArticleContent({ data, headings, id, className }: Props) {
   let next = 0
+  const open: number[] = []
   const converters: JSXConvertersFunction<
     DefaultNodeTypes | SerializedBlockNode<ArticleProductsFields>
   > = ({ defaultConverters }) => ({
@@ -58,9 +59,13 @@ export function ArticleContent({ data, headings, id, className }: Props) {
     heading: ({ node, nodesToJSX }) => {
       const children = nodesToJSX({ nodes: node.children })
       const Tag = (['h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tag) ? node.tag : 'h2') as 'h2'
+      // An author picks a tag by its size: a jump (h1 → h3) is said as the next level, the look stays
+      const own = Number(Tag[1])
+      while (open.length && open[open.length - 1] >= own) open.pop()
+      const spoken = open.push(own) + 1
       const anchor = node.tag === 'h2' || node.tag === 'h3' ? headings[next++]?.id : undefined
       return (
-        <Tag className="scroll-mt-36" id={anchor}>
+        <Tag aria-level={spoken === own ? undefined : spoken} className="scroll-mt-36" id={anchor}>
           {children}
         </Tag>
       )

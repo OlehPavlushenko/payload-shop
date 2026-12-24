@@ -67,7 +67,7 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
       style={lift ? { transform: `translateY(-${Math.max(0, lift - 16 + 12)}px)` } : undefined}
     >
       <button
-        aria-label={prize ? `Ваш приз ${prize.label}: показати код` : 'Крутнути колесо фортуни'}
+        aria-label={prize ? `Ваш код ${prize.label}: показати` : 'Крутнути колесо фортуни'}
         className={cn(
           'pointer-events-auto relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_rgb(188_71_73/0.65)] transition-[padding,filter] hover:brightness-110',
           prize
@@ -88,14 +88,16 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
           </span>
         )}
         {badge && !prize && (
-          <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-(--ink) text-[11px] font-bold ring-2 ring-white">
-            1
-          </span>
+          // Drawn, not text: a screen reader hears the button's name only
+          <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-(--ink) text-[11px] font-bold ring-2 ring-white before:content-['1']" />
         )}
       </button>
       {/* What it is, on hover / focus (desktop) */}
       {!prize && (
-        <span className="pointer-events-none ml-2 hidden -translate-x-1 rounded-full bg-(--ink) px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-[opacity,translate] duration-200 group-focus-within/l:translate-x-0 group-focus-within/l:opacity-100 group-hover/l:translate-x-0 group-hover/l:opacity-100 [@media(hover:hover)]:block">
+        <span
+          aria-hidden
+          className="pointer-events-none ml-2 hidden -translate-x-1 rounded-full bg-(--ink) px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-[opacity,translate] duration-200 group-focus-within/l:translate-x-0 group-focus-within/l:opacity-100 group-hover/l:translate-x-0 group-hover/l:opacity-100 [@media(hover:hover)]:block"
+        >
           Крутнути колесо
         </span>
       )}

@@ -79,7 +79,7 @@ export function RecentlyViewed({ productID }: { productID: number }) {
 
   return (
     <section aria-labelledby="recent-title" className="container pb-12 md:pb-16">
-      <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }}>
+      <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }} role="group">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="text-2xl md:text-3xl" id="recent-title">
             Ви переглядали

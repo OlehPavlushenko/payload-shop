@@ -49,7 +49,7 @@ export function ReviewTile({ review }: { review: WallReview }) {
       >
         {review.text}
       </blockquote>
-      <div className="mt-auto flex items-center gap-3">
+      <div className="mt-auto flex items-center gap-2 lg:gap-3">
         {review.photo && (
           // eslint-disable-next-line @next/next/no-img-element -- buyers' photos come from the protected review-photos route
           <img
@@ -59,11 +59,12 @@ export function ReviewTile({ review }: { review: WallReview }) {
             src={sizedImage(review.photo.url, 96)}
           />
         )}
-        <div className="grid min-w-0 gap-0.5">
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-0.5">
           <p className="truncate text-sm font-semibold text-heading">{review.name}</p>
           {review.verified && (
-            <p className="inline-flex items-center gap-1 text-xs text-primary">
-              <BadgeCheck aria-hidden className="size-3.5 shrink-0" />
+            // Small and tight below lg: the narrow tile (126 px inside at 360) holds the whole phrase
+            <p className="flex min-w-0 items-center gap-0.5 text-[11px] leading-4 tracking-tight text-(--brand-ink) lg:gap-1 lg:text-xs lg:tracking-normal">
+              <BadgeCheck aria-hidden className="size-3 shrink-0 lg:size-3.5" />
               <span className="truncate">Перевірена покупка</span>
             </p>
           )}

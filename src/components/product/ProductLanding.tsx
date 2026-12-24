@@ -185,7 +185,7 @@ export function ProductLanding({ product }: { product: Product }) {
       <div className="mx-auto grid max-w-280 gap-[clamp(2rem,4vw,3.5rem)]">
         <header className="grid max-w-195 justify-items-start gap-3.5 md:mx-auto md:justify-items-center md:text-center">
           {l?.subtitle && (
-            <p className="rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-balance text-center text-primary uppercase">
+            <p className="rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-balance text-center text-(--brand-ink) uppercase">
               {l.subtitle}
             </p>
           )}

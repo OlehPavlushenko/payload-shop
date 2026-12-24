@@ -793,3 +793,7 @@
 - **Offer and privacy policy from templates** (2026-12-22): docs/legal/*.md + the seller's details in data/legal.json →
   scripts/legal-pages.ts saves drafts of /terms-and-conditions and /privacy-policy, the owner publishes. The law they follow and
   what to re-check: docs/legal/README.md. A new outside service or storage time → update privacy-policy.md.
+- **Accessibility check** (2026-12-24): axe-core (the checker behind the score in Google PageSpeed) on 25 pages, the cabinet, the
+  checkout with goods and the open windows, phone and desktop; a new finding makes the tests red. Accent text on a tinted
+  background = `--brand-ink`, not `--primary`; a photo link beside a text link = `tabIndex={-1}` + `aria-hidden`.
+  Check: `pnpm test:smoke a11y`.

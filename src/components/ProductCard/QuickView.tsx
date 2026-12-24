@@ -75,8 +75,12 @@ export function QuickView({
         onClickCapture={closeOnLink(onClose)}
       >
         <div className="min-w-0">
+          {/* Focusable: the arrow keys turn the photos */}
           <div
             ref={track}
+            aria-label="Фото товару"
+            role="group"
+            tabIndex={0}
             className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-lg bg-secondary scrollbar-none"
             onScroll={(e) =>
               setSlide(

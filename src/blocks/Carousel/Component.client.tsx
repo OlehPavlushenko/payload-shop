@@ -17,6 +17,7 @@ export const CarouselClient: React.FC<{ products: Product[] }> = async ({ produc
 
   return (
     <Carousel
+      aria-label="Товари"
       className="w-full"
       opts={{ align: 'start', loop: true }}
       plugins={[

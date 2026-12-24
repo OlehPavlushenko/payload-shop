@@ -64,6 +64,7 @@ export function CheckoutAddons({ inCart, className }: { inCart: number[]; classN
               return (
                 <li className="flex items-center gap-3 py-2" key={a.id}>
                   <Link
+                    aria-hidden
                     className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-secondary"
                     href={`/products/${a.slug}`}
                     tabIndex={-1}

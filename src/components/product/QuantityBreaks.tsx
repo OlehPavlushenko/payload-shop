@@ -208,7 +208,7 @@ export function QuantityBreaks({
                 <span className="whitespace-nowrap">{t.quantity} шт.</span>
                 {saved > 0 && (
                   <span
-                    className="rounded-full bg-primary/10 px-1 text-[10px] leading-4.5 font-semibold text-primary tabular-nums lg:px-1.5 lg:text-[11px]"
+                    className="rounded-full bg-primary/10 px-1 text-[10px] leading-4.5 font-semibold text-(--brand-ink) tabular-nums lg:px-1.5 lg:text-[11px]"
                     title={t.percent ? `Економія ${saved}%` : `Акція −${saved}%`}
                   >
                     −{saved}%

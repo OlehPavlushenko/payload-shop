@@ -176,7 +176,7 @@ export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
         <div className="mt-4 grid grid-cols-2 gap-2">
           {help?.telegram && (
             <a
-              className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#229ed9] text-sm font-semibold text-white"
+              className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#1878AB] text-sm font-semibold text-white"
               href={help.telegram}
               rel="noopener"
               target="_blank"
@@ -186,7 +186,7 @@ export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
           )}
           {help?.viber && (
             <a
-              className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#7360f2] text-sm font-semibold text-white"
+              className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#6650E0] text-sm font-semibold text-white"
               href={help.viber}
             >
               <Phone aria-hidden className="size-4" /> Viber

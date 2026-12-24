@@ -133,7 +133,7 @@ export default async function BundlesPage() {
                           >
                             {top.percent ? (
                               <>
-                                {t.count} шт. <b className="text-primary">−{t.percent}%</b>
+                                {t.count} шт. <b className="text-(--brand-ink)">−{t.percent}%</b>
                               </>
                             ) : (
                               `від ${t.count} до ${def.max} товарів`

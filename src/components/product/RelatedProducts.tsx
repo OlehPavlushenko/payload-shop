@@ -18,7 +18,7 @@ export function RelatedProducts({ products }: { products: ProductCardData[] }) {
 
   return (
     <section aria-labelledby="related-title" className="container py-12 md:py-16">
-      <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }}>
+      <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }} role="group">
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="text-2xl md:text-3xl" id="related-title">
             Вам також сподобається

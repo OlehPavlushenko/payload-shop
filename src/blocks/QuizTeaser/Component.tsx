@@ -32,7 +32,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
   if (paired)
     return (
       <div className="flex h-full flex-col gap-4 rounded-[calc(var(--radius)*2)] bg-secondary p-6 sm:p-10">
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+        <p className="inline-flex items-center gap-2 text-sm font-semibold text-(--brand-ink)">
           <Sparkles aria-hidden className="size-4" /> {quiz.title}
         </p>
         <h2 className="sec-title text-heading">
@@ -59,7 +59,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
     <div className="container">
       <div className="grid items-center gap-6 overflow-hidden rounded-[calc(var(--radius)*2)] bg-secondary p-6 sm:p-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="grid gap-4">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-(--brand-ink)">
             <Sparkles aria-hidden className="size-4" /> {quiz.title}
           </p>
           <h2 className="sec-title text-heading">

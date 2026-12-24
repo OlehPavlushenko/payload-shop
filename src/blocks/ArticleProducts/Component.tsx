@@ -21,7 +21,7 @@ type Props = { heading?: string | null; products?: (number | { id: number })[] |
 
 // The article's text rules (underlined links, list bullets and indents, line spacing) must not reach the cards
 const RESET =
-  'not-prose my-8 leading-normal [&_a]:no-underline! [&_ul]:list-none! [&_ul]:pl-0! [&_li]:m-0! [&_li::marker]:content-none [&_h3]:mt-0! [&_h3]:text-[15px]! [&_h3]:leading-5! [&_p]:mt-0!'
+  'not-prose mt-10! mb-8 leading-normal [&_a]:no-underline! [&_ul]:list-none! [&_ul]:pl-0! [&_li]:m-0! [&_li::marker]:content-none [&_h3]:mt-0! [&_h3]:text-[15px]! [&_h3]:leading-5! [&_p]:mt-0!'
 
 export async function ArticleProductsBlock({ heading, products }: Props) {
   const ids = (products ?? [])

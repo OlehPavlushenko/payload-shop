@@ -272,7 +272,7 @@ export function SummaryColumn({
           )}
         </div>
       </div>
-      <ul className="flex flex-col gap-1.5 px-2 text-xs text-muted-foreground md:px-8 lg:px-2">
+      <ul className="flex flex-col gap-1.5 px-5 text-xs text-muted-foreground md:px-8 lg:px-6">
         {[
           'Оригінальна продукція',
           'Безпечна оплата через WayForPay',

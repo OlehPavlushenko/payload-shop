@@ -10,7 +10,7 @@ import React from 'react'
 import { cn } from '@/utilities/cn'
 
 import { Eyebrow } from './SectionIntro'
-import { Accent } from '@/components/Accent'
+import { Accent, plainText } from '@/components/Accent'
 
 type Props = {
   eyebrow?: string | null
@@ -57,7 +57,7 @@ export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, class
           {/* Phones: a short «Усі →» so a two-word title («Популярне зараз») stays on one line at 360 px */}
           {link && heading && linkLabel && href && (
             <Link
-              aria-label={linkLabel}
+              aria-label={`Усі: ${plainText(heading)}`}
               className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-heading underline decoration-heading/25 underline-offset-[5px] md:hidden"
               href={href}
             >

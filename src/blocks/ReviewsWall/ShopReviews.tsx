@@ -131,7 +131,7 @@ export async function ShopReviews({
                 </p>
               </div>
             </div>
-            <p className="text-sm leading-6 text-primary-foreground/80 max-lg:hidden">
+            <p className="text-sm leading-6 text-primary-foreground max-lg:hidden">
               Відгуки публікуємо після перевірки. Позначка «Перевірена покупка» — у тих, хто справді
               замовляв товар.
             </p>
