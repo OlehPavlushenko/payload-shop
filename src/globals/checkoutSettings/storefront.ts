@@ -82,6 +82,20 @@ export const storefrontTab: Tab = {
           ],
         },
         {
+          name: 'cardSwatches',
+          type: 'select',
+          label: 'Кольори під ціною на картках товарів',
+          defaultValue: 'show',
+          options: [
+            { value: 'show', label: 'Показувати' },
+            { value: 'hide', label: 'Лише на сторінці товару' },
+          ],
+          admin: {
+            description:
+              'Сховайте, якщо колір має лише частина товару (напр. коробка): у каталозі такі кружечки збивають.',
+          },
+        },
+        {
           name: 'byType',
           type: 'array',
           label: 'Інакше для типу варіанта',

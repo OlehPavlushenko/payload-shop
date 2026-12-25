@@ -569,6 +569,13 @@
 - Block «Товари зі знижкою» (2026-12-25, blocks/SaleProducts, migration sale_products): a grid of every discounted product in stock
   (the filter's own rule, keptScope), biggest discount first, for a sale page search engines may index — the filter
   /shop?sale=1 stays noindex. Lemika's /aktsiyi. Etsy is one of the footer's networks. Check: give a product an old price → it is on the page within 2 minutes.
+- Etsy in the header (2026-12-25): the footer's Etsy network also shows «Ми на Etsy» at the right of the desktop menu row (from
+  1024 px, gives way to the compact cart) and in the phone menu — Header/EtsyLink. Check: Lemika, any page.
+- «Кольори під ціною на картках товарів» (2026-12-25, CheckoutSettings.variantDisplay.cardSwatches, migration
+  review_product_card_swatches): hide = colours only on the product page and in the quick view. The cart writes a part's colour with
+  its name «Колір коробки: рожева» (lib/swatch isPartColour, Cart/lines lineOptions).
+- «Стіна відгуків», reviews typed in (2026-12-25): with «Адреса товару» they become photo cards in a slider beside a coloured
+  card with the block's text (blocks/ReviewsWall/ProductReviews). Check: Lemika's home page.
 - Colour dots on cards name what they colour (2026-12-25): a variant type like «Колір коробки» is written above the dots with
   the hovered colour (a plain «Колір» keeps the tooltip); type names: lib/variantTypes.server → ShopSettings typeLabel, look in
   components/ProductCard. The ring is inside the dot (a slider cut it). Check: Lemika /catalog/hotovi-nabory, hover a dot.

@@ -27,6 +27,15 @@ export const guessSwatch = (label: string) => COLORS.find(([re]) => re.test(labe
 export const isColourType = (label?: string | null) =>
   /колір|кольор|відтін|color|colour|shade/i.test(label ?? '')
 
+/** A colour of ONE part of the product («Колір коробки»), not of the whole («Колір», «Відтінок»): the name has to be
+ * written beside the value, or «Рожева» says nothing. */
+export const isPartColour = (label?: string | null) =>
+  isColourType(label) && (label ?? '').trim().split(/\s+/).length > 1
+
+/** A chosen option in the cart: «Чорний», but «Колір коробки: рожева» for a part's colour. */
+export const optionText = (type: string | null | undefined, label: string) =>
+  isPartColour(type) ? `${type}: ${label.toLowerCase()}` : label
+
 const COLOUR = /^#[0-9a-f]{3,8}$/i
 
 /** The CSS background of a swatch: «#7a9bb5» → that colour, «#8a9ba8,#b7c6d6» → diagonal halves, three colours →

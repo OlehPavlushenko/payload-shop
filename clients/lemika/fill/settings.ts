@@ -135,7 +135,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
       guarantee: 'Обмін і повернення протягом 14 днів',
       guaranteeLink: '/return-policy',
     },
-    variantDisplay: { swatch: 'colour', cardButton: 'quick', byType: [] },
+    variantDisplay: { swatch: 'colour', cardButton: 'quick', cardSwatches: 'hide', byType: [] },
     newDays: 0,
     recommendations: {
       cartUpsell: ids(

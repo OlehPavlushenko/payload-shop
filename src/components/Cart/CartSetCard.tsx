@@ -8,6 +8,7 @@ import type { BundleGroup, PartialSet } from '@/lib/bundles'
 
 import { formatUAH } from '@/lib/currency'
 import { removeClaim, removeFromClaim, setClaimGift } from '@/lib/bundles'
+import { useVariantDisplay } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Gift, Layers, Plus, X } from 'lucide-react'
@@ -33,6 +34,7 @@ export function SetCard({
 }) {
   const { decrementItem, isLoading } = useCart()
   const [busy, setBusy] = useState(false)
+  const { typeLabel } = useVariantDisplay()
   const cardRef = useRef<HTMLDivElement>(null)
   // A row's × leaves the DOM: keep the focus on the card and the list where it was (no jump to the top)
   const keepPlace = () => {
@@ -139,7 +141,7 @@ export function SetCard({
             const isWrap = r === wrap
             const qty = isWrap ? 1 : rows.filter((x) => x.index === r.index).length
             const image = lineImage(r.line.product, r.line.variant)
-            const options = lineOptions(r.line.variant)
+            const options = lineOptions(r.line.variant, typeLabel)
             const href = `/products/${r.line.product.slug}${r.line.variant ? `?variant=${r.line.variant.id}` : ''}`
             return (
               <li className="flex items-center gap-3 py-2" key={`${r.index}-${r.line.product.id}`}>

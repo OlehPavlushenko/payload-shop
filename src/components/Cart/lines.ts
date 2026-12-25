@@ -3,6 +3,7 @@
 // «Більше — вигідніше»), pricingItems (the body for POST /next/cart/price), discountRowsOf (the summary's discount
 // rows), lineImage and lineOptions. Uses lib/sale, lib/quantityBreaks, the shop settings (useShopVolume),
 // useBundleDiscount and useCompareAtPrices.
+import { optionText } from '@/lib/swatch'
 import type { Cart, Media, Product, Variant } from '@/payload-types'
 
 import { useBundleDiscount } from '@/components/bundles/useBundles'
@@ -175,9 +176,17 @@ export function lineImage(product: Product, variant: Variant | null) {
   )
 }
 
-/** «Чорний / 500 мл». */
-export const lineOptions = (variant: Variant | null) =>
+/** «Чорний / 500 мл»; with the types' names (useVariantDisplay typeLabel) a part's colour says what it is:
+ * «Колір коробки: рожева». */
+export const lineOptions = (
+  variant: Variant | null,
+  typeLabel?: (id?: number | null) => string | null,
+) =>
   (variant?.options ?? [])
-    .map((o) => (typeof o === 'object' ? o.label : null))
+    .map((o) => {
+      if (typeof o !== 'object') return null
+      const type = typeof o.variantType === 'object' ? o.variantType?.id : o.variantType
+      return optionText(typeLabel?.(type), o.label)
+    })
     .filter(Boolean)
     .join(' / ')

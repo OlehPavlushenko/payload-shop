@@ -147,6 +147,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             renderedAt={renderTime()}
             variantDisplay={{
               typeLabels: variantTypeLabels,
+              hideOnCards: settings.variantDisplay?.cardSwatches === 'hide',
               swatch: settings.variantDisplay?.swatch === 'photo' ? 'photo' : 'colour',
               byType: Object.fromEntries(
                 (settings.variantDisplay?.byType ?? [])

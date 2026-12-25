@@ -5,7 +5,7 @@ import type { Media, Product, Variant, VariantOption } from '@/payload-types'
 
 import { optionPhotos, photoFor as photoOf } from '@/components/product/variantPhotos'
 import { FEATURE_OPTIONS } from '@/lib/productFilters'
-import { isColourType, swatchBackground } from '@/lib/swatch'
+import { isColourType, optionText, swatchBackground } from '@/lib/swatch'
 
 export type Loaded = { product: Product; variants: Variant[] }
 export type Opt = VariantOption & { swatch?: string | null }
@@ -68,7 +68,7 @@ export const media = (m: unknown): Media | null =>
   m && typeof m === 'object' ? (m as Media) : null
 export const optionLabel = (v: Variant) =>
   (v.options ?? [])
-    .map((o) => (typeof o === 'object' ? (o as VariantOption).label : ''))
+    .map((o) => (optOf(o) ? optionText(typeOf(o as Opt)?.label, (o as Opt).label) : ''))
     .filter(Boolean)
     .join(' · ') ||
   v.title ||

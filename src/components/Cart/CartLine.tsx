@@ -11,6 +11,7 @@ import { CartSubLine } from '@/components/subscription/CartSubLine'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { formatUAH } from '@/lib/currency'
 import { discountPercent } from '@/lib/sale'
+import { useVariantDisplay } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { tieNumbers } from '@/utilities/tieNumbers'
 import { Check, Gift, Sparkles } from 'lucide-react'
@@ -138,6 +139,7 @@ export function CartLine({
   inSets = 0,
   inSetsTotal = 0,
 }: LineProps) {
+  const { typeLabel } = useVariantDisplay()
   const flashRef = useRef<HTMLSpanElement>(null)
   // «Додано» over the photo for a few seconds (remark №3: among the gift and the recommendations the new line was hard
   // to find); over the photo, so nothing moves
@@ -176,7 +178,7 @@ export function CartLine({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const image = lineImage(product, variant)
-  const options = lineOptions(variant)
+  const options = lineOptions(variant, typeLabel)
   const href = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
   const percent = discountPercent(price, old)
   // The units outside the sets; the set's share of the line («bundle») is shown on its card

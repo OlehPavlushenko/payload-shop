@@ -87,6 +87,15 @@ export const ReviewsWall: Block = {
         },
         { name: 'text', type: 'textarea', label: 'Текст', required: true },
         {
+          name: 'productSlug',
+          type: 'text',
+          label: 'Адреса товару',
+          admin: {
+            description:
+              'Кінець посилання на товар, напр. 3d-burger-konstruktor. Картка покаже його фото й назву, а розділ стане слайдером.',
+          },
+        },
+        {
           type: 'row',
           fields: [
             {

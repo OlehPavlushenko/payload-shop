@@ -23,6 +23,7 @@ import { AnnouncementBar } from '@/themes/active/AnnouncementBar'
 import { CheckoutHeader } from './CheckoutHeader'
 import { HeaderAccount } from './HeaderAccount'
 import { DesktopNav } from './DesktopNav'
+import { EtsyLink } from './EtsyLink'
 import { Marquee } from './Marquee'
 import { MobileMenu, type MenuHelp } from './MobileMenu'
 import { StickyHeader } from './StickyHeader'
@@ -144,9 +145,18 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
           <Suspense fallback={<div className="hidden h-12 border-b md:block" />}>
             <DesktopNav
               end={
-                // Only while compact (scrolled down, the logo row slid away): the cart stays at hand
-                <div className="pointer-events-none opacity-0 transition-opacity duration-200 group-data-compact/header:pointer-events-auto group-data-compact/header:opacity-100">
-                  <CompactCart />
+                // Only while compact (scrolled down, the logo row slid away): the cart stays at hand. Until then
+                // the same place holds the Etsy link, when the shop has one
+                <div className="grid items-center justify-items-end *:col-start-1 *:row-start-1">
+                  {help?.etsy && (
+                    <EtsyLink
+                      className="group-data-compact/header:invisible max-lg:hidden"
+                      href={help.etsy}
+                    />
+                  )}
+                  <div className="pointer-events-none opacity-0 transition-opacity duration-200 group-data-compact/header:pointer-events-auto group-data-compact/header:opacity-100">
+                    <CompactCart />
+                  </div>
                 </div>
               }
               items={menu}

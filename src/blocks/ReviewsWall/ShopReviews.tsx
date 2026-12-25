@@ -16,7 +16,7 @@ import { SliderSection } from '../shared/SliderSection'
 import { sizedImage, sizedSrcSet } from '@/utilities/sizedImage'
 
 // Five stars filled to the rating (4,6 → four and three fifths): a faint row, the gold row clipped over it
-function Stars({ value, className = 'size-3.5' }: { value: number; className?: string }) {
+export function Stars({ value, className = 'size-3.5' }: { value: number; className?: string }) {
   const row = (cls: string) =>
     Array.from({ length: 5 }, (_, i) => (
       <Star
@@ -44,7 +44,8 @@ function Stars({ value, className = 'size-3.5' }: { value: number; className?: s
   )
 }
 
-function ReviewCard({ r }: { r: WallReview }) {
+/** `note`: a pill on the photo (a typed-in review's detail: «Перевірений покупець», «Приклад відгуку»). */
+export function ReviewCard({ r, note }: { r: WallReview; note?: string | null }) {
   const href = r.product ? `/products/${r.product.slug}#reviews` : null
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-card">
@@ -72,6 +73,11 @@ function ReviewCard({ r }: { r: WallReview }) {
             size="(min-width: 1024px) 25vw, 80vw"
           />
         ) : null}
+        {note && (
+          <span className="absolute bottom-2.5 left-2.5 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-semibold text-heading backdrop-blur-sm">
+            {note}
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-4 md:p-5">
         <Stars value={r.rating} />

@@ -47,6 +47,16 @@ export function ForYouRow({
   // While swapping, the row keeps at least its old height (names may wrap differently), so nothing below moves up
   const box = useRef<HTMLDivElement>(null)
   const [minHeight, setMinHeight] = useState<number | undefined>()
+  // Another screen width (a turned phone) has another height: the old one would leave an empty strip under the row
+  useEffect(() => {
+    if (minHeight === undefined) return
+    const width = window.innerWidth
+    const free = () => {
+      if (window.innerWidth !== width) setMinHeight(undefined)
+    }
+    window.addEventListener('resize', free)
+    return () => window.removeEventListener('resize', free)
+  }, [minHeight])
   const { cart } = useCart()
   // The cart's product ids, as a stable string for the effect
   const inCart = (cart?.items ?? [])

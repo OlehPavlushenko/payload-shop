@@ -2594,6 +2594,10 @@ export interface ReviewsWallBlock {
         stars?: number | null;
         title?: string | null;
         text: string;
+        /**
+         * Кінець посилання на товар, напр. 3d-burger-konstruktor. Картка покаже його фото й назву, а розділ стане слайдером.
+         */
+        productSlug?: string | null;
         author: string;
         detail?: string | null;
         id?: string | null;
@@ -5857,6 +5861,7 @@ export interface ReviewsWallBlockSelect<T extends boolean = true> {
         stars?: T;
         title?: T;
         text?: T;
+        productSlug?: T;
         author?: T;
         detail?: T;
         id?: T;
@@ -7182,6 +7187,10 @@ export interface CheckoutSetting {
     swatch?: ('colour' | 'photo') | null;
     cardButton?: ('quick' | 'page') | null;
     /**
+     * Сховайте, якщо колір має лише частина товару (напр. коробка): у каталозі такі кружечки збивають.
+     */
+    cardSwatches?: ('show' | 'hide') | null;
+    /**
      * Напр. «Відтінок» — фото, а «Колір» — кольором.
      */
     byType?:
@@ -8246,6 +8255,7 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
     | {
         swatch?: T;
         cardButton?: T;
+        cardSwatches?: T;
         byType?:
           | T
           | {

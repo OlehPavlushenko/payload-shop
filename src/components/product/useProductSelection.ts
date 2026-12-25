@@ -11,7 +11,10 @@ import { createUrl } from '@/utilities/createUrl'
 import { usePathname } from 'next/navigation'
 import { useMemo } from 'react'
 
+import { optionText } from '@/lib/swatch'
+
 import { useProductParams } from './ProductParams'
+import { defaultChoice } from './variantPhotos'
 
 const idOf = (v: unknown) => String(v && typeof v === 'object' ? (v as { id: unknown }).id : v)
 
@@ -39,8 +42,8 @@ export function useProductSelection(product: Product) {
     const optionIDs = (v: Variant) => (v.options ?? []).map(idOf)
     const inStock = (v: Variant) => (v.inventory ?? 0) > 0
 
-    // Default: the cheapest variant in stock (like the storefront's «від …» price), else the first one.
-    const byPrice = [...variants].sort((a, b) => (a.priceInUAH ?? 0) - (b.priceInUAH ?? 0))
+    // Default: the cheapest variant in stock, on equal prices the first photo's (like the storefront's «від …» price), else the first one.
+    const byPrice = [...variants].sort(defaultChoice(product.gallery))
     const defaultVariant = byPrice.find(inStock) ?? byPrice[0]
 
     const fromURL = variants.find((v) => String(v.id) === searchParams.get('variant'))
@@ -114,7 +117,7 @@ export function useProductSelection(product: Product) {
       : product.compareAtPriceInUAH
     const inventory = hasVariants ? (selectedVariant?.inventory ?? 0) : (product.inventory ?? 0)
     const optionsLabel = groups
-      .map((g) => g.chosen?.label)
+      .map((g) => g.chosen && optionText(g.type.label, g.chosen.label))
       .filter(Boolean)
       .join(' / ')
 

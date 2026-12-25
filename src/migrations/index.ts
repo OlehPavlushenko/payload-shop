@@ -92,6 +92,7 @@ import * as migration_20261222_160116_speed_stats from './20261222_160116_speed_
 import * as migration_20261223_171502_users_google_id from './20261223_171502_users_google_id'
 import * as migration_20261223_194133_gtin from './20261223_194133_gtin'
 import * as migration_20261225_172248_sale_products from './20261225_172248_sale_products'
+import * as migration_20261225_192725_review_product_card_swatches from './20261225_192725_review_product_card_swatches'
 
 export const migrations = [
   {
@@ -563,5 +564,10 @@ export const migrations = [
     up: migration_20261225_172248_sale_products.up,
     down: migration_20261225_172248_sale_products.down,
     name: '20261225_172248_sale_products',
+  },
+  {
+    up: migration_20261225_192725_review_product_card_swatches.up,
+    down: migration_20261225_192725_review_product_card_swatches.down,
+    name: '20261225_192725_review_product_card_swatches',
   },
 ]

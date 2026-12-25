@@ -26,6 +26,8 @@ export type VariantDisplay = {
   swatch: SwatchMode
   byType: Record<string, SwatchMode>
   cardButton: 'quick' | 'page'
+  /** «Лише на сторінці товару»: no colour dots under the price on cards */
+  hideOnCards?: boolean
   /** Variant type id → its name (lib/variantTypes.server) */
   typeLabels?: Record<string, string>
 }
@@ -109,6 +111,7 @@ export const useVariantDisplay = () => {
     swatchFor: (typeName?: string | null): SwatchMode =>
       (typeName && v?.byType[typeName]) || v?.swatch || 'colour',
     cardButton: v?.cardButton ?? 'quick',
+    onCards: !v?.hideOnCards,
     typeLabel: (id?: number | null) => (id && v?.typeLabels?.[String(id)]) || null,
   }
 }

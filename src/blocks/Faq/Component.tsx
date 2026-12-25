@@ -187,6 +187,7 @@ export async function helpLinks() {
   return {
     telegram: social('telegram'),
     instagram: social('instagram'),
+    etsy: social('etsy'),
     viber: social('viber') || (digits ? `viber://chat?number=%2B${digits}` : null),
   }
 }

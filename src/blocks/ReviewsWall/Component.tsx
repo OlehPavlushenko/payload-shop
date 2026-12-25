@@ -1,6 +1,6 @@
 // Reviews wall block (the theme's reviews-wall): the intro with the store's rating («4.9 ★★★★★ caption»)
 // beside it, then the reviews as a masonry wall of beige cards (CSS columns); phones show three with
-// «Показати ще» (./ShowMore). With the source «Відгуки з магазину» it renders ./ShopReviews instead (the real
+// «Показати ще» (./ShowMore); reviews typed in with a product become photo cards in a slider (./ProductReviews). With the source «Відгуки з магазину» it renders ./ShopReviews instead (the real
 // reviews in a slider), with «…стіною» ./ShopReviewsWall (the page «Відгуки про нас»). Uses ../shared/SectionIntro and lucide-react.
 import { Check, Star } from 'lucide-react'
 import React from 'react'
@@ -8,6 +8,7 @@ import React from 'react'
 import type { ReviewsWallBlock as Props } from '@/payload-types'
 
 import { SectionIntro } from '../shared/SectionIntro'
+import { ProductReviews } from './ProductReviews'
 import { ShopReviews } from './ShopReviews'
 import { ShopReviewsWall } from './ShopReviewsWall'
 import { ShowMore } from './ShowMore'
@@ -42,6 +43,8 @@ export const ReviewsWallBlock: React.FC<Props> = ({
   if (source === 'shopWall')
     return <ShopReviewsWall eyebrow={eyebrow} heading={heading} limit={limit} text={text} />
   if (!reviews?.length) return null
+  if (reviews.some((r) => r.productSlug))
+    return <ProductReviews {...{ eyebrow, heading, text, rating, count, reviews }} />
   const score = Number(String(rating ?? '').replace(',', '.'))
   return (
     <section className="container">

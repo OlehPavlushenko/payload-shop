@@ -28,6 +28,7 @@ import { useAuth } from '@/providers/Auth'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 
+import { EtsyLink } from './EtsyLink'
 import type { MenuHelp } from './MobileMenu'
 
 // A section without a picture gets an icon by its name (brands, blog, sales, sets), else a sparkle
@@ -155,7 +156,7 @@ export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
   const tel = help?.phone ? `tel:${help.phone.replace(/[^\d+]/g, '')}` : null
   // Two buttons in a row: Instagram only where a messenger's place is free
   const instagram = help?.telegram && help?.viber ? null : help?.instagram
-  if (!tel && !help?.telegram && !help?.viber && !instagram) return null
+  if (!tel && !help?.telegram && !help?.viber && !instagram && !help?.etsy) return null
   return (
     <div className="mt-auto px-5 pt-6 pb-8">
       <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -208,6 +209,7 @@ export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
           )}
         </div>
       )}
+      {help?.etsy && <EtsyLink className="mt-2 h-11 w-full" href={help.etsy} />}
     </div>
   )
 }
