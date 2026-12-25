@@ -3,6 +3,8 @@
 // Build or run it with CLIENT=demo-clay (scripts/theme-link.mjs links ./theme into the storefront).
 import type { ClientConfig } from '../../src/features/catalog'
 
+import { words } from '../bioharmony/words'
+
 const config: ClientConfig = {
   name: 'Демо: Теракота',
   features: {
@@ -21,6 +23,7 @@ const config: ClientConfig = {
     abTests: true,
   },
   theme: 'clay',
+  words,
 }
 
 export default config

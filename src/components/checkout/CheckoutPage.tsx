@@ -352,6 +352,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
             callback={settings.recovery !== false}
             total={total}
             withItems={desktop}
+            cardOffered={settings.payments.includes('card')}
             onEditItems={() => {
               setOrderOpen(true)
               document

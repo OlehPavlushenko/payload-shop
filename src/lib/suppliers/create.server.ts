@@ -51,12 +51,14 @@ export async function categoryIndex(
   return new Map(docs.map((c) => [norm(c.title), { id: c.id, title: c.title }]))
 }
 
-/** Photo → a Media id (null when it can't be fetched or isn't an image). `checkUrl` refuses private addresses. */
+/** Photo → a Media id (null when it can't be fetched or isn't an image). `checkUrl` refuses private addresses;
+ * `fileName` for photos whose address says nothing («…/original»). */
 export async function photo(
   payload: Payload,
   url: string,
   alt: string,
   checkUrl: (u: string) => Promise<URL>,
+  fileName?: string,
 ): Promise<number | null> {
   try {
     // Every redirect is checked too, the body stops at MAX_PHOTO_BYTES (lib/safeFetch.server)
@@ -79,7 +81,7 @@ export async function photo(
       .jpeg({ quality: 86 })
       .toBuffer()
     const name =
-      (u.pathname.split('/').pop() || 'photo')
+      (fileName || u.pathname.split('/').pop() || 'photo')
         .replace(/\.[a-z0-9]+$/i, '')
         .replace(/[^a-z0-9_-]+/gi, '-')
         .slice(0, 60) || 'photo'

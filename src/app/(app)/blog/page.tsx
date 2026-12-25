@@ -16,11 +16,12 @@ import { BlogSearch } from '@/components/blog/BlogSearch'
 import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { blogUrl, lexicalText, pluralArticles, toggleTag } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
+import { words } from '@/features/words'
 import { absUrl, defaultOgImage, listingRobots } from '@/lib/seo'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 const PER_PAGE = 3
-const INTRO = 'Корисні статті про здоров’я, догляд і продукти CHOICE.'
+const INTRO = words.blog
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 type Props = { searchParams: Promise<SearchParams> }

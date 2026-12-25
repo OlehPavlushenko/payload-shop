@@ -2,6 +2,8 @@
 // listed — a new one must be decided here. Changing this needs a rebuild and restart; the database stays the same.
 import type { ClientConfig } from '../../src/features/catalog'
 
+import { words } from './words'
+
 const config: ClientConfig = {
   name: 'BioHarmony',
   features: {
@@ -20,6 +22,7 @@ const config: ClientConfig = {
     abTests: true,
   },
   theme: 'bioharmony',
+  words,
 }
 
 export default config

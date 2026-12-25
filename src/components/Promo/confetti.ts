@@ -1,8 +1,16 @@
-// A small confetti burst for a spin-wheel win: ~110 paper bits in the BioHarmony colours fly out of an element's
+// A small confetti burst for a spin-wheel win: ~110 paper bits in the theme's colours (globals.css --promo-*, --brand*) fly out of an element's
 // centre, tumble and fall, drawn on a temporary full-screen <canvas> that doesn't take clicks and removes itself
 // after ~2.4 s. No library. The caller skips it for prefers-reduced-motion.
 
-const COLORS = ['#4a8a42', '#9cc46a', '#e2b33d', '#e07a3a', '#bc4749', '#f5f4ef', '#2f6a2a']
+const COLORS = [
+  '--promo-glow',
+  '--promo-leaf',
+  '--promo-gold',
+  '--promo-from',
+  '--promo-to',
+  '--cream',
+  '--brand-ink',
+]
 
 export function burstConfetti(from: Element | null) {
   if (typeof window === 'undefined') return
@@ -31,6 +39,8 @@ export function burstConfetti(from: Element | null) {
   if (!ctx) return canvas.remove()
   ctx.scale(dpr, dpr)
 
+  const theme = getComputedStyle(document.documentElement)
+  const colors = COLORS.map((name) => theme.getPropertyValue(name).trim()).filter(Boolean)
   const bits = Array.from({ length: 110 }, () => {
     const a = Math.random() * Math.PI * 2
     const v = 6 + Math.random() * 10
@@ -43,7 +53,7 @@ export function burstConfetti(from: Element | null) {
       h: 3 + Math.random() * 5,
       r: Math.random() * Math.PI,
       vr: (Math.random() - 0.5) * 0.4,
-      c: COLORS[(Math.random() * COLORS.length) | 0],
+      c: colors[(Math.random() * colors.length) | 0],
     }
   })
 

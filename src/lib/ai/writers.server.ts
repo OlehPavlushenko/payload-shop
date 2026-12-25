@@ -12,6 +12,7 @@ import { JSDOM } from 'jsdom'
 import type { PayloadRequest } from 'payload'
 
 import { postContentFeatures } from '@/collections/Posts/features'
+import { words } from '@/features/words'
 import { askAI } from '@/lib/ai.server'
 import { categoryPath } from '@/lib/categoryPath'
 import { seoFacts } from '@/lib/seo/generate.server'
@@ -25,7 +26,7 @@ const rows = (v: unknown, key = 'text') =>
 
 const RULES =
   'Пиши живою українською мовою, просто і конкретно. Використовуй ЛИШЕ факти з даних магазину; чого немає в даних — не вигадуй (ні цифр, ні досліджень, ні гарантій). ' +
-  'Для дієтичних добавок і косметики: без обіцянок вилікувати, де доречно — порада проконсультуватися з лікарем. Без емодзі. ' +
+  `${words.aiRule} Без емодзі. ` +
   'Пиши від імені магазину прямо покупцю («NMN — це…», «Приймайте по 1 капсулі…»), а не переказом («в описі вказано», «за даними сторінки», «виробник стверджує»).'
 
 /** The product's description blocks and specs as extra fact lines. */

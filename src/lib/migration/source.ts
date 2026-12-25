@@ -5,6 +5,8 @@ import { money } from '@/lib/suppliers/parse.server'
 
 export type Param = { name: string; value: string; unit?: string }
 
+export type Seo = { title: string | null; description: string | null }
+
 /** One sellable row of the old shop (a product, or one variant of it). */
 export type SourceItem = {
   key: string
@@ -27,6 +29,10 @@ export type SourceItem = {
   variantValues?: Param[]
   /** WooCommerce: the parent row of variations (holds the title, text and photos) */
   isParent?: boolean
+  /** The old address's last part, kept as ours; the search title / text; hidden there = a draft here (Weblium) */
+  slug?: string | null
+  seo?: Seo
+  hidden?: boolean
 }
 
 export type SourceCategory = {
@@ -47,6 +53,9 @@ export type SourceProduct = {
   categoryKey?: string | null
   categoryPath?: string[]
   urls: string[]
+  slug?: string | null
+  seo?: Seo
+  hidden?: boolean
   params: Param[]
   price: number | null
   oldPrice?: number | null
@@ -62,7 +71,7 @@ export type SourceProduct = {
   }[]
 }
 
-export type SourceKind = 'yml' | 'prom' | 'horoshop' | 'woocommerce' | 'table'
+export type SourceKind = 'yml' | 'prom' | 'horoshop' | 'woocommerce' | 'weblium' | 'table'
 export type Catalogue = {
   kind: SourceKind
   shop?: string | null
@@ -77,6 +86,7 @@ const KIND_LABEL: Record<SourceKind, string> = {
   prom: 'Експорт Prom.ua',
   horoshop: 'Експорт Horoshop',
   woocommerce: 'Експорт WooCommerce',
+  weblium: 'Експорт Weblium',
   table: 'Таблиця товарів',
 }
 export const kindLabel = (k: SourceKind) => KIND_LABEL[k]

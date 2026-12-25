@@ -7,6 +7,7 @@ import React from 'react'
 
 import { CatalogView, type SearchParams } from '@/components/catalog/CatalogView'
 import { categoryPath } from '@/lib/categoryPath'
+import { words } from '@/features/words'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { absUrl, defaultOgImage, listingRobots } from '@/lib/seo'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -16,8 +17,7 @@ type Props = { searchParams: Promise<SearchParams> }
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams
   const q = sp.q
-  const description =
-    'Каталог натуральних продуктів для здоров’я, краси й дому з доставкою по Україні.'
+  const description = words.catalogue
   const robots = listingRobots(sp)
   return {
     title: typeof q === 'string' && q ? `Пошук: ${q}` : 'Усі товари',

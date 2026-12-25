@@ -58,8 +58,13 @@ variants), 6 only in a top section, 3 published with stock 0, duplicate meta des
 category meta descriptions; for marketplaces: Rozetka category ids on the 4 sections, characteristics on 17 products,
 Prom portal categories.
 
-**Next, the user's idea 2026-12-25:** small corrections of the site, then another shop moved here from Wix. The move tool
-(lib/migration) reads WooCommerce, Prom, Horoshop and YML, not Wix yet: needs a products CSV exported from that Wix shop.
+**Client Lemika (from 2026-12-25): 3D-printed toys, moved from Weblium lemika.com.ua.** A working shop on this computer only
+(`pnpm client:preview lemika`; docs/FEATURES.md «Client Lemika»); nothing of it is online. The BioHarmony client likes
+its look and functions and keeps them; small corrections may come.
+- [ ] Waits for the owner: keep / change the proposed promos (2nd item in «Разом», set builder 5 / 10 / 15%, wheel codes, bonuses 3%, gift cards, instalments), the
+  short product names, stock numbers (now 100 = not counted), SKU 029 on three products, reviews, seller details for the
+  offer, privacy policy, WayForPay / mono / Nova Poshta keys, logo source, domain and VPS (their own, not BioHarmony's).
+- [ ] After that: launch-check, seo-check, 301 from the old addresses checked on the domain, noindex off.
 
 **Left from the promotions check 2026-12-25 (visual-qa):** the catalogue's price filter counts usual prices, not an automatic −10%; the
 gift button and the chat cover a price or a badge while scrolling on phones; 360 px: the active circle of «Здоров’я зубів» is

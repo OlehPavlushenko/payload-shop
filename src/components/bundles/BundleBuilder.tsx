@@ -260,7 +260,7 @@ export function BundleBuilder({
         total={total}
       />
       {/* Room for the phone bar so it never covers the last products */}
-      <div aria-hidden className="h-44 lg:hidden" />
+      <div aria-hidden className="h-20 lg:hidden" />
 
       <Sheet onOpenChange={setSheet} open={sheet}>
         <SheetContent

@@ -10,11 +10,15 @@
 // and the storefront filter UI.
 import type { Where } from 'payload'
 
+import type { FilterOption, ShopFilters } from '@/features/words'
+import client from '@/themes/active/client'
+
 import { badgeFor, type PromoBadge } from './discounts/promoBadges'
 
-export type Option = { value: string; label: string; /** A logo (brands). */ image?: string }
+export type Option = FilterOption
 
-export const FORM_OPTIONS: Option[] = [
+// The default groups (supplements, cosmetics, home); a client of another trade lists its own in client.config `filters`
+const FORMS: Option[] = [
   { value: 'capsules', label: 'Капсули' },
   { value: 'powder', label: 'Порошок' },
   { value: 'sachets', label: 'Саше / стіки' },
@@ -29,7 +33,7 @@ export const FORM_OPTIONS: Option[] = [
   { value: 'other', label: 'Інше' },
 ]
 
-export const PURPOSE_OPTIONS: Option[] = [
+const PURPOSES: Option[] = [
   { value: 'immunity', label: 'Імунітет' },
   { value: 'detox', label: 'Детокс і очищення' },
   { value: 'energy', label: 'Енергія' },
@@ -48,7 +52,7 @@ export const PURPOSE_OPTIONS: Option[] = [
   { value: 'kitchen', label: 'Кухня' },
 ]
 
-export const FEATURE_OPTIONS: Option[] = [
+const FEATURES: Option[] = [
   { value: 'sugar-free', label: 'Без цукру' },
   { value: 'vegan', label: 'Рослинний склад' },
   { value: 'gluten-free', label: 'Без глютену' },
@@ -57,6 +61,20 @@ export const FEATURE_OPTIONS: Option[] = [
   { value: 'kids', label: 'Для дітей' },
   { value: 'gift', label: 'Подарунковий набір' },
 ]
+
+const groups: ShopFilters = client.filters ?? {
+  form: { label: 'Форма випуску', options: FORMS },
+  purpose: { label: 'Для чого', options: PURPOSES },
+  features: { label: 'Особливості', options: FEATURES },
+}
+export const FORM_OPTIONS = groups.form.options
+export const PURPOSE_OPTIONS = groups.purpose.options
+export const FEATURE_OPTIONS = groups.features.options
+export const FILTER_LABELS = {
+  form: groups.form.label,
+  purpose: groups.purpose.label,
+  features: groups.features.label,
+}
 
 /** BioHarmony's brand collections: the import marks them kind «brand»; the storefront reads the kind (lib/categoryTree). */
 export const BRAND_CATEGORIES = [

@@ -7,7 +7,7 @@
 import type { Condition, GlobalConfig } from 'payload'
 
 import { allow, allowField } from '@/access/roles'
-import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
+import { FEATURE_OPTIONS, FILTER_LABELS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 import { revalidateGlobal } from './revalidateGlobal'
 
@@ -112,7 +112,7 @@ export const Quiz: GlobalConfig = {
                 {
                   name: 'purposes',
                   type: 'select',
-                  label: 'Для чого',
+                  label: FILTER_LABELS.purpose,
                   hasMany: true,
                   options: PURPOSE_OPTIONS,
                   admin: { width: '50%', condition: forKinds('need') },
@@ -120,7 +120,7 @@ export const Quiz: GlobalConfig = {
                 {
                   name: 'features',
                   type: 'select',
-                  label: 'Особливості',
+                  label: FILTER_LABELS.features,
                   hasMany: true,
                   options: FEATURE_OPTIONS,
                   admin: { width: '50%', condition: forKinds('need') },
@@ -128,7 +128,7 @@ export const Quiz: GlobalConfig = {
                 {
                   name: 'forms',
                   type: 'select',
-                  label: 'Форма випуску',
+                  label: FILTER_LABELS.form,
                   hasMany: true,
                   options: FORM_OPTIONS,
                   admin: { width: '50%', condition: forKinds('form') },

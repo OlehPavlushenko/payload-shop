@@ -107,6 +107,14 @@ export async function planImport(payload: Payload, cat: Catalogue): Promise<Impo
   }
 }
 
+/** A search description of whole sentences, at most 160 characters. */
+function snippet(raw: string | null) {
+  const t = (raw ?? '').replace(/\s+/g, ' ').trim()
+  if (t.length <= 160) return t || null
+  const end = Math.max(...['. ', '! ', '? '].map((s) => t.lastIndexOf(s, 159)))
+  return end > 60 ? t.slice(0, end + 1) : `${t.slice(0, t.lastIndexOf(' ', 158))}…`
+}
+
 export type ImportProgress = {
   done: number
   total: number
@@ -244,8 +252,9 @@ export async function runImport(
       // Photos only for a product that has none yet (a re-run doesn't download them again)
       const gallery: { image: number }[] = []
       if (!was || !e.withPhotos.has(was)) {
-        for (const url of p.pictures.slice(0, MAX_PHOTOS)) {
-          const id = await photo(payload, url, p.title, opts.checkUrl ?? assertPublicUrl)
+        for (const [i, url] of p.pictures.slice(0, MAX_PHOTOS).entries()) {
+          const name = p.slug ? `${p.slug}-${i + 1}` : undefined
+          const id = await photo(payload, url, p.title, opts.checkUrl ?? assertPublicUrl, name)
           if (id) gallery.push({ image: id })
         }
         pr.photos += gallery.length
@@ -291,11 +300,12 @@ export async function runImport(
           collection: 'products',
           overrideAccess: true,
           context,
-          draft: !opts.publish,
+          draft: !opts.publish || !!p.hidden,
           data: {
             ...data,
-            slug: await freeSlug(payload, 'products', p.title),
-            _status: opts.publish ? 'published' : 'draft',
+            slug: await freeSlug(payload, 'products', p.slug || p.title),
+            _status: opts.publish && !p.hidden ? 'published' : 'draft',
+            ...(p.seo && { meta: { ...p.seo, description: snippet(p.seo.description) } }),
             ...(description && { description }),
           } as never,
         })

@@ -136,7 +136,7 @@ export default async function PostPage({ params }: Args) {
         </div>
       )}
 
-      <div className="container">
+      <div className={cn('container', !related.length && 'pb-(--section-gap)')}>
         <div
           className={cn(
             'mx-auto grid max-w-215 grid-cols-1 gap-8',

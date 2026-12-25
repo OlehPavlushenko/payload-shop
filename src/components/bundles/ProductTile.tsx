@@ -8,6 +8,7 @@ import React from 'react'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
+import { tieNumbers } from '@/utilities/tieNumbers'
 
 import type { BundleProduct } from './bundleView'
 
@@ -72,7 +73,7 @@ export function ProductTile({
         </span>
       </button>
       <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading sm:line-clamp-2 sm:min-h-10">
-        {p.title}
+        {tieNumbers(p.title)}
       </span>
       {/* The offered variant's price (variant products), else the product's */}
       <span className="text-sm font-semibold text-heading tabular-nums">

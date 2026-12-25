@@ -7,14 +7,18 @@ import {
   Brain,
   CookingPot,
   Droplet,
+  ChefHat,
   Gift,
+  Hand,
   Heart,
   Hourglass,
   Leaf,
   type LucideIcon,
   Moon,
   Package,
+  Palette,
   Pill,
+  Puzzle,
   Scale,
   Shield,
   Shirt,
@@ -66,6 +70,11 @@ export const ICONS: Record<string, LucideIcon> = {
   grains: Wheat,
   set: Gift,
   other: Sprout,
+  // Toys (clients/lemika)
+  motor: Hand,
+  story: ChefHat,
+  colors: Palette,
+  logic: Puzzle,
 }
 
 export function ChipOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => void }) {

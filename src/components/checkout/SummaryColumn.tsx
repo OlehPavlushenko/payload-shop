@@ -16,6 +16,7 @@ import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import type { CartPricingState } from '@/components/Discount/useCartPricing'
 import { Button } from '@/components/ui/button'
 import type { CheckoutForm } from '@/lib/checkout/options'
+import { words } from '@/features/words'
 import { formatUAH } from '@/lib/currency'
 import { pluralUk } from '@/lib/plural'
 import { orderCta } from './orderCta'
@@ -64,6 +65,8 @@ type Props = {
   columnRef: React.Ref<HTMLElement>
   /** Desktop: the lines in the card; phones: they are in the top bar, the card shows «Змінити» instead. */
   withItems: boolean
+  /** Card payment is among the shop's methods (the WayForPay trust line). */
+  cardOffered: boolean
   /** Phones: open the top bar with the lines and scroll to it. */
   onEditItems?: () => void
 }
@@ -89,6 +92,7 @@ export function SummaryColumn({
   callback = true,
   columnRef,
   withItems,
+  cardOffered,
   onEditItems,
 }: Props) {
   const { lines, totalQuantity, subtotal, savings } = cart
@@ -274,15 +278,17 @@ export function SummaryColumn({
       </div>
       <ul className="flex flex-col gap-1.5 px-5 text-xs text-muted-foreground md:px-8 lg:px-6">
         {[
-          'Оригінальна продукція',
-          'Безпечна оплата через WayForPay',
+          words.checkoutTrust,
+          cardOffered && 'Безпечна оплата через WayForPay',
           'Повернення протягом 14 днів',
-        ].map((t) => (
-          <li className="flex items-center gap-2" key={t}>
-            <ShieldCheck className="size-3.5 text-primary" />
-            {t}
-          </li>
-        ))}
+        ]
+          .filter((t): t is string => !!t)
+          .map((t) => (
+            <li className="flex items-center gap-2" key={t}>
+              <ShieldCheck className="size-3.5 text-primary" />
+              {t}
+            </li>
+          ))}
       </ul>
     </aside>
   )

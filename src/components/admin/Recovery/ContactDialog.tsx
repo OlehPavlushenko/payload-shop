@@ -4,6 +4,7 @@
 // (lib/checkout/contactLog). Saves through POST /api/checkout-drafts/:id/handle or /api/orders/:id/manage.
 'use client'
 
+import { words } from '@/features/words'
 import { toast } from '@payloadcms/ui'
 import qrcode from 'qrcode-generator'
 import React, { useMemo, useState } from 'react'
@@ -33,7 +34,7 @@ export type Props = {
   log: ContactEntry[]
 }
 
-const SHOP = 'BioHarmony'
+const SHOP = words.brand
 const when = (s: string) => kyivTime(s, 'long')
 const soon = (h: number) => new Date(Date.now() + h * 36e5)
 const tomorrow10 = () => {

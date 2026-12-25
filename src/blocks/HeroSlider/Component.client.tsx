@@ -29,6 +29,7 @@ import { cn } from '@/utilities/cn'
 
 import { Controls, SlidePicture, SlideTrack } from './Parts'
 import { useBuilderSlide } from './useBuilderSlide'
+import { tieNumbers } from '@/utilities/tieNumbers'
 import { useMediaQuery } from '@/utilities/useBrowser'
 import { Accent } from '@/components/Accent'
 
@@ -218,7 +219,7 @@ export function HeroSliderClient({
           }}
         >
           {/* Photos: stacked, the new one is uncovered over the previous one */}
-          <div className="relative aspect-4/3 overflow-hidden bg-secondary sm:aspect-[2/1] lg:ml-[40%] lg:aspect-auto lg:h-[clamp(500px,calc(40vw-38px),640px)] lg:rounded-[var(--radius)] lg:rounded-l-none">
+          <div className="relative aspect-4/3 overflow-hidden rounded-(--hero-photo-radius) bg-secondary sm:aspect-(--hero-tablet) lg:ml-[40%] lg:aspect-auto lg:h-[clamp(500px,calc(40vw-38px),640px)] lg:rounded-[var(--radius)] lg:rounded-l-none">
             {slides.map((slide, i) => {
               const current = i === selected
               const under = i === prev && !current
@@ -292,7 +293,7 @@ export function HeroSliderClient({
                     </h2>
                     {slide.text && (
                       <p className="mt-3 text-lg text-pretty text-muted-foreground lg:mt-4 lg:text-lg">
-                        {slide.text}
+                        {tieNumbers(slide.text)}
                       </p>
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (

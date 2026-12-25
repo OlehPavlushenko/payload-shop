@@ -15,6 +15,7 @@ import { ArrowLeft, Check, LoaderCircle, Sparkles } from 'lucide-react'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { answersThatFit, rankProducts, type QuizAnswer, type QuizProduct } from '@/lib/quiz'
+import { sizedImage } from '@/utilities/sizedImage'
 import { cn } from '@/utilities/cn'
 
 import { AnswerChip, Result, type Shown } from './QuizResult'
@@ -142,6 +143,21 @@ export function QuizClient({
       <div className="min-h-152.5 rounded-[calc(var(--radius)*1.6)] border bg-card sm:min-h-[450px] p-5 shadow-[0_20px_50px_-30px_rgb(20_40_20/0.35)] sm:p-8">
         {step === -1 && (
           <div className="grid h-full content-center justify-items-center gap-5 py-10 text-center">
+            {/* What the quiz picks from: three of the shop's photos */}
+            <div aria-hidden className="mb-3 flex -space-x-5">
+              {products
+                .filter((p) => p.image)
+                .slice(0, 3)
+                .map((p) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    alt=""
+                    className="size-28 rounded-full border-4 border-card object-cover sm:size-32"
+                    key={p.id}
+                    src={sizedImage(p.image!, 256)}
+                  />
+                ))}
+            </div>
             <p className="max-w-[46ch] text-lg text-foreground">{intro}</p>
             <p className="text-sm text-muted-foreground">
               {questions.length}{' '}

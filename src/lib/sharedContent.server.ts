@@ -9,6 +9,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
+import { words } from '@/features/words'
 import { getCategoryTree } from '@/lib/categoryTree'
 import type { SharedContent } from '@/payload-types'
 
@@ -17,11 +18,7 @@ export type TextPiece = { id: string; heading?: string | null; text: string }
 
 /** The theme's collection FAQ: used only while no «Спільні блоки» exist (scripts/seed-shared-content.ts saves it as one). */
 export const FALLBACK_FAQ: FaqItem[] = [
-  {
-    question: 'Як обрати програму?',
-    answer:
-      'Напишіть нам: консультант підбере продукти під вашу мету — детокс, імунітет, вага чи догляд.',
-  },
+  words.chooseFaq,
   {
     question: 'Скільки триває доставка?',
     answer:

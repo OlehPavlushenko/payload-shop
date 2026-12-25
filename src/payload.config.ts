@@ -486,6 +486,8 @@ export default buildConfig({
   plugins: [...plugins, features, adminLayout, tidyColumns, saveBar, guestAdmin],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
+    // Scripts (PAYLOAD_PUSH=false) may run for another client, whose filter values differ: they never rewrite the types
+    autoGenerate: process.env.PAYLOAD_PUSH !== 'false',
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   // Sharp is now an optional dependency -

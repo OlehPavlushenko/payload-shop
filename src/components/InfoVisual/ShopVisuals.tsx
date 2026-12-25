@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import React from 'react'
 
+import { words } from '@/features/words'
 import { cn } from '@/utilities/cn'
 
 import { card, chip } from './kit'
@@ -53,7 +54,7 @@ export function Delivery() {
       <div className="absolute top-[14%] left-[16%] h-[58%] w-[52%] -rotate-[4deg] rounded-[0.9em] bg-[linear-gradient(150deg,#dcc4a0,#c9ab7f)] shadow-[0_1.6em_3em_-1.4em_rgb(60_40_10/0.55)]">
         <span className="absolute inset-y-0 left-[42%] w-[16%] bg-[#e9d9bd]/70" />
         <span className="absolute top-[12%] left-[8%] flex items-center gap-[0.35em] text-[0.8em] font-bold tracking-[0.08em] text-[#7a5a2e] uppercase">
-          <Package className="size-[1.3em]" /> BioHarmony
+          <Package className="size-[1.3em]" /> {words.brand}
         </span>
         {/* Its waybill label */}
         <div className="absolute right-[7%] bottom-[10%] w-[62%] rotate-3 rounded-[0.5em] bg-white p-[0.8em] shadow-md">
@@ -127,7 +128,7 @@ export function Payment() {
         <span className="absolute -top-[30%] -right-[18%] size-[70%] rounded-full bg-white/10" />
         <span className="absolute -bottom-[40%] -left-[10%] size-[60%] rounded-full bg-white/8" />
         <div className="relative flex items-center justify-between">
-          <span className="text-[0.85em] font-semibold">BioHarmony</span>
+          <span className="text-[0.85em] font-semibold">{words.brand}</span>
           <CreditCard className="size-[1.4em] opacity-80" />
         </div>
         <span className="relative mt-[1.1em] block h-[1.5em] w-[2.1em] rounded-[0.3em] bg-[linear-gradient(135deg,#f3d58a,#c9a24a)]" />
@@ -186,11 +187,11 @@ export function Chat() {
         {/* Header */}
         <div className="flex items-center gap-[0.7em] border-b px-[1em] py-[0.8em]">
           <span className="relative grid size-[2.3em] place-items-center rounded-full bg-primary/12 font-bold text-primary">
-            Ю
+            {words.chat.name[0]}
             <span className="absolute right-0 bottom-0 size-[0.7em] rounded-full border-[0.15em] border-card bg-[#3fb950]" />
           </span>
           <div className="leading-tight">
-            <p className="font-semibold">Юлія, BioHarmony</p>
+            <p className="font-semibold">{`${words.chat.name}, ${words.brand}`}</p>
             <p className="text-[0.75em] text-muted-foreground">онлайн · відповідає за 5 хв</p>
           </div>
         </div>
@@ -200,10 +201,10 @@ export function Chat() {
             Сьогодні
           </span>
           <p className="max-w-[82%] self-end rounded-[1em] rounded-br-[0.3em] bg-primary px-[0.9em] py-[0.6em] text-primary-foreground">
-            Добрий день! Що обрати для імунітету дитині?
+            {words.chat.question}
           </p>
           <p className="max-w-[86%] self-start rounded-[1em] rounded-bl-[0.3em] bg-card px-[0.9em] py-[0.6em] shadow-sm">
-            Вітаю! Підкажу 🌿 Скільки років дитині? Підберу набір і розповім, як приймати.
+            {words.chat.answer}
           </p>
           <span className="flex w-fit items-center gap-[0.25em] rounded-full bg-card px-[0.8em] py-[0.6em] shadow-sm">
             {[0, 1, 2].map((i) => (
@@ -223,7 +224,7 @@ export function Chat() {
           <Send className="size-[1.1em] text-[#229ed9]" /> Telegram
         </span>
         <span className={chip}>
-          <MessageCircle className="size-[1.1em] text-[#7360f2]" /> Viber
+          <MessageCircle className="size-[1.1em] text-[#7360f2]" /> {words.chat.channel ?? 'Viber'}
         </span>
         <span className={chip}>
           <Phone className="size-[1.1em] text-primary" /> Дзвінок

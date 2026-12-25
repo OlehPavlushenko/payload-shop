@@ -1,5 +1,5 @@
 // «Оплата частинами» on the product page, in the quiet line under the price: «від 133 ₴/міс» with small outlined
-// «mono» and «Приват» marks (monochrome, so the first screen keeps one accent colour),
+// marks of the shop's banks (features/words installmentBanks; monochrome, so the first screen keeps one accent colour),
 // and a small calculator in a popover (months 2…max, the monthly sum and the total, no interest for the demo,
 // «Умови залежать від банку»). Informational only for now — the bank integration is a later step (docs/ROADMAP.md).
 // Settings from CheckoutSettings.installments (useInstallments: on/off, max months, from what sum). The popover
@@ -9,6 +9,7 @@
 import { ChevronDown } from 'lucide-react'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
+import { words } from '@/features/words'
 import { formatUAH } from '@/lib/currency'
 import { useInstallments } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
@@ -18,12 +19,14 @@ const STEPS = [2, 3, 4, 5, 6, 8, 10, 12, 18, 24]
 function Marks() {
   return (
     <span aria-hidden className="inline-flex items-center gap-1">
-      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">
-        mono
-      </span>
-      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">
-        Приват
-      </span>
+      {words.installmentBanks.map((bank) => (
+        <span
+          className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading"
+          key={bank}
+        >
+          {bank}
+        </span>
+      ))}
     </span>
   )
 }

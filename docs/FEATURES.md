@@ -559,6 +559,16 @@
   import.server (planImport report, runImport in the background: importKey on products / categories, variants via
   collections/Products/variantsEndpoint saveVariantMatrix, photos via lib/suppliers/create.server, 301 redirects); readers readYml / readTable
   / source, lookups existing.server). Check: tests/int/migration (snapshots), scripts/migration-golden.ts on two DB copies.
+- Weblium move (2026-12-25): lib/migration/readWeblium.server (the store's CSV export: options, photos, page address and
+  SEO, hidden → draft; one SKU on all variants = the product's SKU) → the same import; the product keeps its address, 301
+  from /shop/<address>. Check: tests/int/migration.
+- A client's own words and filters (2026-12-25): src/features/words.ts (buy box promises, small print, usage heading, drawn
+  chat, consultant line, banks of instalments, the AI writers' rule; neutral defaults) and `filters` (labels of the form /
+  purpose / features fields, lib/productFilters) from clients/<client>/client.config; BioHarmony's in clients/bioharmony/words.ts.
+  The wheel and its button take --promo-* colours (globals.css, presets).
+- Client Lemika (2026-12-25): clients/lemika (config, assets, fill/ = catalogue, pictures, pages, settings, article), preset
+  `lemika`; its database, photos, sources and the admin login (owner.txt) in data/clients/lemika (not in git). Fill again: the
+  command in clients/lemika/fill/index.ts (overwrites edits made in its admin). See: `pnpm client:preview lemika` → :3200.
 - Theme (2026-12-06, step 2): presets src/themes/presets (colours light + dark, fonts, radius, grain; «bioharmony» =
   the globals.css values, a preset lists only changes), fonts src/themes/fonts (every face, variable --ff-<key>;
   only the default ones preloaded), global «Тема сайту» (site-theme: preset, accent, radius; Налаштування) →

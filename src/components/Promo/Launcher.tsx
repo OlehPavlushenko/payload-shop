@@ -69,22 +69,25 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
       <button
         aria-label={prize ? `Ваш код ${prize.label}: показати` : 'Крутнути колесо фортуни'}
         className={cn(
-          'pointer-events-auto relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_rgb(188_71_73/0.65)] transition-[padding,filter] hover:brightness-110',
+          'pointer-events-auto relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_color-mix(in_srgb,var(--promo-to)_65%,transparent)] transition-[padding,filter] hover:brightness-110',
           prize
-            ? 'promo-pill h-12 rounded-full bg-(--ink) pr-4 pl-3.5 text-sm font-semibold ring-2 ring-[#e2b33d]/70 lg:h-14'
-            : 'size-12 justify-center rounded-full bg-gradient-to-br from-[#e07a3a] to-[#bc4749] lg:size-14',
+            ? 'promo-pill h-12 rounded-full bg-(--ink) pr-4 pl-3.5 text-sm font-semibold ring-2 ring-(--promo-gold)/70 lg:h-14'
+            : 'size-12 justify-center rounded-full bg-gradient-to-br from-(--promo-from) to-(--promo-to) lg:size-14',
         )}
         onClick={onOpen}
         ref={ref}
         type="button"
       >
         <span className="grid place-items-center" ref={icon}>
-          <Gift className={prize ? 'size-5 text-[#e2b33d]' : 'size-6 lg:size-7'} strokeWidth={2} />
+          <Gift
+            className={prize ? 'size-5 text-(--promo-gold)' : 'size-6 lg:size-7'}
+            strokeWidth={2}
+          />
         </span>
         {prize && (
           <span className="leading-tight">
             <span className="max-sm:sr-only">Ваш код </span>
-            <span className="text-[#e2b33d]">{prize.label}</span>
+            <span className="text-(--promo-gold)">{prize.label}</span>
           </span>
         )}
         {badge && !prize && (

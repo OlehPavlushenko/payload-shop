@@ -329,7 +329,7 @@ export async function CatalogView({
             <div className="grid gap-5 border-t pt-10 md:pt-14 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
                 <Eyebrow>{isBrandPage ? 'Про бренд' : 'Про розділ'}</Eyebrow>
-                <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-heading text-balance md:text-[28px]">
+                <h2 className="mt-2 text-2xl leading-tight font-(--title-weight) tracking-tight text-heading text-balance md:text-[28px]">
                   {title}
                 </h2>
               </div>

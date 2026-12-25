@@ -20,8 +20,9 @@ import type { Product } from '@/payload-types'
 import { AddToCart } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
 import { CompareButton } from '@/components/compare/CompareButton'
+import { words } from '@/features/words'
 import { cn } from '@/utilities/cn'
-import { ArrowUp, Gift, RotateCcw, ShieldCheck, Tag, Truck } from 'lucide-react'
+import { ArrowUp, Gift, RotateCcw, ShieldCheck, Tag, Truck, Wallet } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
@@ -221,12 +222,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
       </div>
 
       <ul className="rounded-lg border border-border bg-card px-4">
-        <InfoRow
-          icon={<Truck className="size-4.5" strokeWidth={1.75} />}
-          title="Відправимо за 1 робочий день"
-        >
+        <InfoRow icon={<Truck className="size-4.5" strokeWidth={1.75} />} title={words.dispatch}>
           {/* Parts break only at «·»: never a lone «умови» on a line */}
-          Нова Пошта, Укрпошта, Meest ·{' '}
+          {words.carriers} ·{' '}
           <span className="whitespace-nowrap">
             1–3 дні ·{' '}
             <Link
@@ -237,11 +235,20 @@ export function ProductBuyBox({ product }: { product: Product }) {
             </Link>
           </span>
         </InfoRow>
-        <InfoRow icon={<Gift className="size-4.5" strokeWidth={1.75} />} title={freeLine}>
+        <InfoRow
+          icon={
+            freeWhere ? (
+              <Gift className="size-4.5" strokeWidth={1.75} />
+            ) : (
+              <Wallet className="size-4.5" strokeWidth={1.75} />
+            )
+          }
+          title={freeLine}
+        >
           {/* The same rule as the cart and checkout: a courier is never free */}
           {freeWhere && (
             <>
-              <span className="whitespace-nowrap">{freeWhere} ·</span>{' '}
+              <span className="whitespace-nowrap">{freeWhere}.</span>{' '}
             </>
           )}
           <span className="whitespace-nowrap">Оплата при отриманні</span>{' '}
@@ -249,15 +256,21 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </InfoRow>
         <InfoRow
           icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />}
-          title="Оригінал від CHOICE"
+          title={words.trust.title}
         >
-          Офіційний представник ·{' '}
-          <Link
-            className="whitespace-nowrap underline underline-offset-2 hover:text-heading"
-            href="/certificates"
-          >
-            сертифікати якості
-          </Link>
+          {words.trust.text}
+          {words.trust.link && (
+            <>
+              {' '}
+              ·{' '}
+              <Link
+                className="whitespace-nowrap underline underline-offset-2 hover:text-heading"
+                href={words.trust.link.href}
+              >
+                {words.trust.link.label}
+              </Link>
+            </>
+          )}
         </InfoRow>
       </ul>
 

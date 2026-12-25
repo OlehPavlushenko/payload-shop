@@ -5,6 +5,7 @@
 //     «Назва_Характеристики / Значення_Характеристики», «Продукт_на_сайті»), Ukrainian or Russian headers;
 //   - Horoshop's export («Артикул», «Назва (UA)», «Розділ», «Фото», «Батьківський артикул» = variants);
 //   - WooCommerce's product CSV («Type» simple / variable / variation, «Parent», «Attribute N name / value(s)»);
+//   - Weblium's CSV («❌ID», «❌Variant», «Option»: ./readWeblium.server);
 //   - any other table with the usual headers (Артикул, Назва, Ціна, Залишок, Фото, Бренд, Категорія…).
 // Variants: rows of one group become one product; the characteristics whose values differ inside the group (or the
 // WooCommerce attributes) are its options, at most 3. Prices in kopecks. Plain data out; ./plan.server and
@@ -35,7 +36,7 @@ const lc = (s: string) => s.trim().toLowerCase()
 
 /** The longest start the titles share, cut at a word («Крем 50 мл» + «Крем 100 мл» → «Крем»). */
 function commonTitle(titles: string[]) {
-  if (titles.length < 2) return titles[0] ?? ''
+  if (new Set(titles).size < 2) return titles[0] ?? ''
   let p = titles[0]
   for (const t of titles) while (!t.startsWith(p)) p = p.slice(0, -1)
   const cut = p.replace(/[\s,(–—-]+\S*$/, '').trim()
@@ -67,6 +68,11 @@ function toProducts(items: SourceItem[]): { products: SourceProduct[]; warnings:
         : rows.find((r) => r.categoryPath?.length)?.categoryPath,
       urls: [...new Set(all.map((r) => r.url).filter((u): u is string => !!u))],
       pictures: [...new Set(all.flatMap((r) => r.pictures))].slice(0, 10),
+      ...(first.slug && {
+        slug: first.slug,
+        seo: first.seo,
+        hidden: rows.every((r) => r.hidden),
+      }),
     }
     if (rows.length === 1) {
       const r = rows[0]
@@ -144,11 +150,14 @@ function toProducts(items: SourceItem[]): { products: SourceProduct[]; warnings:
         !names.includes(p.name) &&
         rows.every((r) => r.params.some((x) => x.name === p.name && lc(x.value) === lc(p.value))),
     )
+    // One SKU on every variant is the product's own: two variants may not share one (lib/variantSku)
+    const sameSku = unique.every((v) => v.sku && v.sku === unique[0].sku) ? unique[0].sku : null
+    if (sameSku) unique.forEach((v) => (v.sku = null))
     const prices = unique.map((v) => v.price).filter((p) => p > 0)
     products.push({
       ...base,
       title,
-      sku: parent?.sku ?? null,
+      sku: parent?.sku ?? sameSku ?? null,
       params: shared,
       price: prices.length ? Math.min(...prices) : null,
       oldPrice: null,
@@ -168,6 +177,7 @@ export async function readCatalogue(buf: Buffer, fileName: string): Promise<Cata
   let categories: SourceCategory[] = []
   let shop: string | null = null
   let currency: string | null = null
+  let notes: string[] = []
   if (f === 'yml') {
     const y = fromYml(buf)
     ;({ items, categories, shop, currency } = y)
@@ -191,8 +201,10 @@ export async function readCatalogue(buf: Buffer, fileName: string): Promise<Cata
     }
     const t = fromTable(table)
     ;({ items, kind, currency } = t)
+    notes = t.warnings ?? []
   }
   const { products, warnings } = toProducts(items.filter((i) => i.title))
+  warnings.unshift(...notes)
   if (currency && !/^(uah|грн|₴)$/i.test(currency))
     warnings.unshift(
       `Ціни у файлі в ${currency}, а магазин рахує в гривнях — перевірте ціни після переїзду.`,

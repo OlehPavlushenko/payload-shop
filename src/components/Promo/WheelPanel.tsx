@@ -30,6 +30,14 @@ type PanelProps = {
   onDismiss: () => void
 }
 
+/** A dark label (typed as #rrggbb) needs no shadow: it only smudges it on a light segment. */
+const isDark = (hex?: string | null) => {
+  const [red, green, blue] = (hex?.match(/[\da-f]{2}/gi) ?? ['ff', 'ff', 'ff']).map((x) =>
+    parseInt(x, 16),
+  )
+  return red * 0.3 + green * 0.59 + blue * 0.11 < 140
+}
+
 export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function WheelPanel(
   { settings, result, onResult, onClose, onDismiss },
   ref,
@@ -159,7 +167,11 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             const a = ((i * 2 + 1) * 180) / n - 90
             return (
               <span
-                className={cn('bh-wheel__label', a > 90 && a < 270 && 'bh-wheel__label--flip')}
+                className={cn(
+                  'bh-wheel__label',
+                  !isDark(s.textColor) && 'bh-wheel__label--light',
+                  a > 90 && a < 270 && 'bh-wheel__label--flip',
+                )}
                 key={s.id ?? i}
                 style={
                   { '--i': i, '--n': n, color: s.textColor || '#ffffff' } as React.CSSProperties
@@ -197,7 +209,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
   const body = (
     <div className="grid gap-3">
       {settings.eyebrow && (
-        <p className="text-xs font-bold tracking-[0.1em] text-[#e2b33d] uppercase">
+        <p className="text-xs font-bold tracking-[0.1em] text-(--promo-gold) uppercase">
           {settings.eyebrow}
         </p>
       )}
@@ -221,18 +233,18 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           ) : result.mailed ? (
             <p className="text-[17px] leading-normal text-white">
               З цим email колесо вже крутили: приз —{' '}
-              <strong className="text-[#e2b33d]">{result.label}</strong>. Код ми надіслали на{' '}
+              <strong className="text-(--promo-gold)">{result.label}</strong>. Код ми надіслали на{' '}
               <strong className="font-semibold break-all">{result.email}</strong> — перевірте пошту.
             </p>
           ) : (
             <>
               <p className="text-xl text-white">
-                Ваш приз: <strong className="text-[#e2b33d]">{result.label}</strong>
+                Ваш приз: <strong className="text-(--promo-gold)">{result.label}</strong>
               </p>
               <div className="rounded-[16px] bg-(--cream) p-1.5 text-(--ink)">
                 <CodeChip code={result.code} />
               </div>
-              <p className="text-sm text-[#b9d8ad]">
+              <p className="text-sm text-(--promo-soft)">
                 {result.already ? 'Цей email уже з нами — ось ваш приз. ' : ''}
                 Код застосовано до кошика — знижка буде при оформленні.
                 {result.code.includes('-') && (
@@ -279,7 +291,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             aria-label="Email"
             aria-required
             autoComplete="email"
-            className="h-12 rounded-lg border border-white/15 bg-white px-4 text-(--ink) placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
+            className="h-12 rounded-lg border border-white/15 bg-white px-4 text-(--ink) placeholder:text-(--ink)/65 focus:border-(--promo-gold) focus:ring-2 focus:ring-(--promo-gold)/50 focus:outline-none aria-invalid:border-[#e07a7c]"
             disabled={spinning}
             inputMode="email"
             name="email"
@@ -294,7 +306,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           )}
           <button
             aria-busy={spinning}
-            className="h-13 rounded-lg bg-gradient-to-r from-[#e07a3a] to-[#bc4749] px-6 font-bold tracking-[0.05em] text-white uppercase shadow-[0_12px_28px_-8px_rgb(188_71_73/0.6)] transition-[filter] hover:brightness-110 disabled:opacity-80"
+            className="h-13 rounded-lg bg-gradient-to-r from-(--promo-from) to-(--promo-to) px-6 font-bold text-white shadow-[0_12px_28px_-8px_color-mix(in_srgb,var(--promo-to)_60%,transparent)] transition-[filter] hover:brightness-110 disabled:opacity-80"
             disabled={spinning}
             type="submit"
           >
@@ -313,9 +325,9 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       )}
       {!result && (
         /* «Later» folds it into the gift button; «never» hides the button too (for 7 days) */
-        <div className="mt-1 flex flex-col items-start gap-1.5 text-sm">
+        <div className="mt-1 flex flex-col items-start text-sm">
           <button
-            className="text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+            className="min-h-8 text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline"
             disabled={spinning}
             onClick={onClose}
             type="button"
@@ -323,7 +335,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             Не зараз — крутну пізніше
           </button>
           <button
-            className="text-[13px] text-white/45 underline-offset-4 transition-colors hover:text-white hover:underline"
+            className="min-h-8 text-[13px] text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
             disabled={spinning}
             onClick={onDismiss}
             type="button"
@@ -341,7 +353,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       aria-modal="false"
       className={cn(
         'fixed z-70 overflow-hidden bg-(--ink) text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] outline-none',
-        'bg-[radial-gradient(120%_80%_at_0%_50%,rgb(74_138_66/0.45),transparent_60%),radial-gradient(60%_50%_at_100%_0%,rgb(226_179_61/0.12),transparent_70%)]',
+        'bg-[radial-gradient(120%_80%_at_0%_50%,color-mix(in_srgb,var(--promo-glow)_45%,transparent),transparent_60%),radial-gradient(60%_50%_at_100%_0%,color-mix(in_srgb,var(--promo-gold)_12%,transparent),transparent_70%)]',
         // Phone: a bottom sheet; desktop: a panel on the left, full height
         'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[26px] lg:inset-x-auto lg:top-0 lg:left-0 lg:max-h-none lg:w-[min(780px,62vw)] lg:rounded-t-none lg:rounded-r-[32px]',
       )}
@@ -352,7 +364,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
     >
       <button
         aria-label="Закрити"
-        className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-[#e2b33d] focus-visible:outline-none"
+        className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-(--promo-gold) focus-visible:outline-none"
         onClick={onClose}
         type="button"
       >
@@ -373,10 +385,10 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
         /* Phone: the wheel's top half peeks above the form */
         <div className="max-h-[92dvh] overflow-y-auto overscroll-contain">
           <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25" />
-          <div className="relative mx-auto h-[min(52vw,220px)] w-[min(88vw,400px)] overflow-hidden pt-7">
+          <div className="relative mx-auto h-[min(calc(52vw+16px),236px)] w-[min(88vw,400px)] overflow-hidden pt-7">
             <div className="px-[3.5%]">{wheel('top')}</div>
           </div>
-          <div className="relative -mt-3 rounded-t-[22px] bg-[#223423] px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-14px_30px_-12px_rgb(0_0_0/0.5)]">
+          <div className="relative -mt-3 rounded-t-[22px] bg-(--promo-sheet) px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-14px_30px_-12px_rgb(0_0_0/0.5)]">
             {body}
           </div>
         </div>

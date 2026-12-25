@@ -4,6 +4,7 @@
 // values go to the quick chips above the grid; and the shop-wide rules (options with no products greyed with «0»
 // or hidden; on desktops a left column or a bar above the grid). Without a saved setup the defaults below apply. Plain TypeScript, shared by the server pages
 // (components/catalog/CatalogView, app/(app)/search) and the storefront filters (components/filters).
+import { FILTER_LABELS } from './productFilters'
 
 export type FilterSource =
   | 'price'
@@ -46,9 +47,9 @@ export const SOURCES: { value: FilterSource; label: string; displays: FilterDisp
   { value: 'rating', label: 'Рейтинг', displays: ['stars'] },
   { value: 'brand', label: 'Бренд', displays: ['checkbox', 'chips', 'tiles'] },
   { value: 'category', label: 'Категорія (пошук)', displays: ['checkbox', 'chips'] },
-  { value: 'purpose', label: 'Для чого', displays: ['tiles', 'checkbox', 'chips'] },
-  { value: 'form', label: 'Форма випуску', displays: ['checkbox', 'chips', 'tiles'] },
-  { value: 'features', label: 'Особливості', displays: ['chips', 'checkbox'] },
+  { value: 'purpose', label: FILTER_LABELS.purpose, displays: ['tiles', 'checkbox', 'chips'] },
+  { value: 'form', label: FILTER_LABELS.form, displays: ['checkbox', 'chips', 'tiles'] },
+  { value: 'features', label: FILTER_LABELS.features, displays: ['chips', 'checkbox'] },
   {
     value: 'variant',
     label: 'Варіант товару (колір, розмір…)',

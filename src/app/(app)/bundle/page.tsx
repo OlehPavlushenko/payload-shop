@@ -8,6 +8,7 @@ import configPromise from '@payload-config'
 import { ArrowRight, Gift, Plus } from 'lucide-react'
 import type { Metadata } from 'next'
 
+import { words } from '@/features/words'
 import { staticPageMeta } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -182,8 +183,4 @@ export default async function BundlesPage() {
 }
 
 export const generateMetadata = (): Promise<Metadata> =>
-  staticPageMeta(
-    '/bundle',
-    'Збери свій набір',
-    'Набори-конструктори: складіть свій набір косметики, засобів для дому чи програму для схуднення.',
-  )
+  staticPageMeta('/bundle', 'Збери свій набір', words.bundle)

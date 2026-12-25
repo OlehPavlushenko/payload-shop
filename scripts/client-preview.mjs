@@ -21,6 +21,16 @@ const PORT = '3200'
 const URL = `http://localhost:${PORT}`
 const dir = path.join(root, 'data/clients', client)
 const db = path.join(dir, 'shop.db')
+// A client with a fill script has its own goods: never replace them with a copy of our database
+if (
+  existsSync(path.join(root, 'clients', client, 'fill')) &&
+  (process.argv.includes('--fresh') || !existsSync(db))
+) {
+  console.error(
+    `[preview] ${client} has its own data: fill it with clients/${client}/fill/index.ts (the command is in its header), without --fresh`,
+  )
+  process.exit(1)
+}
 mkdirSync(dir, { recursive: true })
 if (process.argv.includes('--fresh') && existsSync(db)) rmSync(db)
 if (!existsSync(db)) {
@@ -30,14 +40,21 @@ if (!existsSync(db)) {
   src.close()
 }
 
+const shopName = readFileSync(path.join(root, 'clients', client, 'client.config.ts'), 'utf8').match(
+  /^  name: ['"](.+)['"],$/m,
+)?.[1]
 const env = {
   ...process.env,
   CLIENT: client,
+  // Its own name in the header, footer, titles and letters, not the one from .env
+  ...(shopName && { SITE_NAME: shopName, COMPANY_NAME: shopName }),
   NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000',
   OUTBOUND_OFF: '1',
   LOCAL_IMAGES: '1',
   JOBS_OFF: '1',
   DATABASE_URL: `file:./data/clients/${client}/shop.db`,
+  // A client with its own photos (its fill script made data/clients/<client>/public/media) never touches ours
+  ...(existsSync(path.join(dir, 'public/media')) && { FILES_DIR: dir }),
   NEXT_PUBLIC_SERVER_URL: URL,
   PAYLOAD_PUBLIC_SERVER_URL: URL,
   NEXT_DIST_DIR: `.next/client-${client}`,
@@ -91,6 +108,11 @@ if (
 console.log(
   `[preview] ${client} at ${URL} (admin ${URL}/admin — the same logins as the copied database). Ctrl+C stops it.`,
 )
+// Settings cached by an earlier run: a fill script changes the database outside the shop, so nothing dropped them
+rmSync(path.join(root, `.next/client-${client}/cache/fetch-cache`), {
+  recursive: true,
+  force: true,
+})
 const next = spawn(process.execPath, [nextBin, 'start', '-p', PORT], {
   cwd: root,
   env,

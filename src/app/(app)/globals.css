@@ -85,9 +85,9 @@
    capitals, in the dark green on section headings and in the text colour inside the hero and dark tiles */
   .accent {
     font-family: var(--font-accent-family), Georgia, serif;
-    font-style: italic;
-    font-weight: 600;
-    font-size: 1.16em;
+    font-style: var(--accent-style, italic);
+    font-weight: var(--accent-weight, 600);
+    font-size: var(--accent-size, 1.16em);
     line-height: 0.9;
     letter-spacing: -0.01em;
     color: var(--accent-ink, #2f6a2a);
@@ -113,7 +113,7 @@
      28px on phones up to 44px on wide screens, tight lines and tracking. */
   .sec-title {
     font-size: clamp(1.75rem, 1.15rem + 1.9vw, 2.75rem);
-    font-weight: 600;
+    font-weight: var(--title-weight);
     line-height: 1.06;
     letter-spacing: -0.025em;
     text-wrap: balance;
@@ -188,6 +188,19 @@
   --accent-ink: #2f6a2a;
   --ink: #1c2a1d;
   --cream: #f5f4ef;
+  /* The hero slider's photo below 1024 px: shape on tablets, corners; weights of headings (h1–h4, section titles) */
+  --hero-tablet: 2/1;
+  --hero-photo-radius: 0px;
+  --heading-weight: 700;
+  --title-weight: 600;
+  /* The spin wheel and its button (components/Promo) */
+  --promo-from: #e07a3a;
+  --promo-to: #bc4749;
+  --promo-gold: #e2b33d;
+  --promo-glow: #4a8a42;
+  --promo-sheet: #223423;
+  --promo-soft: #b9d8ad;
+  --promo-leaf: #9cc46a;
   /* The order buttons (components/checkout/orderCta) */
   --cta: var(--sale);
   /* Fonts: the faces of src/themes/fonts; a preset points these at others (lib/theme) */
@@ -323,7 +336,7 @@
   h3,
   h4 {
     @apply font-heading text-heading;
-    font-weight: 700;
+    font-weight: var(--heading-weight);
     line-height: 1.1;
     letter-spacing: -0.025em;
     text-wrap: balance;

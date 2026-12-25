@@ -7,6 +7,8 @@
 // menu (lib/admin/menu `feature`), the block chooser and the parts' tabs or groups; its pages and API answer 404; its storefront parts render
 // nothing. Plain data, safe in the browser.
 
+import type { ShopFilters, ShopWords } from './words'
+
 export const FEATURES = {
   quiz: {
     label: 'Підбір за 30 секунд',
@@ -209,4 +211,8 @@ export type ClientConfig = {
   features: Record<FeatureKey, boolean>
   /** The theme preset (src/themes/presets) when the «Тема сайту» global has none chosen. */
   theme?: string
+  /** The shop's own words in the shared code (./words); the rest is neutral. */
+  words?: Partial<ShopWords>
+  /** The product's filter groups when they aren't the default ones (lib/productFilters). */
+  filters?: ShopFilters
 }

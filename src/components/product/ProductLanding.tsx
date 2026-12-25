@@ -9,6 +9,7 @@ import type { Category, Media, Product } from '@/payload-types'
 
 import { RichText } from '@/components/RichText'
 import { cn } from '@/utilities/cn'
+import { words } from '@/features/words'
 import { Check } from 'lucide-react'
 import Image from 'next/image'
 import React from 'react'
@@ -258,7 +259,9 @@ export function ProductLanding({ product }: { product: Product }) {
 
         {usage.length > 0 && (
           <div className="rounded-[20px] bg-muted p-[clamp(1.25rem,3vw,2.25rem)]">
-            <h3 className={title}>{care ? 'Як використовувати' : 'Як приймати'}</h3>
+            <h3 className={title}>
+              {words.usage || (care ? 'Як використовувати' : 'Як приймати')}
+            </h3>
             {/* Even rows: 4 steps are 2 × 2 (3 + 1 left the last one stretched across), 3 or 5+ fill rows of 3 */}
             <ol
               className={cn(
@@ -368,10 +371,9 @@ export function ProductLanding({ product }: { product: Product }) {
           </div>
         ) : null}
 
-        <p className="text-center text-xs text-muted-foreground">
-          Інформація від виробника CHOICE Ukraine. Перед застосуванням ознайомтеся з інструкцією на
-          упаковці.
-        </p>
+        {words.productNote && (
+          <p className="text-center text-xs text-muted-foreground">{words.productNote}</p>
+        )}
       </div>
     </section>
   )

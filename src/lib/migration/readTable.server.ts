@@ -1,8 +1,9 @@
 // «Переїзд»: a table export (Prom, Horoshop, WooCommerce or any with the usual headers, Ukrainian or Russian) → items:
 // columns found by their header aliases, the kind told by its headers, Prom's repeated characteristic pairs,
-// WooCommerce attributes, variant groups by group id / parent SKU. lib/suppliers/parse.server stockOf.
+// WooCommerce attributes, variant groups by group id / parent SKU. Weblium's export: ./readWeblium.server. lib/suppliers/parse.server stockOf.
 import { stockOf } from '@/lib/suppliers/parse.server'
 
+import { fromWeblium, isWeblium } from './readWeblium.server'
 import { kop, text, urlList, type Param, type SourceItem, type SourceKind } from './source'
 
 // ——— Tables (Prom, Horoshop, WooCommerce, any) ———
@@ -74,10 +75,13 @@ export function fromTable(rows: unknown[][]): {
   items: SourceItem[]
   kind: SourceKind
   currency: string | null
+  warnings?: string[]
 } {
   const headAt = rows.findIndex((r) => r.filter((c) => c != null && String(c).trim()).length >= 2)
   if (headAt < 0) throw new Error('У файлі немає рядка заголовків.')
   const head = rows[headAt].map((c) => String(c ?? '').trim())
+  if (isWeblium(head))
+    return { ...fromWeblium(rows.slice(headAt)), kind: 'weblium', currency: null }
   const kind = tableKind(head)
   const at = Object.fromEntries(
     (Object.keys(ALIASES) as Col[]).map((k) => [k, head.findIndex((h) => ALIASES[k].test(h))]),

@@ -16,6 +16,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
+import { words } from '@/features/words'
 import type { FaqBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -54,9 +55,7 @@ export const FaqBlock = async ({
         </span>
         <div>
           <p className="font-semibold text-heading">Консультант на зв’язку</p>
-          <p className="text-sm text-balance text-muted-foreground">
-            Підберемо догляд чи програму під ваш запит
-          </p>
+          <p className="text-sm text-balance text-muted-foreground">{words.consultant}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -181,7 +180,10 @@ export const FaqBlock = async ({
 export async function helpLinks() {
   const footer = await getCachedGlobal('footer', 0)()
   const social = (p: string) => (footer.socials ?? []).find((x) => x.platform === p)?.url || null
-  const digits = (footer.contacts?.phone ?? '').replace(/\D/g, '')
+  // The shop's phone is a Viber too, unless the contact button lists its channels without Viber
+  const channels = footer.contactButton?.channels ?? []
+  const viberByPhone = !channels.length || channels.includes('viber')
+  const digits = viberByPhone ? (footer.contacts?.phone ?? '').replace(/\D/g, '') : ''
   return {
     telegram: social('telegram'),
     viber: social('viber') || (digits ? `viber://chat?number=%2B${digits}` : null),

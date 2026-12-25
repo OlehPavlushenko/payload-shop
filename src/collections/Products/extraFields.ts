@@ -8,7 +8,7 @@ import type { ArrayField, Field, GroupField } from 'payload'
 
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { cleanGtin, GTIN_WRONG, isGtin } from '@/lib/gtin'
-import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
+import { FEATURE_OPTIONS, FILTER_LABELS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 /** Old price shown crossed out next to the price (kopecks). Empty = no sale. */
 export const compareAtPriceField = (): Field =>
@@ -211,13 +211,19 @@ export const filterFields: Field = {
     description: 'За цими полями покупці фільтрують товари. Імпорт заповнює їх автоматично.',
   },
   fields: [
-    { name: 'form', type: 'select', label: 'Форма випуску', options: FORM_OPTIONS, index: true },
-    { name: 'purpose', type: 'select', hasMany: true, label: 'Для чого', options: PURPOSE_OPTIONS },
+    { name: 'form', type: 'select', label: FILTER_LABELS.form, options: FORM_OPTIONS, index: true },
+    {
+      name: 'purpose',
+      type: 'select',
+      hasMany: true,
+      label: FILTER_LABELS.purpose,
+      options: PURPOSE_OPTIONS,
+    },
     {
       name: 'features',
       type: 'select',
       hasMany: true,
-      label: 'Особливості',
+      label: FILTER_LABELS.features,
       options: FEATURE_OPTIONS,
     },
   ],

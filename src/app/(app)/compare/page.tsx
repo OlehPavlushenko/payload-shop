@@ -10,7 +10,7 @@ import React from 'react'
 
 import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { getCategoryTree } from '@/lib/categoryTree'
-import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
+import { FEATURE_OPTIONS, FILTER_LABELS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 import type { Media } from '@/payload-types'
 
 import { CompareTable, type CompareColumn, type CompareRow } from './CompareTable'
@@ -92,12 +92,12 @@ export default async function ComparePage({
       { group: 'Основне', label: 'Бренд', values: products.map(brand) },
       {
         group: 'Основне',
-        label: 'Форма випуску',
+        label: FILTER_LABELS.form,
         values: products.map((p) => label(FORM_OPTIONS, p.form)),
       },
       {
         group: 'Основне',
-        label: 'Для чого',
+        label: FILTER_LABELS.purpose,
         values: products.map((p) =>
           ((p.purpose ?? []) as string[])
             .map((v) => label(PURPOSE_OPTIONS, v))
@@ -107,7 +107,7 @@ export default async function ComparePage({
       },
       {
         group: 'Основне',
-        label: 'Особливості',
+        label: FILTER_LABELS.features,
         values: products.map((p) =>
           ((p.features ?? []) as string[])
             .map((v) => label(FEATURE_OPTIONS, v))

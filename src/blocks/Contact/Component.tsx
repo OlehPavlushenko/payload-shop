@@ -109,7 +109,7 @@ export async function ContactBlock({ text, image, formHeading, form, visual }: P
                   <li key={s.id ?? s.platform}>
                     <a
                       aria-label={s.platform}
-                      className="flex size-8 items-center justify-center rounded-full border text-heading transition-colors hover:border-primary hover:text-primary"
+                      className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors hover:border-primary hover:text-primary"
                       href={s.url}
                       rel="noopener noreferrer"
                       target="_blank"
