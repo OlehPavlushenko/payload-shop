@@ -48,6 +48,7 @@ import { EmptyCart, useStickyFit } from './ui'
 import { useCheckoutDraft } from './useCheckoutDraft'
 import { useCheckoutForm } from './useCheckoutForm'
 import { useDeliveryEstimates } from './useDeliveryEstimate'
+import { useNoCart } from './useNoCart'
 
 export type CheckoutSettingsProps = {
   notice?: string | null
@@ -79,6 +80,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const { user } = useAuth()
   const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
+  const noCart = useNoCart(cart, user)
   const cartLines = useCartLines(cart)
   const { items, lines, subtotal, volume, bundle, bundleGroups, bundleClaims } = cartLines
   const desktop = useMediaQuery('(min-width: 1024px)')
@@ -268,7 +270,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
       </section>
     )
   }
-  if (!sending && !isLoading && cart !== undefined && !items.length) {
+  if (!sending && !isLoading && (cart !== undefined || noCart) && !items.length) {
     return <EmptyCart />
   }
   if (!sending && !items.length && (isLoading || cart === undefined)) {

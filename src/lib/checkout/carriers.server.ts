@@ -348,9 +348,15 @@ async function daPoints(city: string, q: string): Promise<Place[]> {
 }
 
 /** Cities of a carrier that delivers there (2+ letters typed). */
+/** The made-up directory: the guest demo, and a shop put online to show before it has its Nova Poshta key (nothing goes
+ *  outside: OUTBOUND_OFF=1), so its visitors can still go through the whole checkout. */
+const demoDirectory = (carrier: Carrier) =>
+  guestMode() ||
+  (carrier === 'np' && process.env.OUTBOUND_OFF === '1' && !process.env.NOVA_POSHTA_API_KEY)
+
 export async function findCities(carrier: Carrier, q: string): Promise<Place[]> {
   if (q.trim().length < 2) return []
-  if (guestMode()) return demoCities(q)
+  if (demoDirectory(carrier)) return demoCities(q)
   if (carrier === 'np') return npCities(q.trim())
   if (carrier === 'meest') return meestCities(q.trim())
   if (carrier === 'delivery') return daCities(q.trim())
@@ -365,7 +371,7 @@ export async function findPoints(
   q: string,
 ): Promise<Place[]> {
   if (!city) return []
-  if (guestMode()) return demoPoints(city, type, q)
+  if (demoDirectory(carrier)) return demoPoints(city, type, q)
   const list =
     carrier === 'np'
       ? await npPoints(city, type, q)

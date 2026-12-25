@@ -4,6 +4,7 @@
 // strategy lets in only with the flag, the cookie and the made-up account. Stubs, no database.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { findCities, findPoints } from '@/lib/checkout/carriers.server'
 import { demoCities, demoPoints } from '@/lib/checkout/demoDirectory'
 import { GUEST_COOKIE, GUEST_MESSAGE, guestAnswer, guestTarget } from '@/lib/guest'
 import { LOCAL_WRITES, sealDb, WRITES } from '@/lib/guest.server'
@@ -106,6 +107,16 @@ describe('guestAnswer', () => {
     expect(demoPoints(kyiv.id, 'branch', '')).toHaveLength(12)
     expect(demoPoints(kyiv.id, 'postomat', '2101')[0].name).toContain('Поштомат №2101')
     expect(demoPoints('other', 'branch', '')).toEqual([])
+  })
+
+  it('a shop shown online without a Nova Poshta key offers the made-up directory; a live one does not', async () => {
+    vi.stubEnv('NOVA_POSHTA_API_KEY', '')
+    vi.stubEnv('OUTBOUND_OFF', '1')
+    const [lviv] = await findCities('np', 'Львів')
+    expect(lviv.name).toBe('м. Львів')
+    expect(await findPoints('np', lviv.id, 'branch', '')).toHaveLength(12)
+    vi.stubEnv('OUTBOUND_OFF', '')
+    await expect(findCities('np', 'Львів')).rejects.toThrow('Нова Пошта не підключена')
   })
 
   it('logs out by dropping the cookie', () => {

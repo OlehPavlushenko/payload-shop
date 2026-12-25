@@ -88,3 +88,10 @@ test('an empty form is not sent: the first wrong field gets the focus', async ({
   )
   expect(posted).toBe(false)
 })
+
+test('checkout without a cart says so and leads to the catalogue', async ({ page }) => {
+  await page.goto('/checkout')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'У кошику поки порожньо' })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'До каталогу' })).toBeVisible()
+})
