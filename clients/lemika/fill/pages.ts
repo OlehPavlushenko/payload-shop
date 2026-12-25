@@ -146,6 +146,40 @@ export async function fillPages(
     ],
   }
 
+  // The shop's real reviews once there is one (run the fill again). Until then the demo shows where they will stand:
+  // cards that say «Приклад» themselves, no invented buyers
+  const { totalDocs: realReviews } = await payload.count({
+    collection: 'reviews',
+    where: { status: { equals: 'approved' } },
+    overrideAccess: true,
+  })
+  const reviews: Block = {
+    blockType: 'reviewsWall',
+    eyebrow: 'Відгуки',
+    heading: 'Що кажуть *мами*',
+    background: 'none',
+    ...(realReviews
+      ? { source: 'shop', limit: 8 }
+      : {
+          source: 'manual',
+          text: 'Так виглядатиме розділ: приклади замінимо справжніми відгуками.',
+          reviews: [
+            [
+              'Про гру',
+              'Тут мама розкаже, у що грається дитина: що «готує» першим, кого пригощає і чи відкладає телефон.',
+            ],
+            [
+              'Про якість',
+              'Тут напишуть, як тримаються деталі після місяця щоденної гри й чи легко їх мити.',
+            ],
+            [
+              'Про подарунок',
+              'Тут буде історія, як набір дарували на день народження і що сказала іменинниця.',
+            ],
+          ].map(([title, text]) => ({ stars: 5, title, text, author: 'Приклад відгуку' })),
+        }),
+  }
+
   await page(
     'home',
     'Головна',
@@ -289,8 +323,7 @@ export async function fillPages(
         buttonLabel: 'Підібрати іграшку',
       },
       statePayments({ buttonLabel: 'Доставка та оплата', buttonUrl: '/delivery-and-payment' }),
-      // Real reviews only: the section appears by itself with the first approved one
-      { blockType: 'reviewsWall', source: 'shop', heading: 'Що кажуть *мами*', limit: 8 },
+      reviews,
       {
         blockType: 'shortVideos',
         eyebrow: 'Відео',
