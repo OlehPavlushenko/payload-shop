@@ -9,6 +9,7 @@ import type { Payload } from 'payload'
 import { longDate } from '@/lib/dates'
 
 import type { Filled } from './catalogue'
+import type { Clips } from './clips'
 import type { Brand } from './media'
 
 type Block = { blockType: string } & Record<string, unknown>
@@ -54,7 +55,13 @@ const FAQ = {
   },
 }
 
-export async function fillPages(payload: Payload, c: Filled, m: Brand, source: string) {
+export async function fillPages(
+  payload: Payload,
+  c: Filled,
+  m: Brand,
+  clips: Clips,
+  source: string,
+) {
   const context = { disableRevalidate: true }
   const editorConfig = await editorConfigFactory.default({ config: payload.config })
   const rich = (markdown: string) => convertMarkdownToLexical({ editorConfig, markdown })
@@ -257,7 +264,7 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
       },
       {
         blockType: 'bundleTeaser',
-        builder: 'kukhnia',
+        builder: 'kitchen',
         heading: null,
         buttonLabel: 'Зібрати набір',
       },
@@ -274,16 +281,7 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
         buttonUrl: '/about-us',
         background: 'secondary',
       },
-      {
-        blockType: 'productList',
-        eyebrow: 'Подарунки',
-        heading: 'Готові *набори*',
-        linkLabel: 'Усі набори',
-        category: c.catId.sets,
-        layout: 'slider',
-        limit: 8,
-        background: 'none',
-      },
+      { blockType: 'forYou', background: 'none' },
       {
         blockType: 'quizTeaser',
         heading: 'Не знаєте, що подарувати?',
@@ -293,7 +291,15 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
       statePayments({ buttonLabel: 'Доставка та оплата', buttonUrl: '/delivery-and-payment' }),
       // Real reviews only: the section appears by itself with the first approved one
       { blockType: 'reviewsWall', source: 'shop', heading: 'Що кажуть *мами*', limit: 8 },
-      { blockType: 'forYou', background: 'none' },
+      {
+        blockType: 'shortVideos',
+        eyebrow: 'Відео',
+        heading: 'Іграшки *в дії*',
+        text: 'Розбираємо, саджаємо, закручуємо. Іграшку з кадру можна одразу покласти в кошик.',
+        format: 'vertical',
+        items: clips,
+        background: 'none',
+      },
       {
         blockType: 'faq',
         layout: 'split',
@@ -502,7 +508,7 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
       { blockType: 'saleProducts', background: 'none' },
       {
         blockType: 'bundleTeaser',
-        builder: 'kukhnia',
+        builder: 'kitchen',
         heading: null,
         buttonLabel: 'Зібрати набір',
       },

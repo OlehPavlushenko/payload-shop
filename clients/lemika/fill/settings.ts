@@ -46,7 +46,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
     announcements: [
       { text: 'Замовлення до **15:00** відправляємо того ж дня', url: '/delivery-and-payment' },
       { text: 'Приймаємо **державні дитячі виплати**', url: '/delivery-and-payment' },
-      { text: 'Збери свій набір і заощадь до **15%**', url: '/bundle/kukhnia' },
+      { text: 'Збери свій набір і заощадь до **15%**', url: '/bundle/kitchen' },
     ],
     marquee: [],
   })
@@ -259,7 +259,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
     builders: [
       {
         title: 'Збери свою кухню',
-        slug: 'kukhnia',
+        slug: 'kitchen',
         enabled: true,
         short: 'Кухня',
         text: 'Оберіть від 3 іграшок для дитячої кухні: що більше в наборі, то більша знижка.',
@@ -306,7 +306,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
       },
       {
         title: 'Збери свій город',
-        slug: 'horod',
+        slug: 'garden',
         enabled: true,
         short: 'Город',
         text: 'Морква, помідори, кукурудза та фрукти: зібрати врожай, помити й відкрити власну крамничку.',
@@ -330,7 +330,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
       },
       {
         title: 'Відкрий своє кафе',
-        slug: 'kafe',
+        slug: 'cafe',
         enabled: true,
         short: 'Кафе',
         text: 'Кава, тости, піца й бургери: приймаємо замовлення та пригощаємо всю родину.',
@@ -357,7 +357,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
       },
       {
         title: 'Ігри для пальчиків',
-        slug: 'palchyky',
+        slug: 'sorters',
         enabled: true,
         short: 'Пальчики',
         text: 'Сортери й антистреси: закручувати, нанизувати, клацати. Гра для рук удома й у дорозі.',

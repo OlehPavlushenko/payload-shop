@@ -573,6 +573,8 @@
   the hovered colour (a plain «Колір» keeps the tooltip); type names: lib/variantTypes.server → ShopSettings typeLabel, look in
   components/ProductCard. The ring is inside the dot (a slider cut it). Check: Lemika /catalog/hotovi-nabory, hover a dot.
 - /catalog → /shop (redirects.ts); the phone menu's «Допомога» shows Instagram when Telegram or Viber is missing (Header/MenuParts).
+- Lemika's demo clips (2026-12-25): clients/lemika/fill/clips.ts makes 6 vertical WebM clips from the toys' photo series (sharp +
+  Playwright's ffmpeg) for the home «Відео» block, until the owner gives the Instagram originals. Check: / → «Іграшки в дії».
 - Client Lemika (2026-12-25): clients/lemika (config, assets, fill/ = catalogue, pictures, pages, settings, article), preset
   `lemika`; its database, photos, sources and the admin login (owner.txt) in data/clients/lemika (not in git). Fill again: the
   command in clients/lemika/fill/index.ts (overwrites edits made in its admin). See: `pnpm client:preview lemika` → :3200.

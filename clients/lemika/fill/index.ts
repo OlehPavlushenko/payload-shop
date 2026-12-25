@@ -13,6 +13,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { fillCatalogue } from './catalogue'
+import { fillClips } from './clips'
 import { fillMedia } from './media'
 import { fillPages } from './pages'
 import { fillSettings } from './settings'
@@ -31,7 +32,9 @@ const payload = await getPayload({ config })
 const catalogue = await fillCatalogue(payload, `${DIR}/source/weblium.csv`)
 console.log('catalogue done')
 const brand = await fillMedia(payload, catalogue)
-const { seller } = await fillPages(payload, catalogue, brand, `${DIR}/source`)
+const clips = await fillClips(payload, catalogue)
+console.log('clips done')
+const { seller } = await fillPages(payload, catalogue, brand, clips, `${DIR}/source`)
 console.log('pages done')
 await fillSettings(payload, catalogue, brand, seller)
 console.log('settings done')
