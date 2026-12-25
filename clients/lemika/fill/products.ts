@@ -1,11 +1,13 @@
 // Lemika's products as the new shop shows them: a short title for the card (the old ones were search phrases of up to
 // 110 letters; they stay as search titles), the filter values and the category. Key = the product's old address, kept.
 // Facts come from the old shop's own texts and photos. Used by ./catalogue.
+type Feature =
+  'opens' | 'moves' | 'gift' | 'newyear' | 'inTomato' | 'inGarden' | 'inOil' | 'inSauce'
 export type Row = {
   title: string
   form: 'set' | 'food' | 'dishes' | 'sorter' | 'fidget' | 'decor'
   purpose: ('motor' | 'story' | 'colors' | 'logic' | 'calm')[]
-  features?: ('opens' | 'moves' | 'gift' | 'newyear')[]
+  features?: Feature[]
   category: 'kitchen' | 'sets' | 'sorters' | 'fun'
   seo?: { title?: string; description?: string }
 }
@@ -21,13 +23,13 @@ const dishes = (title: string, features: Row['features'] = []): Row => ({
   ...food(title, features),
   form: 'dishes',
 })
-const set = (title: string, extra: Partial<Row> = {}): Row => ({
+// A ready set is filtered by what is inside: every one is a gift and opens, so those say nothing there
+const set = (title: string, inside: Feature[] = []): Row => ({
   title,
   form: 'set',
   purpose: ['story', 'motor'],
-  features: ['gift', 'opens'],
+  features: ['gift', ...inside],
   category: 'sets',
-  ...extra,
 })
 const pasta = (colour: string, seo?: Row['seo']): Row => ({
   ...food(`Паста Rotini, ${colour} коробка`),
@@ -37,9 +39,10 @@ const pasta = (colour: string, seo?: Row['seo']): Row => ({
 
 export const PRODUCTS: Record<string, Row> = {
   'varenyky-ta-pelmeni': { ...food('Вареники й пельмені з каструлею', ['gift']), form: 'set' },
-  'nabir-snidanok': set('Набір «Сніданок»: паста, кукурудза, олія, яйце, молоко'),
+  'nabir-snidanok': set('Набір «Сніданок»: паста, кукурудза, олія, яйце, молоко', ['inOil']),
   'moya-persha-kuhnya': set(
     'Набір «Моя перша кухня»: паста, лосось, грядка, яйце, олія, кукурудза',
+    ['inGarden', 'inOil'],
   ),
   'kliker-yalynka-z-kotykom': {
     title: 'Клікер-антистрес «Ялинка з котиком»',
@@ -76,9 +79,7 @@ export const PRODUCTS: Record<string, Row> = {
     category: 'sorters',
   },
   'igrashkova-skovoridka': dishes('Іграшкова сковорідка'),
-  'kolorovi-makarony': set('Кольорові макарони з тарілкою, 30 шт.', {
-    purpose: ['motor', 'colors', 'story'],
-  }),
+  'kolorovi-makarony': set('Кольорові макарони з тарілкою, 30 шт.'),
   'advent-kalendar-kamin-santy': {
     title: 'Адвент-календар «Камін Санти» на 24 дні',
     form: 'decor',
@@ -86,7 +87,7 @@ export const PRODUCTS: Record<string, Row> = {
     features: ['newyear', 'gift'],
     category: 'fun',
   },
-  'moya-persha-pasta': set('Набір «Маленький шеф»: макарони, кукурудза, кетчуп, яйце'),
+  'moya-persha-pasta': set('Набір «Маленький шеф»: макарони, кукурудза, кетчуп, яйце', ['inSauce']),
   'charivna-palychka-vosmynizhka': {
     title: 'Чарівна паличка з восьминіжкою',
     form: 'fidget',
@@ -125,6 +126,7 @@ export const PRODUCTS: Record<string, Row> = {
   },
   'igrashkovi-produkty-dlya-dityachoyi-kuhni': set(
     'Набір «Кухня з томатами»: паста, майонез, помідори, кукурудза, яйце',
+    ['inTomato', 'inSauce'],
   ),
   'kuryacha-nizhka-3d-igrashka': food('Маленька куряча ніжка', ['moves']),
   'yabluko-sorter-3d': {
@@ -151,14 +153,15 @@ export const PRODUCTS: Record<string, Row> = {
   },
   'nabir-igrashkovyh-produktiv-dlya-dytyachoyi-kuhni': set(
     'Набір «Кухня з грядкою»: паста, грядка, помідори, олія, яйце, кукурудза',
+    ['inTomato', 'inGarden', 'inOil'],
   ),
   'igrashkovyi-mayonez': food('Майонез із намистинами'),
   'velykyi-nabir-produktiv-dlia-dytiachoi-kukhni': set(
     'Великий набір Pasta Set: паста, помідори, олія, яйце, кукурудза',
+    ['inTomato', 'inOil'],
   ),
   'dytiachyi-nabir-charivne-zillia-dlia-sensornoyi-gry': set(
     'Набір «Чарівне зілля»: казанок, пляшечки й посуд',
-    { purpose: ['story', 'motor', 'colors'], features: ['gift'] },
   ),
   'igrovi-pomidory-v-koshyku-dlya-dytyachoyi-kuhni': food('Помідори в кошику, 5 шт.', ['opens']),
   // The photo shows a pink box, the old search title says «м’ята»: asked the owner
@@ -169,11 +172,13 @@ export const PRODUCTS: Record<string, Row> = {
   'igrashkovyi-pomidor-3d-dlia-dytiachoi-kukhni': food('Помідор із хвостиком', ['opens']),
   'dytiachyi-nabir-3d-yizhi-malenkyi-kukhar-olyvkovyi': set(
     'Набір «Маленький кухар» оливковий: паста, кетчуп, яйце, кукурудза',
+    ['inSauce'],
   ),
   'dytyacha-kavomashyna-z-chashkamy': dishes('Кавомашина з чашечками', ['gift']),
   'igrashkova-pitsa-v-korobtsi': food('Піца в коробці', ['opens', 'gift']),
   '3d-yizha-dlya-dytyachoyi-kuhni-1': set(
     'Набір «Маленький кухар» із кетчупом: паста, яйце, кукурудза',
+    ['inSauce'],
   ),
   'ketchup-3d-igrashka': food('Кетчуп із намистинами'),
   'olivkova-oliia-3d-igrashka': food('Оливкова олія з намистинами'),
@@ -190,7 +195,9 @@ export const PRODUCTS: Record<string, Row> = {
   '3d-burger-konstruktor': food('Бургер-конструктор', ['opens', 'gift']),
   'morkvyana-hryadka-3d-igrashka': food('Морквяна грядка', ['opens', 'gift']),
   'ovochi-na-hryadtsi-3d-igrashka': food('Овочі на грядці', ['opens', 'gift']),
-  '3d-yizha-dlya-dytyachoyi-kuhni': set('Набір «Маленький кухар» з олією: паста, яйце, кукурудза'),
+  '3d-yizha-dlya-dytyachoyi-kuhni': set('Набір «Маленький кухар» з олією: паста, яйце, кукурудза', [
+    'inOil',
+  ]),
   'dytiachyi-nabir-pasta-rotini-3d': pasta('персикова'),
   '3d-yaitse-dlia-dytiachoi-kukhni': food('Яйце на магнітах', ['opens']),
   '3d-kukurudza-dlia-dytiachoi-kukhni': food('Кукурудза, що розкручується', ['opens', 'moves']),

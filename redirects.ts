@@ -32,6 +32,8 @@ export const redirects: NextConfig['redirects'] = async () => {
     { source: '/blogs/:blog/tagged/:tag', destination: '/blog' },
     { source: '/blogs/:blog/:article', destination: '/blog/:article' },
     { source: '/blogs/:blog', destination: '/blog' },
+    // Typed by hand or linked from old sites: the catalogue itself lives at /shop
+    { source: '/catalog', destination: '/shop' },
     { source: '/cart', destination: '/checkout' },
     { source: '/account/login', destination: '/login' },
     { source: '/account/register', destination: '/create-account' },

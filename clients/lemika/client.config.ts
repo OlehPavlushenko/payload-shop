@@ -83,6 +83,11 @@ const config: ClientConfig = {
         { value: 'moves', label: 'Рухомі деталі' },
         { value: 'gift', label: 'На подарунок' },
         { value: 'newyear', label: 'До Нового року' },
+        // What a ready set has inside
+        { value: 'inTomato', label: 'З помідорами' },
+        { value: 'inGarden', label: 'З грядкою' },
+        { value: 'inOil', label: 'З олією' },
+        { value: 'inSauce', label: 'З кетчупом чи майонезом' },
       ],
     },
   },

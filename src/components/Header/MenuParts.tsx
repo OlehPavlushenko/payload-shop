@@ -1,7 +1,7 @@
 // Pieces of the phone menu (./MobileMenuPanel): the round picture of a section row (./MenuThumb photo, else an icon
 // by the section's name), the cabinet card (a guest: what an account gives + «Увійти» / «Реєстрація»; a buyer:
 // greeting, tiles Замовлення · Обране (count) · Адреси · Профіль, «Вийти») and «Допомога з вибором» (phone, hours,
-// Telegram / Viber). Uses the Auth provider, Wishlist, lucide icons.
+// Telegram / Viber; Instagram takes the free place when one of them is missing). Uses the Auth provider, Wishlist, lucide icons.
 'use client'
 
 import {
@@ -9,6 +9,7 @@ import {
   Clock,
   Gift,
   Heart,
+  Instagram,
   MapPin,
   Package,
   Percent,
@@ -35,7 +36,8 @@ function iconFor(label: string) {
   if (l.includes('бренд')) return Tag
   if (l.includes('блог') || l.includes('статт')) return BookOpen
   if (l.includes('акці') || l.includes('знижк') || l.includes('розпрод')) return Percent
-  if (l.includes('набор') || l.includes('подар')) return Gift
+  if (/^про (мене|нас)/.test(l)) return Heart
+  if (l.includes('набор') || l.includes('набір') || l.includes('подар')) return Gift
   return Sparkles
 }
 
@@ -151,7 +153,9 @@ export function MenuCabinet() {
 /** «Допомога з вибором» at the bottom of the main panel (nothing when the shop has no phone / messengers) */
 export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
   const tel = help?.phone ? `tel:${help.phone.replace(/[^\d+]/g, '')}` : null
-  if (!tel && !help?.telegram && !help?.viber) return null
+  // Two buttons in a row: Instagram only where a messenger's place is free
+  const instagram = help?.telegram && help?.viber ? null : help?.instagram
+  if (!tel && !help?.telegram && !help?.viber && !instagram) return null
   return (
     <div className="mt-auto px-5 pt-6 pb-8">
       <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -172,7 +176,7 @@ export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
           {help.hours}
         </p>
       )}
-      {(help?.telegram || help?.viber) && (
+      {(help?.telegram || help?.viber || instagram) && (
         <div className="mt-4 grid grid-cols-2 gap-2">
           {help?.telegram && (
             <a
@@ -190,6 +194,16 @@ export function MenuHelpBlock({ help }: { help?: MenuHelp }) {
               href={help.viber}
             >
               <Phone aria-hidden className="size-4" /> Viber
+            </a>
+          )}
+          {instagram && (
+            <a
+              className="flex h-11 items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#833AB4] to-[#C13584] text-sm font-semibold text-white"
+              href={instagram}
+              rel="noopener"
+              target="_blank"
+            >
+              <Instagram aria-hidden className="size-4" /> Instagram
             </a>
           )}
         </div>

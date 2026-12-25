@@ -191,7 +191,8 @@ export function readFilters(params: Params): FilterSelection {
     sale: params.sale === '1',
     rating: params.rating === '4' ? 4 : params.rating === '3' ? 3 : undefined,
     category: [],
-    opt: many(params.opt).filter((o) => /^[a-z0-9-]{1,60}:[a-z0-9-]{1,80}$/.test(o)),
+    // Letters of any alphabet: a variant type made in the admin or by an import is «колір-коробки:рожева»
+    opt: many(params.opt).filter((o) => /^[\p{L}\p{N}-]{1,60}:[\p{L}\p{N}-]{1,80}$/u.test(o)),
   }
 }
 

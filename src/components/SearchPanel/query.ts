@@ -82,7 +82,21 @@ export function trimCard(p: Partial<Product>) {
       {
         id: g.id,
         image,
-        ...(o && colour ? { variantOption: { id: o.id, label: o.label, swatch: o.swatch } } : {}),
+        ...(o && colour
+          ? {
+              variantOption: {
+                id: o.id,
+                label: o.label,
+                swatch: o.swatch,
+                ...(o.variantType
+                  ? {
+                      variantType:
+                        typeof o.variantType === 'object' ? o.variantType.id : o.variantType,
+                    }
+                  : {}),
+              },
+            }
+          : {}),
       },
     ]
   })

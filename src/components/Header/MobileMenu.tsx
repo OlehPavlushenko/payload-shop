@@ -19,6 +19,7 @@ export type MenuHelp = {
   hours?: string | null
   telegram?: string | null
   viber?: string | null
+  instagram?: string | null
 }
 
 const load = () => import('./MobileMenuPanel').then((m) => m.MobileMenuPanel)

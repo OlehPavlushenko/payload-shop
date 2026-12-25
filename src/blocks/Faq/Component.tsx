@@ -186,6 +186,7 @@ export async function helpLinks() {
   const digits = viberByPhone ? (footer.contacts?.phone ?? '').replace(/\D/g, '') : ''
   return {
     telegram: social('telegram'),
+    instagram: social('instagram'),
     viber: social('viber') || (digits ? `viber://chat?number=%2B${digits}` : null),
   }
 }

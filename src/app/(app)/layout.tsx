@@ -16,6 +16,7 @@ import { FloatingContact } from '@/components/FloatingContact'
 import { SocialProofProvider } from '@/components/social/SocialProof'
 import { CompareBar } from '@/components/compare/CompareBar'
 import { getSocialProof } from '@/lib/socialProof.server'
+import { getVariantTypeLabels } from '@/lib/variantTypes.server'
 import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { Providers } from '@/providers'
 import { NavProgress } from '@/components/NavProgress'
@@ -94,13 +95,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // - «−10%», «2+1» on cards and «−10% на Biox до неділі» on product pages;
   // - «Тема сайту»: the preset's colours, fonts and radius as CSS variables (lib/theme);
   // - A/B tests: the visitor's variant is chosen in <head>, before the first paint (lib/ab).
-  const [settings, proof, promoBadges, theme, { live: abTests }] = await Promise.all([
-    getCachedGlobal('checkout-settings', 0)(),
-    getSocialProof(),
-    getPromoBadges(),
-    getCachedGlobal('site-theme', 0)(),
-    getAb(),
-  ])
+  const [settings, proof, promoBadges, theme, { live: abTests }, variantTypeLabels] =
+    await Promise.all([
+      getCachedGlobal('checkout-settings', 0)(),
+      getSocialProof(),
+      getPromoBadges(),
+      getCachedGlobal('site-theme', 0)(),
+      getAb(),
+      getVariantTypeLabels(),
+    ])
   const css = themeCss(theme)
   return (
     <html
@@ -143,6 +146,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             newDays={settings.newDays ?? 30}
             renderedAt={renderTime()}
             variantDisplay={{
+              typeLabels: variantTypeLabels,
               swatch: settings.variantDisplay?.swatch === 'photo' ? 'photo' : 'colour',
               byType: Object.fromEntries(
                 (settings.variantDisplay?.byType ?? [])

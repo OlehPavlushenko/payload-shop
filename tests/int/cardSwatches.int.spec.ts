@@ -8,7 +8,9 @@ import { trimCard } from '@/components/SearchPanel/query'
 const photo = (id: number, option?: number) => ({
   id: String(id),
   image: { id, url: `/m/${id}.jpg`, alt: 'x', thumbnailURL: `/m/${id}-t.jpg`, filesize: 1 },
-  ...(option ? { variantOption: { id: option, label: `Колір ${option}`, swatch: '#000' } } : {}),
+  ...(option
+    ? { variantOption: { id: option, label: `Колір ${option}`, swatch: '#000', variantType: 7 } }
+    : {}),
 })
 
 describe('trimCard', () => {
@@ -20,6 +22,7 @@ describe('trimCard', () => {
     const card = trimCard(p as never)
     expect(card.gallery.map((g) => g.image.id)).toEqual([1, 2, 4, 6])
     expect(optionPhotos(card.gallery as never)).toEqual(optionPhotos(p.gallery as never))
+    expect(optionPhotos(card.gallery as never)[0].typeId).toBe(7)
     expect(card.gallery[0].image).not.toHaveProperty('filesize')
   })
   it('a product without variants keeps two photos', () => {

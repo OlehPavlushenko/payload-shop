@@ -569,6 +569,10 @@
 - Block «Товари зі знижкою» (2026-12-25, blocks/SaleProducts, migration sale_products): a grid of every discounted product in stock
   (the filter's own rule, keptScope), biggest discount first, for a sale page search engines may index — the filter
   /shop?sale=1 stays noindex. Lemika's /aktsiyi. Etsy is one of the footer's networks. Check: give a product an old price → it is on the page within 2 minutes.
+- Colour dots on cards name what they colour (2026-12-25): a variant type like «Колір коробки» is written above the dots with
+  the hovered colour (a plain «Колір» keeps the tooltip); type names: lib/variantTypes.server → ShopSettings typeLabel, look in
+  components/ProductCard. The ring is inside the dot (a slider cut it). Check: Lemika /catalog/hotovi-nabory, hover a dot.
+- /catalog → /shop (redirects.ts); the phone menu's «Допомога» shows Instagram when Telegram or Viber is missing (Header/MenuParts).
 - Client Lemika (2026-12-25): clients/lemika (config, assets, fill/ = catalogue, pictures, pages, settings, article), preset
   `lemika`; its database, photos, sources and the admin login (owner.txt) in data/clients/lemika (not in git). Fill again: the
   command in clients/lemika/fill/index.ts (overwrites edits made in its admin). See: `pnpm client:preview lemika` → :3200.

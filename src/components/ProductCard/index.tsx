@@ -16,7 +16,8 @@
 // What the card knows and does (prices, badges, the cart) is ./useProductCard; this file is only its look — a
 // client's theme may replace it (src/themes/slots.json «ProductCard»). Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
 // options: up to 5 swatches + «+N», the photo or the colour by the shop's setting (hover swaps the main photo, a
-// click opens the product in that colour).
+// click opens the product in that colour); a type that colours one part («Колір коробки») is named above them, with the
+// hovered colour.
 // `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, wide (16:10) on small tablets where it spans the row, from 768 px (2 × 2 cell) the photo stretches to
 // the tile's height; a larger title and price.
 'use client'
@@ -64,6 +65,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
     preview,
     setPreview,
     swatches,
+    swatchLabel,
     photoSwatches,
     soldOut,
     promo,
@@ -74,6 +76,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
     adding,
   } = c
   const cardButton = c.variantButton
+  const hovered = preview ? swatches.find((s) => s.url === preview) : undefined
   const status = c.status ? { label: c.status.label, className: STATUS[c.status.kind] } : null
   const inCartBadge =
     variantsInCart > 0 ? (
@@ -314,25 +317,46 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
             <span className="text-muted-foreground">({product.ratingCount})</span>
           </p>
         )}
+        {swatches.length > 1 && swatchLabel && (
+          <p className="mt-1 truncate text-xs leading-4 text-muted-foreground">
+            {swatchLabel}
+            {hovered && (
+              <>
+                : <span className="font-medium text-heading">{hovered.label.toLowerCase()}</span>
+              </>
+            )}
+          </p>
+        )}
         {swatches.length > 1 && (
           <ul
-            aria-label="Кольори"
-            className="mt-1 flex items-center gap-1"
+            aria-label={swatchLabel ?? 'Кольори'}
+            className={cn('flex items-center gap-1', swatchLabel ? 'mt-0.5' : 'mt-1')}
             onMouseLeave={() => setPreview(null)}
           >
-            {swatches.slice(0, 5).map((sw) => (
+            {swatches.slice(0, 5).map((sw, i) => (
               <li className="group/sw relative" key={sw.optionId}>
-                {/* The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 rounded-tight bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-focus-visible/sw:translate-y-0 group-has-focus-visible/sw:opacity-100"
-                >
-                  {sw.label}
-                  <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-heading" />
-                </span>
+                {/* The ring is drawn inside the dot: outside it a slider would cut it. The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
+                {!swatchLabel && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'pointer-events-none absolute bottom-full z-10 mb-2 translate-y-1 rounded-tight bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-focus-visible/sw:translate-y-0 group-has-focus-visible/sw:opacity-100',
+                      // The first one starts at the card's edge: a slider would cut its left half
+                      i === 0 ? 'left-0' : 'left-1/2 -translate-x-1/2',
+                    )}
+                  >
+                    {sw.label}
+                    <span
+                      className={cn(
+                        'absolute top-full -translate-x-1/2 border-4 border-transparent border-t-heading',
+                        i === 0 ? 'left-2.75' : 'left-1/2',
+                      )}
+                    />
+                  </span>
+                )}
                 <Link
                   aria-label={`${product.title}: ${sw.label}`}
-                  className="relative block size-5.5 overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+                  className="relative block size-5.5 overflow-hidden rounded-full border border-border bg-secondary outline-none after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_0_2px_var(--primary),inset_0_0_0_4px_var(--background)] after:opacity-0 after:transition-opacity hover:after:opacity-100 focus-visible:after:opacity-100"
                   href={`${href}?option=${sw.optionId}`}
                   onFocus={() => setPreview(sw.url)}
                   onMouseEnter={() => setPreview(sw.url)}

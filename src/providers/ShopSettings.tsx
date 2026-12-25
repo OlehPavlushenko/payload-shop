@@ -26,6 +26,8 @@ export type VariantDisplay = {
   swatch: SwatchMode
   byType: Record<string, SwatchMode>
   cardButton: 'quick' | 'page'
+  /** Variant type id → its name (lib/variantTypes.server) */
+  typeLabels?: Record<string, string>
 }
 type Settings = {
   freeShipping: number
@@ -107,6 +109,7 @@ export const useVariantDisplay = () => {
     swatchFor: (typeName?: string | null): SwatchMode =>
       (typeName && v?.byType[typeName]) || v?.swatch || 'colour',
     cardButton: v?.cardButton ?? 'quick',
+    typeLabel: (id?: number | null) => (id && v?.typeLabels?.[String(id)]) || null,
   }
 }
 

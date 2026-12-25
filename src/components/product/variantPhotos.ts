@@ -5,6 +5,8 @@ import type { Media, Product, VariantOption } from '@/payload-types'
 
 export type OptionPhoto = {
   optionId: number
+  /** The option's variant type */
+  typeId?: number
   label: string
   swatch?: string | null
   url: string
@@ -28,6 +30,9 @@ export function optionPhotos(gallery: Product['gallery'] | null | undefined): Op
         o && typeof o === 'object'
           ? (o as VariantOption & { swatch?: string | null }).swatch
           : null,
+      ...(o && typeof o === 'object' && o.variantType
+        ? { typeId: typeof o.variantType === 'object' ? o.variantType.id : o.variantType }
+        : {}),
       url: m.url,
       thumb: m.thumbnailURL || m.url,
     })

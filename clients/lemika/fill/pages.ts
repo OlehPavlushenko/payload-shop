@@ -291,6 +291,8 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
         buttonLabel: 'Підібрати іграшку',
       },
       statePayments({ buttonLabel: 'Доставка та оплата', buttonUrl: '/delivery-and-payment' }),
+      // Real reviews only: the section appears by itself with the first approved one
+      { blockType: 'reviewsWall', source: 'shop', heading: 'Що кажуть *мами*', limit: 8 },
       { blockType: 'forYou', background: 'none' },
       {
         blockType: 'faq',
@@ -470,6 +472,25 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
     },
   )
   // The old site's address, so its place in search is kept; the discounted products come by themselves
+  await page(
+    'categories',
+    'Категорії',
+    [
+      {
+        blockType: 'pageHeader',
+        heading: 'Усі категорії',
+        text: 'Кухня, набори, сортери й антистреси: оберіть, у що гратимемо.',
+        breadcrumbs: true,
+      },
+      { blockType: 'categoryIndex', perPage: 12 },
+    ],
+    {
+      title: 'Категорії 3D-іграшок',
+      description:
+        'Усі категорії Lemika: іграшкова їжа для дитячої кухні, готові набори, сортери, антистреси й декор.',
+    },
+  )
+
   await page(
     'aktsiyi',
     'Акції та знижки',

@@ -51,7 +51,7 @@ export function useProductCard(product: ProductCardData) {
   // A swatch under hover: its photo over the main one
   const [preview, setPreview] = useState<string | null>(null)
   const newDays = useNewDays()
-  const { swatchFor, cardButton } = useVariantDisplay()
+  const { swatchFor, cardButton, typeLabel } = useVariantDisplay()
 
   // Photos only: a gallery row with a video has a poster with the reel's caption on it, not for the card's hover
   const images = (product.gallery ?? [])
@@ -62,6 +62,10 @@ export function useProductCard(product: ProductCardData) {
   const swatches = product.enableVariants
     ? optionPhotos(product.gallery).filter((p) => p.label)
     : []
+  // «Колір коробки»: the dots colour one part of the product, so the card says which; a plain «Колір» needs no words
+  const swatchType = typeLabel(swatches[0]?.typeId)
+  const swatchLabel =
+    swatchType && !/^(колір|кольори|відтінок)$/i.test(swatchType.trim()) ? swatchType : null
   const href = `/products/${product.slug}`
   const soldOut = !product.enableVariants && (product.inventory ?? 0) <= 0
   const price = product.priceInUAH
@@ -148,6 +152,7 @@ export function useProductCard(product: ProductCardData) {
     preview,
     setPreview,
     swatches,
+    swatchLabel,
     photoSwatches: swatchFor() === 'photo',
     /** With variants: open the quick view («quick») or the product page («page») — the shop's setting. */
     variantButton: cardButton,
