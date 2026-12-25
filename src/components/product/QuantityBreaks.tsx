@@ -4,7 +4,8 @@
 // heavy beside the buy button). Picking a
 // tile sets the quantity; the stepper moves the choice along (the highest tier the quantity reaches). Prices
 // follow the chosen variant. With an automatic discount on every unit (`promoted`, e.g. −10% on the brand) a tile
-// shows the better of the two — they don't add up (one product discount per unit, as the cart counts). Nothing when the product has no tiers (lib/quantityBreaks: its own, the shop's or
+// shows the better of the two — they don't add up (one product discount per unit, as the cart counts). With «2+1» or
+// «2-й −50%» (`group`) a tile counts it too: three toothpastes show the price the cart will ask. Nothing when the product has no tiers (lib/quantityBreaks: its own, the shop's or
 // off). The «−N%» chips are in the accent colour, not red (red is kept for crossed-out sale prices). `bare` drops the
 // heading (./PurchaseOptions puts the tiles under its own switch) and, with no tiers, shows plain «1 / 2 / 3 шт.» tiles
 // so the row keeps its height. TILE / TILE_ON are the tile look PurchaseOptions shares. With `packDays` (a consumable with
@@ -18,6 +19,7 @@ import React from 'react'
 
 import { formatUAH } from '@/lib/currency'
 import { bestTile, courseDays, perDayText } from '@/lib/course'
+import { groupSum, type PromoGroup } from '@/lib/discounts/promoBadges'
 import { eachPrice, type Tier } from '@/lib/quantityBreaks'
 import { cn } from '@/utilities/cn'
 
@@ -30,11 +32,22 @@ type Props = {
   onChange: (q: number) => void
   /** A unit's price after an automatic discount, if any. */
   promoted?: number | null
+  /** «2+1» / «2-й −50%» on this product, if any. */
+  group?: PromoGroup | null
   /** No heading; plain 1–3 tiles when there are no tiers (inside ./PurchaseOptions). */
   bare?: boolean
   /** Days one pack lasts: the «Курс прийому» rows instead of tiles. */
   packDays?: number | null
 }
+
+/** A unit's price in a tile: the best of its tier, the automatic discount and «2+1» / «N-й». */
+const tileEach = (
+  { price, promoted, group, tiers }: Pick<Props, 'price' | 'promoted' | 'group' | 'tiers'>,
+  t: Tier,
+) =>
+  group
+    ? groupSum(group, price, t.quantity, tiers) / t.quantity
+    : Math.min(eachPrice(price, t.percent), promoted ?? Infinity)
 
 export const TILE =
   'relative flex cursor-pointer flex-col justify-center gap-0.5 rounded-lg border border-border bg-card px-2 py-2 lg:px-2.5 min-h-15 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
@@ -128,6 +141,7 @@ export function QuantityBreaks({
   max,
   onChange,
   promoted,
+  group,
   bare,
   packDays,
 }: Props) {
@@ -136,7 +150,19 @@ export function QuantityBreaks({
   if (packDays)
     return (
       <Course
-        {...{ useful, tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }}
+        {...{
+          useful,
+          tiers,
+          popular,
+          price,
+          quantity,
+          max,
+          onChange,
+          promoted,
+          group,
+          bare,
+          packDays,
+        }}
       />
     )
   if (!useful.length && !bare) return null
@@ -150,9 +176,7 @@ export function QuantityBreaks({
   const best = Math.max(
     ...tiles.map((t) =>
       price > 0
-        ? Math.round(
-            (1 - Math.min(eachPrice(price, t.percent), promoted ?? Infinity) / price) * 100,
-          )
+        ? Math.round((1 - tileEach({ price, promoted, group, tiers }, t) / price) * 100)
         : 0,
     ),
   )
@@ -182,7 +206,7 @@ export function QuantityBreaks({
       >
         {tiles.map((t, i) => {
           const off = t.quantity > max
-          const each = Math.min(eachPrice(price, t.percent), promoted ?? Infinity)
+          const each = tileEach({ price, promoted, group, tiers }, t)
           const saved = price > 0 ? Math.round((1 - each / price) * 100) : 0
           return (
             <label
@@ -209,7 +233,7 @@ export function QuantityBreaks({
                 {saved > 0 && (
                   <span
                     className="rounded-full bg-primary/10 px-1 text-[10px] leading-4.5 font-semibold text-(--brand-ink) tabular-nums lg:px-1.5 lg:text-[11px]"
-                    title={t.percent ? `Економія ${saved}%` : `Акція −${saved}%`}
+                    title={t.percent || group ? `Економія ${saved}%` : `Акція −${saved}%`}
                   >
                     −{saved}%
                   </span>
@@ -241,13 +265,14 @@ function Course({
   max,
   onChange,
   promoted,
+  group,
   bare,
   packDays,
 }: Omit<Props, 'packDays'> & { useful: Tier[]; packDays: number }) {
   const options = useful.length
     ? [{ quantity: 1, percent: 0 }, ...useful]
     : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
-  const each = options.map((t) => Math.min(eachPrice(price, t.percent), promoted ?? Infinity))
+  const each = options.map((t) => tileEach({ price, promoted, group, tiers }, t))
   const chosen = options.reduce((c, t, i) => (quantity >= t.quantity ? i : c), 0)
   const best = bestTile(each)
   const popularQty = [{ quantity: 1 }, ...tiers][popular - 1]?.quantity

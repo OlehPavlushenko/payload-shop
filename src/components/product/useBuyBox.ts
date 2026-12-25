@@ -84,6 +84,7 @@ export function useBuyBox(product: Product) {
     breaks,
     promo,
     promoted,
+    group: promo?.group ?? null,
     shown,
     crossed,
     barImage,

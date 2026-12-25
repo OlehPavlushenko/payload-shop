@@ -3,8 +3,15 @@
 // a short chip for the card («−10%», «2+1», «2-й −50%») and a line for the product page («−10% на Biox до неділі»).
 // badgeFor() matches a product by id and categories (descendants already expanded), honouring exclusions and
 // «not on sale items». promoPrice() is a unit's price after a badge that lowers each unit (percent, a sum per item,
-// a fixed price), so cards and the product page show the price the cart will count. Plain TypeScript.
+// a fixed price), so cards and the product page show the price the cart will count; groupSum() is the sum of several
+// units of one product under «2+1» / «2-й −50%», for the quantity tiles. Plain TypeScript.
 import { KYIV_TZ } from '@/lib/dates'
+import { percentFor, type Tier } from '@/lib/quantityBreaks'
+
+import { wholePercent } from './engineMath'
+
+/** «2+1», «2-й −50%»: in every `size` units the `given` cheapest get `percent` off, at most `maxUses` times (0 = any). */
+export type PromoGroup = { size: number; given: number; percent: number; maxUses: number }
 
 export type PromoBadge = {
   id: number
@@ -21,6 +28,17 @@ export type PromoBadge = {
   priority: number
   /** Lowers every unit: −percent, −amount (kopecks) or a fixed price; absent for 2+1 / «N-й товар». */
   unit?: { percent?: number; amount?: number; price?: number }
+  /** «2+1» / «N-й товар» without conditions on the cart's sum or quantity. */
+  group?: PromoGroup
+}
+
+/** What `qty` units of one product cost under a «2+1» / «N-й» promo or its quantity tiers, whichever saves more — as
+ * the engine counts them: one product discount per unit, the units left over take their own tier (kopecks). */
+export function groupSum(group: PromoGroup, price: number, qty: number, tiers: Tier[]): number {
+  const volume = (q: number) => wholePercent(price * q, percentFor(tiers, q))
+  const uses = Math.min(group.maxUses || Infinity, Math.floor(qty / group.size))
+  const off = wholePercent(price * uses * group.given, group.percent)
+  return price * qty - Math.max(volume(qty), off + volume(qty - uses * group.size))
 }
 
 /** A unit's price after the badge (kopecks), or null when the badge doesn't lower every unit. */
@@ -32,7 +50,7 @@ export function promoPrice(
   if (!u || !price) return null
   const after =
     u.percent != null
-      ? Math.round((price * (100 - Math.min(100, u.percent))) / 100)
+      ? price - wholePercent(price, u.percent)
       : u.amount != null
         ? Math.max(0, price - u.amount)
         : u.price != null

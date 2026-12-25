@@ -5,7 +5,8 @@
 // marked «Без знижки за комплект» are offered but not discounted. The button adds one of each checked item, and with a
 // discount also a claim { slug: together-<product id> } (lib/bundles, like «Збери набір») that the server checks
 // against its own picks (lib/together.server) before the discount applies; then opens the cart drawer. Out-of-stock
-// items are unchecked and disabled. Fixed-size rows and a reserved hint line, so nothing moves. Uses the ecommerce
+// items are unchecked and disabled. Goods on an automatic promo show its price, and the total is the cart's own
+// (./useTogetherPrice), as discounts don't add up; the saving is counted from the prices shown. Fixed-size rows and a reserved hint line, so nothing moves. Uses the ecommerce
 // plugin's useCart, useProductSelection, PriceTag, openCartDrawer, next/image, sonner.
 'use client'
 
@@ -15,7 +16,9 @@ import type { Product } from '@/payload-types'
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { bundleDiscount, readClaims, writeClaims } from '@/lib/bundles'
 import { formatUAH } from '@/lib/currency'
+import { badgeFor, promoPrice } from '@/lib/discounts/promoBadges'
 import { cn } from '@/utilities/cn'
+import { usePromoBadges } from '@/providers/ShopSettings'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Check, Plus } from 'lucide-react'
 import Image from 'next/image'
@@ -25,6 +28,7 @@ import { toast } from '@/lib/toast'
 
 import { PriceTag } from './PriceTag'
 import { useProductSelection } from './useProductSelection'
+import { useTogetherPrice } from './useTogetherPrice'
 import { optionPhotos } from './variantPhotos'
 
 export type BoughtVariant = {
@@ -42,6 +46,7 @@ export type BoughtItem = {
   image?: string | null
   price?: number | null
   compareAt?: number | null
+  categories?: number[]
   inventory: number
   /** In-stock variants, cheapest first; empty for a product without variants. */
   variants: BoughtVariant[]
@@ -60,6 +65,7 @@ type Row = {
   image?: string | null
   price?: number | null
   compareAt?: number | null
+  categories?: unknown
   available: boolean
   current?: boolean
   variantLabel?: string
@@ -119,6 +125,7 @@ export function BoughtTogether({
       image: variantPhoto?.url ?? (typeof firstImage === 'object' ? firstImage?.url : null),
       price: sel.price,
       compareAt: sel.compareAt,
+      categories: product.categories,
       available: sel.inventory > 0,
       current: true,
       variantLabel: sel.optionsLabel || undefined,
@@ -136,6 +143,7 @@ export function BoughtTogether({
         image: item.image,
         price: v ? v.price : item.price,
         compareAt: v ? v.compareAt : item.compareAt,
+        categories: item.categories,
         available: v ? v.inventory > 0 : item.inventory > 0,
         variants: item.variants.length > 1 ? item.variants : undefined,
         supply: item.supply,
@@ -147,16 +155,38 @@ export function BoughtTogether({
   // Unset = checked when available (everything available starts checked, like the theme).
   const isOn = (r: Row) => r.available && (checked[r.key] ?? r.available)
   const picked = rows.filter(isOn)
-  const total = picked.reduce((sum, r) => sum + (r.price ?? 0), 0)
+  // Automatic promotions: a unit's lowered price in its row
+  const badges = usePromoBadges()
+  const promoOf = (r: Row) =>
+    badgeFor(badges, {
+      id: r.product,
+      categories: r.categories,
+      onSale: (r.compareAt ?? 0) > (r.price ?? 0),
+    })
+  const shownPrice = (r: Row) => promoPrice(promoOf(r), r.price) ?? r.price ?? 0
+  const base = picked.reduce((sum, r) => sum + (r.price ?? 0), 0)
+  const total = picked.reduce((sum, r) => sum + shownPrice(r), 0)
   // The set discount: from 2 discountable products (the server counts the same way, lib/together.server)
   const setRows = picked.filter((r) => !r.noDiscount)
-  const saving =
+  const setSaving =
     percent > 0 && setRows.length >= 2
       ? bundleDiscount(
           setRows.reduce((sum, r) => sum + (r.price ?? 0), 0),
           percent,
         )
       : 0
+  const claim = setSaving
+    ? {
+        slug: `together-${product.id}`,
+        products: picked.map((r) => r.product),
+        variants: picked.map((r) => r.variant ?? null),
+      }
+    : null
+  const onPromo = picked.some((r) => promoOf(r))
+  const counted = useTogetherPrice(picked, claim, onPromo)
+  const final = counted ?? Math.min(total, base - setSaving)
+  const saving = Math.max(0, total - final)
+  const savingPercent = onPromo && total > 0 ? Math.round((saving / total) * 100) : percent
   const discountable = percent > 0 && rows.filter((r) => r.available && !r.noDiscount).length >= 2
 
   async function addAll() {
@@ -166,18 +196,8 @@ export function BoughtTogether({
         await addRef.current({ product: r.product, variant: r.variant })
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
       }
-      if (saving) {
-        // One claim per main product: a new press replaces the old set
-        const slug = `together-${product.id}`
-        writeClaims([
-          ...readClaims().filter((c) => c.slug !== slug),
-          {
-            slug,
-            products: picked.map((r) => r.product),
-            variants: picked.map((r) => r.variant ?? null),
-          },
-        ])
-      }
+      // One claim per main product: a new press replaces the old set
+      if (claim) writeClaims([...readClaims().filter((c) => c.slug !== claim.slug), claim])
       openCartDrawer()
     } catch {
       toast.error('Не вдалося додати товари. Спробуйте ще раз.')
@@ -283,8 +303,8 @@ export function BoughtTogether({
                 </div>
                 <PriceTag
                   className="shrink-0 justify-end"
-                  compareAt={r.compareAt}
-                  price={r.price}
+                  compareAt={r.price && shownPrice(r) < r.price ? r.price : r.compareAt}
+                  price={r.price ? shownPrice(r) : r.price}
                   size="sm"
                 />
               </div>
@@ -295,13 +315,13 @@ export function BoughtTogether({
           <div aria-live="polite" className="flex min-h-7 items-baseline gap-x-2 whitespace-nowrap">
             <span className="text-sm text-foreground">Разом:</span>
             <strong className="text-xl font-semibold text-heading tabular-nums">
-              {formatUAH(total - saving)}
+              {formatUAH(final)}
             </strong>
             {saving > 0 && (
               <>
                 <s className="text-sm text-muted-foreground tabular-nums">{formatUAH(total)}</s>
                 <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-semibold text-white">
-                  −{percent}%
+                  −{savingPercent}%
                 </span>
               </>
             )}
@@ -321,8 +341,12 @@ export function BoughtTogether({
           {discountable && (
             <p className="min-h-8 text-xs text-balance text-muted-foreground sm:min-h-4">
               {saving
-                ? 'Знижка за комплект діє й у кошику.'
-                : `Від 2 товарів разом — −${percent}% за комплект.`}
+                ? onPromo
+                  ? 'Ця ж сума буде й у кошику.'
+                  : 'Знижка за комплект діє й у кошику.'
+                : setSaving
+                  ? 'Ціни вже з акційною знижкою, вона не менша за знижку комплекту.'
+                  : `Від 2 товарів разом — −${percent}% за комплект.`}
             </p>
           )}
         </div>

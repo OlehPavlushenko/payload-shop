@@ -58,7 +58,18 @@ export const AUTO_BLOCKED = [...BLOCKED_PATHS, '/products', '/bundle']
 
 const CARTED_KEY = 'bh-carted'
 let lastChoice = 0
+// When the cookie banner was last seen on screen
+let bannerAt = 0
 if (typeof window !== 'undefined') {
+  // Answered before the first trigger looked at it: the pause starts from the answer
+  document.addEventListener(
+    'click',
+    (e) => {
+      if ((e.target as Element | null)?.closest?.('[data-section="cookie-banner"]'))
+        bannerAt = Date.now()
+    },
+    true,
+  )
   // Choosing a variant, quantity or plan on a product page
   document.addEventListener(
     'click',
@@ -70,9 +81,6 @@ if (typeof window !== 'undefined') {
     true,
   )
 }
-
-// When the cookie banner was last seen on screen
-let bannerAt = 0
 
 const otherDialogOpen = () =>
   !!document.querySelector('dialog[open], [role="dialog"][data-state="open"]')

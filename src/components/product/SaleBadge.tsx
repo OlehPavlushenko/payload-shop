@@ -14,7 +14,7 @@ export function SaleBadge({ product }: { product: Product }) {
   const percent = discountPercent(price, compareAt)
   if (!percent) return null
   return (
-    <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">
+    <span className="rounded-full bg-sale px-2.5 py-1 text-xs font-bold text-white">
       −{percent}%
     </span>
   )

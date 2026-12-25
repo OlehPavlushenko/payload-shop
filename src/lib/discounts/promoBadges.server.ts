@@ -107,6 +107,27 @@ export const getPromoBadges = unstable_cache(
             : benefit?.type === 'fixedPrice'
               ? { unit: { price: benefit.price } }
               : {}),
+        ...(d.minSubtotal || d.minQuantity
+          ? {}
+          : benefit?.type === 'bxgy'
+            ? {
+                group: {
+                  size: benefit.buyQty + benefit.getQty,
+                  given: benefit.getQty,
+                  percent: benefit.getPercent,
+                  maxUses: benefit.maxUses,
+                },
+              }
+            : benefit?.type === 'nthItem'
+              ? {
+                  group: {
+                    size: Math.max(2, benefit.nth),
+                    given: 1,
+                    percent: benefit.percent,
+                    maxUses: 0,
+                  },
+                }
+              : {}),
       })
     }
     return badges.sort((a, b) => b.priority - a.priority || a.id - b.id)

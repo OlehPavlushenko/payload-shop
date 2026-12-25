@@ -86,7 +86,11 @@ export function GoalsBar({
                 {formatUAH(left)}
               </b>{' '}
               {won && next.kind === 'ship' ? (
-                <span className="whitespace-nowrap">— і доставка 0 ₴</span>
+                <>
+                  {/* Phones break the line here: it must not start with a dash */}
+                  <span className="max-sm:hidden">— </span>
+                  <span className="whitespace-nowrap">і доставка 0 ₴</span>
+                </>
               ) : next.kind === 'ship' ? (
                 <span className="whitespace-nowrap">до безкоштовної доставки</span>
               ) : next.kind === 'gift' ? (

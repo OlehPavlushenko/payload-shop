@@ -53,6 +53,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
     breaks,
     promo,
     promoted,
+    group,
     shown,
     crossed,
     barImage,
@@ -127,6 +128,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
               popular={breaks.popular}
               price={price ?? 0}
               promoted={promoted}
+              group={group}
               quantity={quantity}
               setQuantity={setQuantity}
               packDays={packDays}
@@ -139,6 +141,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
               popular={breaks.popular}
               price={price ?? 0}
               promoted={promoted}
+              group={group}
               packDays={packDays}
               quantity={Math.min(quantity, max)}
               tiers={breaks.tiers}

@@ -61,6 +61,12 @@ Prom portal categories.
 **Next, the user's idea 2026-12-25:** small corrections of the site, then another shop moved here from Wix. The move tool
 (lib/migration) reads WooCommerce, Prom, Horoshop and YML, not Wix yet: needs a products CSV exported from that Wix shop.
 
+**Left from the promotions check 2026-12-25 (visual-qa):** the catalogue's price filter counts usual prices, not an automatic −10%; the
+gift button and the chat cover a price or a badge while scrolling on phones; 360 px: the active circle of «Здоров’я зубів» is
+off the edge, the wheel's lower labels are cut; «Омега 3-6-9» and «будь-коли» break at the hyphen; Start Box Beauty Complex is sold
+out in every variant; missing files theme-slide_2_desktop.webp / theme-slide_3_mobile.webp on the server (500). The user's «first
+visit hangs» isn't explained yet: the server answers fast, look for their visit in the visits log (deploy/README.md).
+
 **Later / waits for the user** (closed parts of these topics: docs/roadmap-done.md, «Archived 2026-12-24»)
 - SMS: the owner checks the SendPulse package and the sender name «BioHarmony»; SMS stay on until then.
 - Ask CHOICE for high-res brand photos (choice.ua has only 500 px) → new hero slides for desktop + phone.

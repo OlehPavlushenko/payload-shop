@@ -65,6 +65,9 @@ export function ShopSettingsProvider({
 export const usePromoBadge = (product: { id: number; categories?: unknown; onSale?: boolean }) =>
   badgeFor(useContext(Ctx).promoBadges, product)
 
+/** Every automatic promo that is on now (for a list of products: lib/discounts/promoBadges badgeFor). */
+export const usePromoBadges = () => useContext(Ctx).promoBadges ?? null
+
 /** Kopecks from which a branch / postomat delivery is free; 0 = never. */
 export const useFreeShipping = () => useContext(Ctx).freeShipping
 

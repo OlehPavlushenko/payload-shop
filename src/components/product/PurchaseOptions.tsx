@@ -14,6 +14,7 @@ import { Repeat } from 'lucide-react'
 import React, { useState } from 'react'
 
 import { formatUAH } from '@/lib/currency'
+import type { PromoGroup } from '@/lib/discounts/promoBadges'
 import { eachPrice, type Tier } from '@/lib/quantityBreaks'
 import {
   defaultPlan,
@@ -55,6 +56,7 @@ type Props = {
   tiers: Tier[]
   popular: number
   promoted?: number | null
+  group?: PromoGroup | null
   /** Days one pack lasts: «Курс прийому» rows. */
   packDays?: number | null
 }
@@ -76,6 +78,7 @@ export function PurchaseOptions({
   tiers,
   popular,
   promoted,
+  group,
   packDays,
 }: Props) {
   const { rules, percent, plans, days, setDays } = choice
@@ -130,6 +133,7 @@ export function PurchaseOptions({
               popular={popular}
               price={price}
               promoted={promoted}
+              group={group}
               quantity={Math.min(quantity, max)}
               tiers={tiers}
             />
@@ -178,6 +182,7 @@ export function PurchaseOptions({
           popular={popular}
           price={price}
           promoted={promoted}
+          group={group}
           quantity={Math.min(quantity, max)}
           tiers={tiers}
         />

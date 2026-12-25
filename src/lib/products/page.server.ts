@@ -91,8 +91,10 @@ export async function queryBoughtTogether(product: Product): Promise<BoughtItem[
       variants: true,
       landing: { supply: true },
       noSetDiscount: true,
+      categories: true,
     },
     populate: {
+      categories: { slug: true },
       variants: { title: true, priceInUAH: true, compareAtPriceInUAH: true, inventory: true },
     },
   })
@@ -126,6 +128,7 @@ export async function queryBoughtTogether(product: Product): Promise<BoughtItem[
       image: typeof image === 'object' ? image?.url : null,
       price: p.priceInUAH,
       compareAt: p.compareAtPriceInUAH,
+      categories: (p.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c)),
       inventory: p.inventory ?? 0,
       variants,
       supply: p.landing?.supply,
