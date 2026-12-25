@@ -90,6 +90,12 @@ const SET_BOXES: Record<string, { own: string; n: number; colours: string[] }> =
   '3d-yizha-dlya-dytyachoyi-kuhni': others('Персикова'),
 }
 
+/** The old shop had 029 on three products: one keeps it, the other two take the next free numbers. */
+const NEW_SKU: Record<string, string> = {
+  'nabir-igrashkovyh-produktiv-dlya-dytyachoyi-kuhni': '055',
+  'nabir-snidanok': '056',
+}
+
 const SPELLING: Record<string, string> = {
   синій: 'Синя',
   червоний: 'Червона',
@@ -162,6 +168,7 @@ export async function fillCatalogue(payload: Payload, file: string) {
       x.value = x.value.charAt(0).toUpperCase() + x.value.slice(1)
     }
     p.title = row.title
+    p.sku = NEW_SKU[p.slug ?? ''] ?? p.sku
     p.description = cleanText(p.description)
     p.categoryPath = [CATEGORIES[row.category].title]
     if (p.seo) {

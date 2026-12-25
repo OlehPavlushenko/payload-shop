@@ -93,10 +93,8 @@ export async function fillMedia(payload: Payload, c: Filled) {
   }
   const asset = (f: string) => readFileSync(`${ASSETS}/${f}`)
 
-  // The drawing on a sky with soft circles in the logo's colours
-  const sky = async (w: number, h: number, art: number, x: number) => {
-    const drawing = await sharp(asset('girls-and-lion.webp')).resize({ height: art }).toBuffer()
-    const width = (await sharp(drawing).metadata()).width!
+  // The drawing (art = its height, null = none) on a sky with soft circles in the logo's colours
+  const sky = async (w: number, h: number, art: number | null, x: number) => {
     const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
       <defs><linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#bcd6ff"/><stop offset="1" stop-color="#eaf3ff"/></linearGradient></defs>
       <rect width="100%" height="100%" fill="url(#g)"/>
@@ -105,12 +103,15 @@ export async function fillMedia(payload: Payload, c: Filled) {
       <circle cx="${w * 0.96}" cy="${h * 0.86}" r="${h * 0.15}" fill="#d9efca" opacity=".9"/>
       <circle cx="${w * 0.04}" cy="${h * 0.92}" r="${h * 0.22}" fill="#ffffff" opacity=".6"/>
     </svg>`
-    return sharp(Buffer.from(bg))
-      .composite([
+    const picture = sharp(Buffer.from(bg))
+    if (art) {
+      const drawing = await sharp(asset('girls-and-lion.webp')).resize({ height: art }).toBuffer()
+      const { width = 0 } = await sharp(drawing).metadata()
+      picture.composite([
         { input: drawing, left: Math.round(w * x - width / 2), top: Math.round((h - art) / 2) },
       ])
-      .webp({ quality: 88 })
-      .toBuffer()
+    }
+    return picture.webp({ quality: 88 }).toBuffer()
   }
   // A 3:2 crop of a product's photo; `at` = where its middle is, 0 top – 1 bottom
   const wide = async (slug: string, at: number, n = 0) => {
@@ -132,14 +133,26 @@ export async function fillMedia(payload: Payload, c: Filled) {
   }
 
   return {
-    logo: await save('lemika-logo.png', 'Lemika', () => asset('logo.png')),
-    // The heart over the «i» on a sky tile
-    favicon: await save('lemika-icon.png', 'Lemika', () =>
+    logo: await save('lemika-logo-clean.png', 'Lemika', () => asset('logo.png')),
+    // The logo's own heart on a sky tile
+    favicon: await save('lemika-icon-heart.png', 'Lemika', async () =>
       sharp(
         Buffer.from(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" rx="60" fill="#d5e5ff"/><path d="M128 214C60 168 36 132 36 96c0-30 22-50 48-50 19 0 35 10 44 27 9-17 25-27 44-27 26 0 48 20 48 50 0 36-24 72-92 118z" fill="#f4699a"/></svg>`,
+          `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" rx="60" fill="#d5e5ff"/></svg>`,
         ),
       )
+        .composite([
+          { input: await sharp(asset('logo-heart.png')).resize({ width: 204 }).toBuffer() },
+        ])
+        .png()
+        .toBuffer(),
+    ),
+    // What a messenger shows for the shop's link
+    share: await save('lemika-share.png', 'Lemika — 3D-іграшки', async () =>
+      sharp(await sky(1200, 630, null, 0.5))
+        .composite([
+          { input: await sharp(asset('logo-sticker.png')).resize({ width: 860 }).toBuffer() },
+        ])
         .png()
         .toBuffer(),
     ),

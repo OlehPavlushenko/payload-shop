@@ -83,6 +83,12 @@ const link = (vars) =>
     env: vars,
     stdio: 'inherit',
   }).status === 0
+// Settings cached by an earlier run: a fill script changes the database outside the shop, so nothing dropped them;
+// the build reads them too
+rmSync(path.join(root, `.next/client-${client}/cache/fetch-cache`), {
+  recursive: true,
+  force: true,
+})
 const nextBin = path.join(root, 'node_modules/next/dist/bin/next')
 if (
   !process.argv.includes('--skip-build') ||
@@ -108,11 +114,6 @@ if (
 console.log(
   `[preview] ${client} at ${URL} (admin ${URL}/admin — the same logins as the copied database). Ctrl+C stops it.`,
 )
-// Settings cached by an earlier run: a fill script changes the database outside the shop, so nothing dropped them
-rmSync(path.join(root, `.next/client-${client}/cache/fetch-cache`), {
-  recursive: true,
-  force: true,
-})
 const next = spawn(process.execPath, [nextBin, 'start', '-p', PORT], {
   cwd: root,
   env,

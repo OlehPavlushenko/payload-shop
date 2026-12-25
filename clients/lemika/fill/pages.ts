@@ -95,7 +95,7 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
     slug: string,
     title: string,
     layout: Block[],
-    meta: { title: string; description: string },
+    meta: { title: string; description: string; image?: number },
   ) => {
     const { docs } = await payload.find({
       collection: 'pages',
@@ -307,6 +307,7 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
     ],
     {
       title: '3D-іграшки для дитячої кухні та розвитку',
+      image: m.share,
       description:
         'Lemika — реалістичні 3D-іграшки: продукти для дитячої кухні, набори, сортери й антистреси. Створено мамою двох дівчаток. Доставка по Україні.',
     },
