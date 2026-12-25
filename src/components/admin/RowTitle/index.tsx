@@ -33,6 +33,7 @@ const PLATFORMS: Record<string, string> = {
   youtube: 'YouTube',
   telegram: 'Telegram',
   viber: 'Viber',
+  etsy: 'Etsy',
 }
 const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 

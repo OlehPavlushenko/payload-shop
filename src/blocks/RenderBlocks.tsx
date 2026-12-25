@@ -32,6 +32,7 @@ import { PageHeaderBlock } from '@/blocks/PageHeader/Component'
 import { PostsListBlock } from '@/blocks/PostsList/Component'
 import { ProductListBlock } from '@/blocks/ProductList/Component'
 import { ForYouBlock } from '@/blocks/ForYou/Component'
+import { SaleProductsBlock } from '@/blocks/SaleProducts/Component'
 import { PromoGridBlock } from '@/blocks/PromoGrid/Component'
 import { ReviewsWallBlock } from '@/blocks/ReviewsWall/Component'
 import { RichTextSection } from '@/blocks/RichTextBlock/Component'
@@ -86,6 +87,7 @@ const sectionComponents = {
   categoryTiles: CategoryTilesBlock,
   productList: ProductListBlock,
   forYou: ForYouBlock,
+  saleProducts: SaleProductsBlock,
   brands: BrandsBlock,
   imageFeatures: ImageFeaturesBlock,
   categoryList: CategoryListBlock,

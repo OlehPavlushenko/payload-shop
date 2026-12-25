@@ -9,6 +9,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import {
+  siEtsy,
   siFacebook,
   siInstagram,
   siTelegram,
@@ -35,9 +36,10 @@ import { PaymentIcons } from './PaymentIcons'
 const { COMPANY_NAME, SITE_NAME } = process.env
 
 const socialIcons: Record<
-  'facebook' | 'instagram' | 'telegram' | 'tiktok' | 'viber' | 'youtube',
+  'etsy' | 'facebook' | 'instagram' | 'telegram' | 'tiktok' | 'viber' | 'youtube',
   SimpleIcon
 > = {
+  etsy: siEtsy,
   facebook: siFacebook,
   instagram: siInstagram,
   telegram: siTelegram,
@@ -47,6 +49,7 @@ const socialIcons: Record<
 }
 
 const socialNames: Record<keyof typeof socialIcons, string> = {
+  etsy: 'Etsy',
   facebook: 'Facebook',
   instagram: 'Instagram',
   telegram: 'Telegram',

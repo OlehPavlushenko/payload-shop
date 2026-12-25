@@ -469,6 +469,64 @@ export async function fillPages(payload: Payload, c: Filled, m: Brand, source: s
       description: 'Зв’яжіться з Lemika: телефон, Telegram, Instagram або форма на сайті.',
     },
   )
+  // The old site's address, so its place in search is kept; the discounted products come by themselves
+  await page(
+    'aktsiyi',
+    'Акції та знижки',
+    [
+      header(
+        'Акції та знижки',
+        '3D-іграшки Lemika за нижчою ціною: готові товари зі знижкою й набір, який здешевлюєте самі.',
+      ),
+      { blockType: 'saleProducts', background: 'none' },
+      {
+        blockType: 'bundleTeaser',
+        builder: 'kukhnia',
+        heading: null,
+        buttonLabel: 'Зібрати набір',
+      },
+      {
+        blockType: 'productList',
+        eyebrow: 'Подарунки',
+        heading: 'Готові *набори*',
+        linkLabel: 'Усі набори',
+        category: c.catId.sets,
+        layout: 'slider',
+        limit: 8,
+        background: 'none',
+      },
+      {
+        blockType: 'faq',
+        layout: 'split',
+        openFirst: true,
+        eyebrow: 'Умови',
+        heading: 'Як діють *знижки*',
+        text: 'Не впевнені, що обрати? Напишіть нам — порадимо.',
+        buttonLabel: 'Контакти',
+        buttonUrl: '/contact',
+        background: 'card',
+        questions: [
+          {
+            question: 'Як отримати знижку на свій набір?',
+            answer:
+              'Відкрийте «Збери набір» і додайте іграшки: 3 різні — знижка 5%, 5 — 10%, 7 — 15%. Сума перерахується одразу.',
+          },
+          {
+            question: 'Чи треба вводити промокод?',
+            answer:
+              'Ні. Ціни зі знижкою вже вказані на товарах, а знижка на набір застосовується в кошику сама.',
+          },
+          FAQ.delivery,
+          FAQ.payment,
+        ],
+      },
+    ],
+    {
+      title: 'Акції та знижки на 3D-іграшки для дітей',
+      description:
+        'Іграшки Lemika зі знижкою: продукти для дитячої кухні, сенсорні й готові набори. Зберіть свій набір і заощадьте до 15%. Доставка по Україні.',
+    },
+  )
   await page(
     'faqs',
     'Питання та відповіді',

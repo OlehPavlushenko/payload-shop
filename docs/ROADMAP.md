@@ -62,7 +62,7 @@ Prom portal categories.
 (`pnpm client:preview lemika`; docs/FEATURES.md «Client Lemika»); nothing of it is online. The BioHarmony client likes
 its look and functions and keeps them; small corrections may come.
 - [ ] Waits for the owner: keep / change the proposed promos (2nd item in «Разом», set builder 5 / 10 / 15%, wheel codes, bonuses 3%, gift cards, instalments), the
-  short product names, stock numbers (now 100 = not counted), reviews, seller details for the
+  short product names, stock numbers (now 100 = not counted), the Etsy shop's address (now one listing), reviews, seller details for the
   offer, privacy policy, WayForPay / mono / Nova Poshta keys, logo source, domain and VPS (their own, not BioHarmony's).
 - [ ] After that: launch-check, seo-check, 301 from the old addresses checked on the domain, noindex off.
 

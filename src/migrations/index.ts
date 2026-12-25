@@ -91,6 +91,7 @@ import * as migration_20261222_130255_tiktok_ads from './20261222_130255_tiktok_
 import * as migration_20261222_160116_speed_stats from './20261222_160116_speed_stats'
 import * as migration_20261223_171502_users_google_id from './20261223_171502_users_google_id'
 import * as migration_20261223_194133_gtin from './20261223_194133_gtin'
+import * as migration_20261225_172248_sale_products from './20261225_172248_sale_products'
 
 export const migrations = [
   {
@@ -557,5 +558,10 @@ export const migrations = [
     up: migration_20261223_194133_gtin.up,
     down: migration_20261223_194133_gtin.down,
     name: '20261223_194133_gtin',
+  },
+  {
+    up: migration_20261225_172248_sale_products.up,
+    down: migration_20261225_172248_sale_products.down,
+    name: '20261225_172248_sale_products',
   },
 ]

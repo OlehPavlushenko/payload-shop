@@ -566,6 +566,9 @@
   chat, consultant line, banks of instalments, the AI writers' rule; neutral defaults) and `filters` (labels of the form /
   purpose / features fields, lib/productFilters) from clients/<client>/client.config; BioHarmony's in clients/bioharmony/words.ts.
   The wheel and its button take --promo-* colours (globals.css, presets).
+- Block «Товари зі знижкою» (2026-12-25, blocks/SaleProducts, migration sale_products): a grid of every discounted product in stock
+  (the filter's own rule, keptScope), biggest discount first, for a sale page search engines may index — the filter
+  /shop?sale=1 stays noindex. Lemika's /aktsiyi. Etsy is one of the footer's networks. Check: give a product an old price → it is on the page within 2 minutes.
 - Client Lemika (2026-12-25): clients/lemika (config, assets, fill/ = catalogue, pictures, pages, settings, article), preset
   `lemika`; its database, photos, sources and the admin login (owner.txt) in data/clients/lemika (not in git). Fill again: the
   command in clients/lemika/fill/index.ts (overwrites edits made in its admin). See: `pnpm client:preview lemika` → :3200.

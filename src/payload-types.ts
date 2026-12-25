@@ -1012,6 +1012,7 @@ export interface Page {
     | CategoryTilesBlock
     | ProductListBlock
     | ForYouBlock
+    | SaleProductsBlock
     | BrandsBlock
     | ImageFeaturesBlock
     | CategoryListBlock
@@ -2480,6 +2481,25 @@ export interface ForYouBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'forYou';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SaleProductsBlock".
+ */
+export interface SaleProductsBlock {
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  /**
+   * Товари з’являються тут самі: ті, що мають «Стару ціну» або автоматичну знижку, і є в наявності. Спершу — з найбільшою знижкою.
+   */
+  emptyText?: string | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'saleProducts';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5534,6 +5554,7 @@ export interface PagesSelect<T extends boolean = true> {
         categoryTiles?: T | CategoryTilesBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
         forYou?: T | ForYouBlockSelect<T>;
+        saleProducts?: T | SaleProductsBlockSelect<T>;
         brands?: T | BrandsBlockSelect<T>;
         imageFeatures?: T | ImageFeaturesBlockSelect<T>;
         categoryList?: T | CategoryListBlockSelect<T>;
@@ -5747,6 +5768,18 @@ export interface ForYouBlockSelect<T extends boolean = true> {
   heading?: T;
   newEyebrow?: T;
   newHeading?: T;
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SaleProductsBlock_select".
+ */
+export interface SaleProductsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  emptyText?: T;
   background?: T;
   id?: T;
   blockName?: T;
@@ -6792,7 +6825,7 @@ export interface Footer {
   };
   socials?:
     | {
-        platform: 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'telegram' | 'viber';
+        platform: 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'telegram' | 'viber' | 'etsy';
         url: string;
         id?: string | null;
       }[]

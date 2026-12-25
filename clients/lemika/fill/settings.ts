@@ -35,7 +35,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
       menu('Сортери', '/catalog/sortery'),
       menu('Антистрес і декор', '/catalog/antystres-dekor'),
       menu('Збери набір', '/bundle'),
-      menu('Акції', '/shop?sale=1'),
+      menu('Акції', '/aktsiyi'),
       menu('Про мене', '/about-us', [
         ['Про мене', '/about-us'],
         ['Доставка та оплата', '/delivery-and-payment'],
@@ -66,6 +66,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
           link('Готові набори', '/catalog/hotovi-nabory'),
           link('Сортери', '/catalog/sortery'),
           link('Хіти продажів', '/catalog/hity-prodazhiv'),
+          link('Акції та знижки', '/aktsiyi'),
           link('Подарункові сертифікати', '/gift-card'),
         ],
       },
@@ -92,6 +93,11 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
     socials: [
       { platform: 'instagram', url: 'https://www.instagram.com/lemika.ua' },
       { platform: 'telegram', url: 'https://t.me/Levorganicua' },
+      // The old site linked this listing; the shop's own Etsy address is to be asked from the owner
+      {
+        platform: 'etsy',
+        url: 'https://www.etsy.com/listing/4582996955/kids-pretend-play-food-set-fidget-veggie',
+      },
     ],
     contactButton: {
       enabled: true,
@@ -426,9 +432,14 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
     '/dostavka-ta-oplata': '/delivery-and-payment',
     '/publichnyi-dohovir': '/terms-and-conditions',
     '/return-and-refund-policy': '/return-policy',
-    '/aktsiyi': '/shop?sale=1',
     '/hiti-prodazhiv': '/catalog/hity-prodazhiv',
     '/pro-mene': '/about-us',
   }
+  // «Акції» is a page at its old address now: a redirect left from an earlier fill would hide it
+  await payload.delete({
+    collection: 'redirects',
+    where: { from: { equals: '/aktsiyi' } },
+    overrideAccess: true,
+  })
   for (const [from, url] of Object.entries(OLD)) await addRedirect(payload, from, { url })
 }

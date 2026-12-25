@@ -117,6 +117,7 @@ export const Footer: GlobalConfig = {
                     { label: 'YouTube', value: 'youtube' },
                     { label: 'Telegram', value: 'telegram' },
                     { label: 'Viber', value: 'viber' },
+                    { label: 'Etsy', value: 'etsy' },
                   ],
                 },
                 { name: 'url', type: 'text', label: 'Посилання', required: true },

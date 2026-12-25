@@ -22,6 +22,7 @@ import { ImageFeatures } from '@/blocks/ImageFeatures/config'
 import { PostsList } from '@/blocks/PostsList/config'
 import { ProductList } from '@/blocks/ProductList/config'
 import { ForYou } from '@/blocks/ForYou/config'
+import { SaleProducts } from '@/blocks/SaleProducts/config'
 import { TrustBar } from '@/blocks/TrustBar/config'
 import { Stories } from '@/blocks/Stories/config'
 import { ShortVideos } from '@/blocks/ShortVideos/config'
@@ -168,6 +169,7 @@ export const Pages: CollectionConfig = {
                 CategoryTiles,
                 ProductList,
                 ForYou,
+                SaleProducts,
                 Brands,
                 ImageFeatures,
                 CategoryList,

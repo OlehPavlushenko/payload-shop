@@ -14,6 +14,7 @@ import {
   Phone,
   Send,
   Youtube,
+  Store,
 } from 'lucide-react'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -28,6 +29,7 @@ import { ContactForm } from '../lazy'
 import type { ContactField } from './ContactForm'
 
 const socialIcons = {
+  etsy: Store,
   facebook: Facebook,
   instagram: Instagram,
   telegram: Send,

@@ -101,6 +101,7 @@ const GROUPS: [string, string[]][] = [
       'productList',
       'catalogGrid',
       'forYou',
+      'saleProducts',
       'bundleTeaser',
       'quizTeaser',
       'brands',
