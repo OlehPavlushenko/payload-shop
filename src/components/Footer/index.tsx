@@ -48,6 +48,17 @@ const socialIcons: Record<
   youtube: siYoutube,
 }
 
+// Marks that don't sit well in a round button beside the others get their own cut: Telegram is a disc (a disc in a circle) —
+// only its plane is drawn; Etsy's «E» fills the whole square — a little air around it
+const PLANE = siTelegram.path.split(/z/i)[1].replace(/^m([\d.]+)[ ,]?([\d.]+)/, (_, x, y) => {
+  const [, x0, y0] = siTelegram.path.match(/^M([\d.]+) ([\d.]+)/) ?? []
+  return `M${Number(x0) + Number(x)} ${Number(y0) + Number(y)}`
+})
+const cuts: Partial<Record<keyof typeof socialIcons, { path: string; viewBox: string }>> = {
+  telegram: { path: PLANE, viewBox: '4.6 4.9 14 14' },
+  etsy: { path: siEtsy.path, viewBox: '-2.5 -2.5 29 29' },
+}
+
 const socialNames: Record<keyof typeof socialIcons, string> = {
   etsy: 'Etsy',
   facebook: 'Facebook',
@@ -120,24 +131,31 @@ export async function Footer() {
                 {footer.socials && footer.socials.length > 0 && (
                   <ul
                     className={cn(
-                      'flex flex-wrap gap-2 xl:gap-1.5',
+                      'flex flex-wrap gap-2',
+                      // Six and more fit the narrow desktop column in one row only when small
+                      footer.socials.length > 5 && 'xl:gap-1.5 xl:[&_a]:size-8 xl:[&_svg]:size-4',
                       footer.newsletter?.heading ? 'mt-2' : 'mt-5',
                     )}
                   >
                     {footer.socials.map((s) => {
                       const icon = socialIcons[s.platform]
+                      const cut = cuts[s.platform]
                       return (
                         <li key={s.id ?? s.platform}>
                           <a
                             aria-label={socialNames[s.platform]}
-                            className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors xl:size-8 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
+                            className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
                             href={s.url}
                             rel="noopener noreferrer"
                             style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}
                             target="_blank"
                           >
-                            <svg aria-hidden className="size-4.5 fill-current" viewBox="0 0 24 24">
-                              <path d={icon.path} />
+                            <svg
+                              aria-hidden
+                              className="size-4.5 fill-current"
+                              viewBox={cut?.viewBox ?? '0 0 24 24'}
+                            >
+                              <path d={cut?.path ?? icon.path} />
                             </svg>
                           </a>
                         </li>
