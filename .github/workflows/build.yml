@@ -6,6 +6,8 @@
 # kept 14 days; deploy/fetch-build.sh downloads it for the commit being deployed.
 # Per-shop public values (not secrets, they end up in the browser code anyway): repository variables CLIENT and
 # NEXT_PUBLIC_SERVER_URL (Settings → Secrets and variables → Actions → Variables), the defaults are the demo shop.
+# Other clients' shops are extra lines of the matrix: artifact «next-<client>-<commit>» (deploy/neighbour-update.sh);
+# lint and the discounts check run once, in the main line.
 name: build
 
 on:
@@ -25,9 +27,18 @@ jobs:
   compile:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - main: true
+            artifact: next
+          - client: lemika
+            url: https://toys.bioharmony.com.ua
+            artifact: next-lemika
     env:
-      CLIENT: ${{ vars.CLIENT || 'bioharmony' }}
-      NEXT_PUBLIC_SERVER_URL: ${{ vars.NEXT_PUBLIC_SERVER_URL || 'https://bioharmony.com.ua' }}
+      CLIENT: ${{ matrix.client || vars.CLIENT || 'bioharmony' }}
+      NEXT_PUBLIC_SERVER_URL: ${{ matrix.url || vars.NEXT_PUBLIC_SERVER_URL || 'https://bioharmony.com.ua' }}
       NEXT_DIST_DIR: .next-build
       NEXT_TELEMETRY_DISABLED: '1'
       # The compile step imports the Payload config but never opens the database or uses the secret
@@ -58,10 +69,12 @@ jobs:
 
       # The code style a machine can check (eslint.config.mjs): a red lint stops the build
       - name: Lint
+        if: matrix.main
         run: pnpm lint
 
       # The discounts engine's worked examples (node:test, ~1 s): money maths must stay as documented
       - name: Discounts engine
+        if: matrix.main
         run: pnpm test:discounts
 
       - name: Compile
@@ -76,7 +89,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: next-${{ github.sha }}
+          name: ${{ matrix.artifact }}-${{ github.sha }}
           path: next-build.tar.gz
           retention-days: 14
           compression-level: 0 # already gzipped

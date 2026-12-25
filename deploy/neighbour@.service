@@ -1,0 +1,45 @@
+# /etc/systemd/system/neighbour@.service
+# Another client's shop beside the main one on the same VPS (`neighbour@lemika`: user «lemika», folder /srv/lemika): its
+# own user, code, database and memory cap, so it can neither read nor slow down the main shop. Settings: /srv/<client>/shop.env
+# (root's file, no .env in the folder); database and photos: /srv/<client>/data. Installed and updated by
+# deploy/neighbour-update.sh; Caddy sends the shop's address to PORT from shop.env (deploy/README.md).
+[Unit]
+Description=Neighbour shop %i (Payload + Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/srv/%i
+EnvironmentFile=/srv/%i/shop.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--no-deprecation
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --keepAliveTimeout 150000 -H 127.0.0.1
+Restart=on-failure
+RestartSec=10
+UMask=0027
+Nice=5
+CPUWeight=40
+MemoryHigh=1000M
+MemoryMax=1200M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ReadWritePaths=/srv/%i/.next /srv/%i/data
+InaccessiblePaths=-/srv/shop -/srv/demo -/srv/backups -/etc/shop
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

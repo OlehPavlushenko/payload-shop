@@ -45,7 +45,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
 - [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, remove REMARKS_PUBLIC=1 from
   /srv/shop/.env (the demo shows «Зауваження» to every visitor since 2026-12-11; rebuild after), then «Only when the user says «є клієнт»».
 - The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
-  this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS). The user wants to test the whole
+  this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS), except the Lemika demo (user 2026-12-25). The user wants to test the whole
   marketing loop on it before selling to clients — in this order once demo mode is off:
 - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
 - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
@@ -58,12 +58,13 @@ variants), 6 only in a top section, 3 published with stock 0, duplicate meta des
 category meta descriptions; for marketplaces: Rozetka category ids on the 4 sections, characteristics on 17 products,
 Prom portal categories.
 
-**Client Lemika (from 2026-12-25): 3D-printed toys, moved from Weblium lemika.com.ua.** A working shop on this computer only
-(`pnpm client:preview lemika`; docs/FEATURES.md «Client Lemika»); nothing of it is online. The BioHarmony client likes
+**Client Lemika (from 2026-12-25): 3D-printed toys, moved from Weblium lemika.com.ua.** Demo on
+https://toys.bioharmony.com.ua beside BioHarmony (user 2026-12-25; deploy/README.md «Ще один магазин на тому ж сервері»), locally
+`pnpm client:preview lemika`; docs/FEATURES.md «Client Lemika». Possible plan (user): Lemika replaces BioHarmony on this VPS as the working case. The BioHarmony client likes
 its look and functions and keeps them; small corrections may come.
 - [ ] Waits for the owner: keep / change the proposed promos (2nd item in «Разом», set builder 5 / 10 / 15%, wheel codes, bonuses 3%, gift cards, instalments), the
   short product names, stock numbers (now 100 = not counted), the Etsy shop's address (now one listing), original videos of the Instagram reels (stories + «Відео» block), the reviews of the «Відгуки» highlight (they replace the 3 «Приклад відгуку» cards on the home page: must be gone before the launch) with the buyers' consent, the discounts of the 3 new set builders (−5 / −10%), the child's age for every toy (5 of 55 have it; then an age filter), seller details for the
-  offer, privacy policy, WayForPay / mono / Nova Poshta keys, logo source, domain and VPS (their own, not BioHarmony's).
+  offer, privacy policy, WayForPay / mono / Nova Poshta keys, logo source, domain (the VPS: BioHarmony's for now).
 - [ ] After that: launch-check, seo-check, 301 from the old addresses checked on the domain, noindex off.
 
 **Left from the promotions check 2026-12-25 (visual-qa):** the catalogue's price filter counts usual prices, not an automatic −10%; the

@@ -5,7 +5,8 @@
 # Kept: the newest copy of each of the last $KEEP days that have one, plus the newest $KEEP_LAST of any day — several
 # updates in one evening must not push the earlier days out. Only folders named like a date are ever deleted.
 # Run from cron (see deploy/README.md) or by hand; used by deploy/update.sh before every update.
-# Needs: sqlite3, tar. Settings: APP_DIR (the shop folder), BACKUP_DIR, KEEP (days), KEEP_LAST (copies).
+# Needs: sqlite3, tar. Settings: APP_DIR (the shop folder), BACKUP_DIR, KEEP (days), KEEP_LAST (copies), DB_FILE (the
+# database itself, for a shop without .env: deploy/neighbour@.service keeps its settings in shop.env).
 # Test: tests/int/backup.int.spec.ts.
 set -euo pipefail
 # Buyers' names, phones and orders: only the shop's own user may read the copies
@@ -17,8 +18,11 @@ KEEP="${KEEP:-14}"
 KEEP_LAST="${KEEP_LAST:-5}"
 
 # The database file from .env (DATABASE_URL=file:./payload-shop.db or an absolute path)
-db_url="$(grep -E '^DATABASE_URL=' "$APP_DIR/.env" | head -n1 | cut -d= -f2- | tr -d '"')"
-db_path="${db_url#file:}"
+db_path="${DB_FILE:-}"
+if [ -z "$db_path" ]; then
+  db_url="$(grep -E '^DATABASE_URL=' "$APP_DIR/.env" | head -n1 | cut -d= -f2- | tr -d '"')"
+  db_path="${db_url#file:}"
+fi
 case "$db_path" in
   /*) ;;
   *) db_path="$APP_DIR/${db_path#./}" ;;

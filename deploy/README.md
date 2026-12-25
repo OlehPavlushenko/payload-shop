@@ -270,3 +270,19 @@ git clone git@github.com:<власник>/payload-shop.git /srv/shop
 
 Один ключ — один сервер: якщо клієнт іде, ключ видаляється в GitHub, інші магазини не зачіпає. У репозиторії
 лежать теки всіх клієнтів (`clients/*`: лише модулі й тема, жодних ключів), ключі кожного — тільки в його `.env`.
+
+## Ще один магазин на тому ж сервері (сусід)
+
+Для показу або поки в клієнта немає свого VPS: Lemika на `toys.bioharmony.com.ua` поруч із BioHarmony (2026-12-25).
+Свій користувач, тека `/srv/<клієнт>`, база, служба `neighbour@<клієнт>` з межею памʼяті 1,2 ГБ. Основний магазин не змінюється.
+
+1. DNS: A-запис адреси на IP сервера (Cloudflare — «DNS only»).
+2. `.github/workflows/build.yml`: рядок у `matrix` з `client`, `url` і `artifact: next-<клієнт>`; запушити й дочекатися збірки.
+3. На сервері: `/srv/<клієнт>/data/shop.db`, `/srv/<клієнт>/data/public/media` і `/srv/<клієнт>/shop.env`: `CLIENT`, `PORT` (3002…),
+   `DATABASE_URL=file:/srv/<клієнт>/data/shop.db`, `FILES_DIR=/srv/<клієнт>/data`, `NEXT_PUBLIC_SERVER_URL`, `PAYLOAD_PUBLIC_SERVER_URL`,
+   свої `PAYLOAD_SECRET` і `PREVIEW_SECRET`, `SITE_NAME`, `COMPANY_NAME`. Показ: ще `OUTBOUND_OFF=1`, `JOBS_OFF=1`, `WAYFORPAY_TEST=1`.
+4. Встановити чи оновити (root, не одночасно з `update.sh`): `bash neighbour-update.sh <клієнт> <коміт>` (файл — з git того коміту).
+5. Caddy: блок адреси з `reverse_proxy 127.0.0.1:<PORT>`; для показу ще `header X-Robots-Tag "noindex, nofollow"`.
+6. Копії щоночі (cron користувача `<клієнт>`): `APP_DIR=/srv/<клієнт>/data DB_FILE=/srv/<клієнт>/data/shop.db BACKUP_DIR=/srv/<клієнт>-backups bash /srv/<клієнт>/deploy/backup.sh`.
+
+Справжній запуск: новий `url` у `matrix` і в `shop.env`, прибрати три рядки показу й `noindex`, `pnpm demo:mode off`, додати копії поза сервером.

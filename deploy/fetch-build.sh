@@ -5,6 +5,8 @@
 # Waits for a run that is still going (BUILD_WAIT_MIN, default 25). Exit 0 = .next-build is ready for «generate»;
 # exit 1 = no usable build (no token, the run failed, another client, links don't resolve) → the caller builds here.
 # Usage: deploy/fetch-build.sh <commit sha>. Used by deploy/update.sh.
+# For another client's shop on the same server (deploy/neighbour-update.sh): BUILD_CLIENT=<client> takes the artifact
+# «next-<client>-<commit>», OUT_DIR = where .next-build goes, PKG_DIR = the folder whose node_modules it will use.
 # Needs: a token file (GITHUB_TOKEN_FILE, default /etc/shop/github-token, readable by the shop user): a fine-grained
 # GitHub token for this repository only, permission «Actions: Read-only». Also curl, python3, tar; CLIENT from .env.
 set -euo pipefail
@@ -24,7 +26,10 @@ fi
 cd "$APP_DIR"
 REPO="$(git remote get-url origin | sed -E 's#^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)##; s#\.git$##')"
 CLIENT="$(grep -E '^CLIENT=' .env 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '"'"'"' ')"
-CLIENT="${CLIENT:-bioharmony}"
+CLIENT="${BUILD_CLIENT:-${CLIENT:-bioharmony}}"
+NAME="next-${BUILD_CLIENT:+$BUILD_CLIENT-}$SHA"
+OUT_DIR="${OUT_DIR:-$APP_DIR}"
+PKG_DIR="${PKG_DIR:-$APP_DIR}"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -40,7 +45,7 @@ api() { curl -fsS --max-time 60 -H @"$TMP/headers" "https://api.github.com/repos
 URL=""
 deadline=$(( $(date +%s) + WAIT_MIN * 60 ))
 while :; do
-  URL="$(api "actions/artifacts?name=next-$SHA&per_page=5" | python3 -c '
+  URL="$(api "actions/artifacts?name=$NAME&per_page=5" | python3 -c '
 import json, sys
 a = [x for x in json.load(sys.stdin).get("artifacts", []) if not x.get("expired")]
 print(a[0]["archive_download_url"] if a else "")')" || { say "GitHub API did not answer"; exit 1; }
@@ -60,12 +65,13 @@ else: print("done:" + ",".join(r.get("conclusion") or "?" for r in runs))')" || 
   sleep 30
 done
 
-say "downloading next-${SHA:0:8}"
+say "downloading $NAME"
 # The download answers with a redirect to storage; curl drops the Authorization header on the other host
 curl -fsSL --max-time 600 -H @"$TMP/headers" -o "$TMP/a.zip" "$URL"
 python3 -m zipfile -e "$TMP/a.zip" "$TMP/"
+cd "$OUT_DIR"
 rm -rf .next-build
-tar -xzf "$TMP/next-build.tar.gz" -C "$APP_DIR"
+tar -xzf "$TMP/next-build.tar.gz" -C "$OUT_DIR"
 
 if [ "$(cat .next-build/BUILD_COMMIT 2>/dev/null)" != "$SHA" ]; then
   say "the archive is for another commit — building here"; rm -rf .next-build; exit 1
@@ -82,7 +88,7 @@ while IFS= read -r link; do
   target="$(readlink "$link")"
   rest="${target#*/node_modules/.pnpm/}"
   if [ "$rest" = "$target" ]; then continue; fi
-  ln -sfn "$APP_DIR/node_modules/.pnpm/$rest" "$link"
+  ln -sfn "$PKG_DIR/node_modules/.pnpm/$rest" "$link"
   [ -e "$link" ] || { say "missing package for $(basename "$link"): node_modules/.pnpm/$rest"; broken=1; }
 done < <(find .next-build/node_modules -maxdepth 2 -type l 2>/dev/null)
 if [ "$broken" = 1 ]; then say "packages differ (run pnpm install first) — building here"; rm -rf .next-build; exit 1; fi
