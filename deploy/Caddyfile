@@ -7,6 +7,26 @@ www.example.com.ua {
 }
 
 example.com.ua {
+	# Visits log: time, address without its query, answer time, browser, IP; kept 7 days (a file a day + 6 days of old
+	# ones). No query strings, keys inside a path (reset, verify, subscription, review) or headers. Read: deploy/README.md
+	log {
+		output file /var/log/caddy/shop-access.log {
+			roll_interval 24h
+			roll_size 50MiB
+			roll_keep 40
+			roll_keep_for 144h
+		}
+		format filter {
+			wrap json
+			request>uri regexp "^([^?]*/(?:reset|verify|subscription|review)/|[^?]*).*$" "$1"
+			request>headers delete
+			request>tls delete
+			resp_headers delete
+		}
+	}
+	log_append ua {http.request.header.User-Agent}
+	log_append upstream_ms {http.reverse_proxy.upstream.latency_ms}
+
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
 

@@ -58,6 +58,9 @@ variants), 6 only in a top section, 3 published with stock 0, duplicate meta des
 category meta descriptions; for marketplaces: Rozetka category ids on the 4 sections, characteristics on 17 products,
 Prom portal categories.
 
+**Next, the user's idea 2026-12-25:** small corrections of the site, then another shop moved here from Wix. The move tool
+(lib/migration) reads WooCommerce, Prom, Horoshop and YML, not Wix yet: needs a products CSV exported from that Wix shop.
+
 **Later / waits for the user** (closed parts of these topics: docs/roadmap-done.md, «Archived 2026-12-24»)
 - SMS: the owner checks the SendPulse package and the sender name «BioHarmony»; SMS stay on until then.
 - Ask CHOICE for high-res brand photos (choice.ua has only 500 px) → new hero slides for desktop + phone.
@@ -161,6 +164,11 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **BioHarmony launch: what the user decided (2026-12-22).** The domain stays bioharmony.com.ua, the Telegram bot and
   the mail (shop@ through SendPulse) stay as they are — nothing to replace. The user finds out about the keys and the
   FOP (WayForPay, Nova Poshta, Checkbox). Merchant and Search Console start after the user's last pass over the products.
+- [ ] **Promotions are back on the live demo (user 2026-12-25: «максимально показать, що вже вміємо»)** — everything of the item
+  below that was switched off on 2026-12-22 works again (2+1 on toothpastes, shaker from 1500 ₴, −10% Green Max until 2027-01-24, codes, «Більше —
+  вигідніше», sets 10 / 15 / 20%, the wheel's money prizes, «Купують разом» and subscriptions 10%, bonuses 3%, old prices),
+  plus the popup, the second body product −50% and payment in parts. Before real CHOICE sales switch them off again as the
+  item below says; the state before: /srv/shop/data/before-promos-back-2026-12-25.db (settings only from it, not the whole DB).
 - [ ] **BioHarmony launch: no discounts on CHOICE products** (user 2026-12-22: «запускать скидки для чойса нельзя»). Agreed
   and set on the live site the same day (backup /srv/shop/data/before-no-discounts-2026-12-22.db): «Більше — вигідніше»
   off; «Купують разом» 3% (the demo looks livelier); the wheel gives only free delivery (3 sectors of 10); bonuses 1%, up

@@ -96,6 +96,16 @@ sudo systemctl reload caddy
 
 DNS-записи A домену (і www) мають вказувати на IP сервера; сертифікат Caddy отримає сам.
 
+**Журнал відвідувань** (`/var/log/caddy/shop-access.log`, 7 днів): час, адреса без параметрів і ключів, час відповіді, браузер, IP.
+Коли сайт «висить», покажіть повільні відповіді (секунди, статус, адреса):
+
+```bash
+sudo jq -r 'select(.duration>1)|[(.ts|todate),.duration,.status,.request.uri,.ua]|@tsv' /var/log/caddy/shop-access.log | tail -30
+```
+
+Після змін Caddyfile перевіряйте його від користувача caddy, інакше файл журналу дістанеться root і Caddy не запуститься:
+`sudo -u caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`.
+
 Якщо домен проксується через **Cloudflare** (помаранчева хмарка): у `.env` додайте `BEHIND_CLOUDFLARE=1` — тоді ліміти
 запитів рахуються за справжньою адресою покупця (CF-Connecting-IP), а не за адресою Cloudflare. Без Cloudflare цей рядок
 не додавайте.
