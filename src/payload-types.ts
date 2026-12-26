@@ -793,6 +793,10 @@ export interface Product {
    */
   noSetDiscount?: boolean | null;
   /**
+   * Для готових наборів: стільки позицій рахує знижка «більше позицій — більша знижка» (набір-конструктор із галочкою «Рахувати весь кошик»). Порожньо — звичайний товар, одна позиція.
+   */
+  setPieces?: number | null;
+  /**
    * Необов’язково: банер, текст чи медіа під описом товару.
    */
   layout?: (CallToActionBlock | ContentBlock | MediaBlock | BeforeAfterBlock)[] | null;
@@ -4653,6 +4657,7 @@ export interface ProductsSelect<T extends boolean = true> {
   relatedProducts?: T;
   boughtTogether?: T;
   noSetDiscount?: T;
+  setPieces?: T;
   layout?:
     | T
     | {
@@ -7108,6 +7113,10 @@ export interface CheckoutSetting {
     codByCarrier?: boolean | null;
   };
   /**
+   * Стеля для наборів, акцій, промокодів, колеса й бонусів на одне замовлення. Товари зі старою ціною вже знижені, тож другої знижки не отримують. Подарунок і безкоштовна доставка сюди не входять. Порожньо або 0 — без стелі.
+   */
+  maxDiscountPercent?: number | null;
+  /**
    * Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.
    */
   volumeDefault?: {
@@ -7464,6 +7473,10 @@ export interface Bundle {
         category?: (number | null) | Category;
         slots?: number | null;
         products?: (number | Product)[] | null;
+        /**
+         * Сходинки рахують усі товари цього набору в кошику, навіть покладені окремо, а готовий набір — як число товарів у ньому (поле товару «Скільки товарів у цьому готовому наборі»). Увімкніть лише в одному конструкторі.
+         */
+        countCart?: boolean | null;
         /**
          * Порожньо або 1 — лише різні товари (знижка за різноманіття). 2–5 — можна кілька однакових (напр. 2 упаковки протеїну на місяць); знижка рахує всі штуки.
          */
@@ -8198,6 +8211,7 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         cardAuto?: T;
         codByCarrier?: T;
       };
+  maxDiscountPercent?: T;
   volumeDefault?:
     | T
     | {
@@ -8399,6 +8413,7 @@ export interface BundlesSelect<T extends boolean = true> {
         category?: T;
         slots?: T;
         products?: T;
+        countCart?: T;
         repeat?: T;
         variants?: T;
         tiers?:

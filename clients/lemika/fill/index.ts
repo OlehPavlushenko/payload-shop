@@ -14,6 +14,8 @@ import { getPayload } from 'payload'
 
 import { fillCatalogue } from './catalogue'
 import { fillClips } from './clips'
+import { fillAssistant } from './assistant'
+import { fillDiscounts } from './discounts'
 import { fillMedia } from './media'
 import { fillPages } from './pages'
 import { fillSettings } from './settings'
@@ -37,6 +39,8 @@ console.log('clips done')
 const { seller } = await fillPages(payload, catalogue, brand, clips, `${DIR}/source`)
 console.log('pages done')
 await fillSettings(payload, catalogue, brand, seller)
+await fillDiscounts(payload)
+await fillAssistant(payload)
 console.log('settings done')
 
 const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true })

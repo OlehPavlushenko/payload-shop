@@ -8,6 +8,7 @@ import { cleanSubs, productSubPercent, subKey, subRulesOf } from '@/lib/subscrip
 import type { Product, Variant } from '@/payload-types'
 
 import type { EngineLine } from './engine'
+import { piecesOf } from './positions'
 
 export type CartLineIn = { product: number; variant: number | null; quantity: number }
 export type PricedLine = EngineLine & {
@@ -16,6 +17,8 @@ export type PricedLine = EngineLine & {
   slug: string
   image: string | null
   inventory: number
+  /** A ready set: how many things are in it (products.setPieces), else 1. */
+  pieces: number
 }
 
 export const idOf = (v: unknown) =>
@@ -117,6 +120,7 @@ export async function priceLines(payload: Payload, items: CartLineIn[]) {
       slug: p.slug ?? '',
       image: media && typeof media === 'object' ? (media.url ?? null) : null,
       inventory: (v ? v.inventory : p.inventory) ?? 0,
+      pieces: piecesOf(p),
     })
   }
   return { lines, errors, products: products as Product[], cats }

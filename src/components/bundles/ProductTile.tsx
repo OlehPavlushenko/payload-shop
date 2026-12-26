@@ -78,6 +78,10 @@ export function ProductTile({
       {/* The offered variant's price (variant products), else the product's */}
       <span className="text-sm font-semibold text-heading tabular-nums">
         {formatUAH(v?.price ?? p.price)}
+        {/* Counts in the set, its own price stays (an old price is a discount already) */}
+        {p.locked && (
+          <span className="ml-1.5 text-xs font-normal text-muted-foreground">вже зі знижкою</span>
+        )}
       </span>
       <div className="mt-auto min-w-0">
         <TileControls product={p} {...controls} />

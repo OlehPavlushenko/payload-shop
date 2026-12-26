@@ -28,6 +28,8 @@ export type CartPrice = {
   freeShipping: boolean
   /** The lowest free-delivery threshold the buyer can reach (0 — none). */
   freeShippingFrom: number
+  /** The most bonuses this order may take under the shop's discount ceiling (null / none: no ceiling). */
+  bonusRoom?: number | null
   /** The entered code: applied, lost to a better discount (info), or why not; keep = the code exists and is on. */
   code: {
     code: string

@@ -11,6 +11,8 @@ export type BundleProduct = {
   price: number
   rating: number
   inStock: boolean
+  /** Has an old price and the shop has a discount ceiling: counts in the set, gets nothing more. */
+  locked?: boolean
   /** A short text for the quick look (the product's SEO description). */
   text: string
   categories: number[]

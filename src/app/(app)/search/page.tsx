@@ -189,7 +189,7 @@ function SmartNote({ note }: { note: string }) {
       <span>
         {note || 'Підібрано за змістом запиту'}
         <span className="mt-0.5 block text-xs text-muted-foreground sm:text-[13px]">
-          Підібрав ШІ — склад перевіряйте на сторінці товару
+          Підібрав ШІ — деталі перевіряйте на сторінці товару
         </span>
       </span>
     </p>

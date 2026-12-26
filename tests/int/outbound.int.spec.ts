@@ -5,6 +5,7 @@
 // machine either way); Payload is a stub object, no DB is opened.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { aiOff } from '@/lib/ai.server'
 import { tg } from '@/lib/notify.server'
 import { orderPlaced } from '@/lib/emails.server'
 import { addContacts, sendpulseConfigured } from '@/lib/sendpulse.server'
@@ -57,6 +58,18 @@ describe('OUTBOUND_OFF', () => {
     vi.stubEnv('OUTBOUND_OFF', '')
     await tg('getMe')
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('AI_ALLOWED opens Claude alone: Telegram stays blocked, guests stay without AI', async () => {
+    vi.stubEnv('OUTBOUND_OFF', '1')
+    expect(aiOff()).toBe(true)
+    vi.stubEnv('AI_ALLOWED', '1')
+    expect(aiOff()).toBe(false)
+    expect((await tg('getMe')).ok).toBe(false)
+    expect(fetchMock).not.toHaveBeenCalled()
+    vi.stubEnv('GUEST_ADMIN', '1')
+    vi.stubEnv('NODE_ENV', 'production')
+    expect(aiOff()).toBe(true)
   })
 
   it('with the flag nothing reaches fetch or the mail adapter', async () => {

@@ -7,6 +7,7 @@ import { featureOn } from '@/lib/features'
 import type { Payload } from 'payload'
 
 import { cleanTiers, givesDiscount, type BundleDef } from './bundles'
+import type { CountingRule } from './discounts/positions'
 
 type Builder = {
   slug?: string | null
@@ -18,6 +19,8 @@ type Builder = {
   tiers?: { count?: number | null; percent?: number | null }[] | null
   repeat?: number | null
   variants?: boolean | null
+  countCart?: boolean | null
+  short?: string | null
   topGift?: (number | { id: number })[] | null
 }
 
@@ -97,10 +100,29 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
       max: Math.max(2, Math.min(8, b.slots ?? 5)),
       repeat: Math.max(1, Math.min(5, b.repeat ?? 1)),
       variants: !!b.variants,
+      ...(b.countCart ? { countCart: true } : {}),
       ...(gift ? { gift } : {}),
     })
   }
   return out
+}
+
+/** The builder whose tiers count the whole cart («Рахувати весь кошик»), or null. Reads only the global. */
+export async function countingRule(payload: Payload): Promise<CountingRule | null> {
+  if (!featureOn('bundles')) return null
+  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
+    builders?: Builder[] | null
+  }
+  const b = (g.builders ?? []).find((x) => x.countCart && x.enabled !== false && x.slug && x.title)
+  const tiers = cleanTiers(b?.tiers)
+  if (!b || !givesDiscount(tiers)) return null
+  return {
+    slug: b.slug!,
+    name: b.short || b.title!,
+    tiers,
+    category: idOf(b.category),
+    products: (b.products ?? []).map(idOf).filter((x): x is number => !!x),
+  }
 }
 
 export type GiftWrap = {

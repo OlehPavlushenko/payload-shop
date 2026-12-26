@@ -21,6 +21,8 @@ export type BundleDef = {
   max: number
   repeat?: number
   variants?: boolean
+  /** Its tiers count the whole cart (lib/discounts/positions). */
+  countCart?: boolean
   /** A product the cart must hold for the set to count («Купують разом»: the product whose page offers it). */
   must?: number
   /** «Подарунок за повний набір»: given at 1 ₴ with each set at the last tier (the engine adds the line). */

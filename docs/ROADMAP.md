@@ -29,6 +29,12 @@ sales. No more polish rounds of the storefront; «далі по формі» = t
   5. **Open the site**: noindex off, Search Console, Bing, Merchant (free listings), GA4; launch-check, seo-check.
   6. **Blog flow**: topic from the keyword list → AI draft (lib/ai/writers.server exists) → checks (facts, claims, repeats) → a
      person approves in the admin → publish → IndexNow. Not published without a person: Google punishes mass AI texts.
+     **Automation (user 2026-12-26: «автоматизацію блогу», for every client shop, Lemika first).** Same ANTHROPIC_API_KEY, no other key. Exists:
+     a draft from a topic by a button in the post, SEO texts, cover from product photos, monthly $ limit, usage log. To build:
+     (a) list «Теми для блогу» (question, status, category; AI proposes topics from the catalogue and the shop's searches, later Search Console);
+     (b) a weekly job: next topic → draft + cover + SEO + product links, never a topic already covered; its own on / off and rhythm (1–2 a week);
+     (c) Telegram to the manager «Чернетка готова» with a link → reads, edits, publishes or plans a date (scheduled publishing);
+     (d) after publishing: IndexNow, links from the products to the article. Needs jobs on (JOBS_OFF is set on the Lemika demo).
   7. **Internal links**: suggestions article ↔ product ↔ category, a report of pages nobody links to.
   8. **Links from other sites**: by hand (catalogues, business profiles, partners, guest articles, the owner's social
      pages); AI prepares texts and a tracking list. No automatic posting on portals: link spam, a risk for the domain.
@@ -62,7 +68,15 @@ Prom portal categories.
 https://toys.bioharmony.com.ua beside BioHarmony (user 2026-12-25; deploy/README.md «Ще один магазин на тому ж сервері»), locally
 `pnpm client:preview lemika`; docs/FEATURES.md «Client Lemika». Possible plan (user): Lemika replaces BioHarmony on this VPS as the working case. The BioHarmony client likes
 its look and functions and keeps them; small corrections may come.
-- [ ] Waits for the owner: keep / change the proposed promos (2nd item in «Разом», set builder 5 / 10 / 15%, wheel codes, bonuses 3%, gift cards, instalments), the
+- Decided 2026-12-26 (the owner's voice notes + the user): all discounts of an order together ≤ 15%; sets and kitchen toys 3 / 5 / 7 → −3 / −7 / −11% (the user; may grow later) over the
+  whole cart, a ready set counts as the toys inside it; gift packaging from 1 500 ₴; free delivery from 4 000 ₴; the wheel and the bonuses STAY (the wheel
+  mostly says «Спробуй ще», bonuses are for the repeat purchase).
+- [ ] Bonuses that expire + a mailing about it (user 2026-12-26: «механізм, що вони згорають, і розсилка на це»). To design: how long they live
+  (e.g. 90 days from the order), oldest spent first, the date shown in the cabinet and the checkout, letters 14 and 3 days before («у вас 85 ₴ до 12 березня»)
+  through the existing jobs / channels, one letter per buyer, not to those who bought meanwhile; bonus-entries needs an expiry date and an «expired» entry.
+- [ ] The owner confirms the packaging: its price for smaller orders (50 ₴ is our placeholder) and a photo (now a drawing).
+- Later, only if stock is ever counted: a ready set as a real bundle that writes off each toy inside (now one product with «Скільки товарів у цьому наборі»).
+- [ ] Waits for the owner: keep / change the other proposed promos (2nd item in «Разом», gift cards, instalments), the
   short product names, stock numbers (now 100 = not counted), the Etsy shop's address (now one listing), original videos of the Instagram reels (stories + «Відео» block), the reviews of the «Відгуки» highlight (they replace the 3 «Приклад відгуку» cards on the home page: must be gone before the launch) with the buyers' consent, the discounts of the 3 new set builders (−5 / −10%), the child's age for every toy (5 of 55 have it; then an age filter), seller details for the
   offer, privacy policy, WayForPay / mono / Nova Poshta keys, logo source, domain (the VPS: BioHarmony's for now).
 - [ ] After that: launch-check, seo-check, 301 from the old addresses checked on the domain, noindex off.

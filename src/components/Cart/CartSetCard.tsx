@@ -26,10 +26,13 @@ export type SetRow = { index: number; line: Line; price: number; after: number }
 export function SetCard({
   group,
   rows,
+  why,
   wrap,
 }: {
   group: BundleGroup
   rows: SetRow[]
+  /** The discount of the whole cart that lowered a set without its own percent */
+  why?: string
   wrap: SetRow | null
 }) {
   const { decrementItem, isLoading } = useCart()
@@ -102,6 +105,7 @@ export function SetCard({
               {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі
               {group.percent > 0 && <> · −{group.percent}%</>}
             </p>
+            {why && now < full && <p className="text-xs text-muted-foreground">{why}</p>}
           </div>
           <span className="flex flex-col items-end leading-tight tabular-nums">
             <span

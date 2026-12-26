@@ -10,6 +10,7 @@
 // The price is the line's sum (with «N шт.» under it), as the drawer shows it: the automatic discount (usePromoBadge) and «Більше —
 // вигідніше» for the line's quantity (lib/quantityBreaks) taken off, or the subscription (components/subscription), if bigger —
 // the line shows «↻ Підписка −N%» as in the drawer, so the price matches the cart.
+// Once the engine has priced this cart, its line total wins (the discount of the whole cart: lib/discounts/positions).
 // Under the line: why its price is lower («−5% за 2 шт.», the quantity tier) and the free-delivery progress
 // (./CartModal FreeShipping on the goods after the tiers and sets, as the drawer counts it).
 // Uses Radix Dialog, the ecommerce plugin's useCart, next/image, next/link, formatUAH, lucide icons.
@@ -85,8 +86,6 @@ export function CartAddedDialog() {
     subs.some((x) => x.product === item.productId && x.variant === (item.variantId ?? null))
   const subOff =
     subscribed && subPercent ? Math.round((base * qty * subPercent) / 100 / 100) * 100 : 0
-  const total = base * qty - Math.max(off, subOff)
-  const unit = qty > 0 ? Math.round(total / qty) : base
   const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
   // The tier that gave the line its price, said in words (only when it, not the subscription, is applied)
   const tier =
@@ -103,6 +102,11 @@ export function CartAddedDialog() {
     subscribe: subsFor(subs, pricingItems(cartLines.lines)),
   })
   const p = pricing.priced
+  const at = line ? cartLines.lines.findIndex((l) => l.item.id === line.id) : -1
+  const total =
+    (pricing.current && at >= 0 ? p?.lines[at]?.total : undefined) ??
+    base * qty - Math.max(off, subOff)
+  const unit = qty > 0 ? Math.round(total / qty) : base
   const goods = p ? p.goods : cartLines.subtotal - cartLines.volume - cartLines.bundle
 
   useEffect(() => {

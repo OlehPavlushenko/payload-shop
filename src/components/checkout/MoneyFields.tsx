@@ -20,7 +20,8 @@ import { cn } from '@/utilities/cn'
 type BonusInfo = BonusSettings & { loggedIn: boolean; balance: number }
 type GiftApplied = { code: string; balance: number }
 
-export function useMoney(total: number) {
+/** `room`: the most bonuses the shop's discount ceiling still allows (null: no ceiling). */
+export function useMoney(total: number, room: number | null = null) {
   const [info, setInfo] = useState<BonusInfo | null>(null)
   const [useBonus, setUseBonus] = useState(false)
   const [gift, setGift] = useState<GiftApplied | null>(null)
@@ -40,7 +41,7 @@ export function useMoney(total: number) {
   const canSpend = !!info?.enabled && info.loggedIn && info.balance >= 100
   const bonusUse =
     useBonus && canSpend
-      ? Math.min(Math.floor(info!.balance / 100) * 100, bonusMaxSpend(total, rules))
+      ? Math.min(Math.floor(info!.balance / 100) * 100, bonusMaxSpend(total, rules, room))
       : 0
   const afterBonus = total - bonusUse
   const giftUse = gift ? Math.min(gift.balance, afterBonus) : 0

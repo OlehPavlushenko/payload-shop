@@ -53,6 +53,9 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
   const spin = useRef<HTMLDivElement>(null)
   const pointer = useRef<HTMLSpanElement>(null)
   const angle = useRef(0)
+  // The panel keeps the form's height when the result takes its place: nothing jumps after the spin
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const [keep, setKeep] = useState<number>()
   // One layout at a time (the refs point at the visible wheel): the side panel from 1024 px, the bottom sheet below
   const [wide, setWide] = useState(() => desktop())
   useEffect(() => {
@@ -132,6 +135,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       return
     }
     setError('')
+    setKeep(bodyRef.current?.offsetHeight)
     setSpinning(true)
     try {
       const res = await fetch('/next/spin', {
@@ -171,6 +175,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
                   'bh-wheel__label',
                   !isDark(s.textColor) && 'bh-wheel__label--light',
                   a > 90 && a < 270 && 'bh-wheel__label--flip',
+                  s.label.length <= 11 && 'bh-wheel__label--short',
                 )}
                 key={s.id ?? i}
                 style={
@@ -207,7 +212,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
   )
 
   const body = (
-    <div className="grid gap-3">
+    <div className="flex flex-col gap-3" ref={bodyRef} style={{ minHeight: keep }}>
       {settings.eyebrow && (
         <p className="text-xs font-bold tracking-[0.1em] text-(--promo-gold) uppercase">
           {settings.eyebrow}
@@ -219,14 +224,14 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       >
         {settings.heading}
       </h2>
-      {settings.text && (
+      {settings.text && !result && (
         <p className="text-[15px] leading-relaxed text-white/75">{settings.text}</p>
       )}
 
       {result ? (
-        <div className="mt-1 grid gap-3" role="status">
+        <div className="mt-1 flex flex-1 flex-col gap-3" role="status">
           {result.empty ? (
-            <p className="text-[17px] leading-normal text-white">
+            <p className="text-[17px] leading-normal text-pretty text-white">
               {result.already ? 'З цим email колесо вже крутили — приз випадає один раз. ' : ''}
               {settings.missText}
             </p>
@@ -260,7 +265,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               </p>
             </>
           )}
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="mt-auto flex flex-col gap-2 sm:flex-row">
             {!result.empty && !result.mailed && (
               <button
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-(--cream) px-5 font-semibold text-(--ink) transition-colors hover:bg-white sm:flex-1"
@@ -382,10 +387,10 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           <div className="max-h-full overflow-y-auto py-10 pr-12 pl-16">{body}</div>
         </div>
       ) : (
-        /* Phone: the wheel's top half peeks above the form */
+        /* Phone: the wheel's top half peeks above the form (clip, not hidden: a focused field scrolled it up) */
         <div className="max-h-[92dvh] overflow-y-auto overscroll-contain">
           <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25" />
-          <div className="relative mx-auto h-[min(calc(52vw+16px),236px)] w-[min(88vw,400px)] overflow-hidden pt-7">
+          <div className="relative mx-auto h-[min(calc(52vw+16px),236px)] w-[min(88vw,400px)] overflow-clip pt-7">
             <div className="px-[3.5%]">{wheel('top')}</div>
           </div>
           <div className="relative -mt-3 rounded-t-[22px] bg-(--promo-sheet) px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-14px_30px_-12px_rgb(0_0_0/0.5)]">

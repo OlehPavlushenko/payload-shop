@@ -27,7 +27,7 @@ import { CartLine, GiftLine } from './CartLine'
 import { type Line, PartialHint, SetCard, type SetRow } from './CartSetCard'
 import { RemovedRow, useRemovedLines } from './RemovedLine'
 
-type SetCardData = { group: BundleGroup; rows: SetRow[]; wrap?: SetRow | null }
+type SetCardData = { group: BundleGroup; rows: SetRow[]; wrap?: SetRow | null; why?: string }
 
 /** Each gift set takes one unit of its packaging line into its card (more units stay an ordinary line). */
 function takeWraps(sets: SetCardData[], lines: Line[], taken: number[]) {
@@ -98,7 +98,13 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
         })),
         gift: groups.find((g) => g.claim === s.claim)?.gift,
       }
-      return { group, rows } as SetCardData
+      // A set without its own percent names the discount its goods got («Кухня: 7 позицій, −11%»)
+      const why = s.percent
+        ? undefined
+        : rows
+            .flatMap((r) => priced.lines[r.index]?.discounts ?? [])
+            .find((d) => d.id === 'positions')?.title
+      return { group, rows, why } as SetCardData
     })
     return { sets: takeWraps(sets, lines, taken), taken }
   }
@@ -163,8 +169,14 @@ export function CartItems({
     removed.filter((r) => r.beforeId === String(id)).map((r) => <RemovedRow key={r.key} row={r} />)
   const setItems = (
     <>
-      {sets.map(({ group, rows, wrap }) => (
-        <SetCard group={group} key={`set-${group.claim}`} rows={rows} wrap={wrap ?? null} />
+      {sets.map(({ group, rows, wrap, why }) => (
+        <SetCard
+          group={group}
+          key={`set-${group.claim}`}
+          rows={rows}
+          why={why}
+          wrap={wrap ?? null}
+        />
       ))}
       {hints.map((s) => (
         <PartialHint key={`partial-${s.claim}`} set={s} />
@@ -193,9 +205,10 @@ export function CartItems({
         ))}
       {/* Gifts apart from the bought lines (they are not counted in «Кошик (N)») */}
       {!!priced?.gifts.length && (
-        // data-label: a heading row, not an item (the checkout's «Показати ще N» skips it)
+        // data-label: a heading row, not an item; data-gift: always shown (the checkout's «Показати ще N» skips both)
         <li
           className="flex items-center gap-2 pt-4 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+          data-gift=""
           data-label=""
         >
           <Gift aria-hidden className="size-3.5 text-primary" />

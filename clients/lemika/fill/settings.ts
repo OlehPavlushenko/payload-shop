@@ -46,7 +46,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
     announcements: [
       { text: 'Замовлення до **15:00** відправляємо того ж дня', url: '/delivery-and-payment' },
       { text: 'Приймаємо **державні дитячі виплати**', url: '/delivery-and-payment' },
-      { text: 'Збери свій набір і заощадь до **15%**', url: '/bundle/kitchen' },
+      { text: 'Збери свій набір і заощадь до **11%**', url: '/bundle/kitchen' },
     ],
     marquee: [],
   })
@@ -266,9 +266,9 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
         category: c.catId.kitchen,
         slots: 7,
         tiers: [
-          { count: 3, percent: 5 },
-          { count: 5, percent: 10 },
-          { count: 7, percent: 15 },
+          { count: 3, percent: 3 },
+          { count: 5, percent: 7 },
+          { count: 7, percent: 11 },
         ],
         products: [],
         topGift: [],
@@ -312,8 +312,8 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
         text: 'Морква, помідори, кукурудза та фрукти: зібрати врожай, помити й відкрити власну крамничку.',
         slots: 5,
         tiers: [
-          { count: 3, percent: 5 },
-          { count: 5, percent: 10 },
+          { count: 3, percent: 3 },
+          { count: 5, percent: 7 },
         ],
         products: ids(
           'ovochi-na-hryadtsi-3d-igrashka',
@@ -336,8 +336,8 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
         text: 'Кава, тости, піца й бургери: приймаємо замовлення та пригощаємо всю родину.',
         slots: 5,
         tiers: [
-          { count: 3, percent: 5 },
-          { count: 5, percent: 10 },
+          { count: 3, percent: 3 },
+          { count: 5, percent: 7 },
         ],
         products: ids(
           'dytyacha-kavomashyna-z-chashkamy',
@@ -363,8 +363,8 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
         text: 'Сортери й антистреси: закручувати, нанизувати, клацати. Гра для рук удома й у дорозі.',
         slots: 5,
         tiers: [
-          { count: 3, percent: 5 },
-          { count: 5, percent: 10 },
+          { count: 3, percent: 3 },
+          { count: 5, percent: 7 },
         ],
         products: ids(
           'sorter-kolorovi-hvyntyky',

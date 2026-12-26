@@ -110,6 +110,7 @@ export async function POST(req: Request): Promise<Response> {
     goods: r.goods,
     freeShipping: r.freeShipping,
     freeShippingFrom: priced.freeShippingFrom,
+    bonusRoom: priced.bonusRoom,
     code: tooMany
       ? {
           code: text(body?.code, 40),

@@ -432,8 +432,11 @@ textarea {
   transform: var(--sheet-from);
   will-change: transform;
 }
+/* Its own layer only until it has moved: a layer kept after that is drawn without the screen's text smoothing and its
+   text looks blurred, most of all with the browser zoomed out (user, 2026-12-26) */
 [data-slot='sheet-content'][data-state='open'][data-slide='in'] {
   transform: none;
+  will-change: auto;
   animation: sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 /* Closed before it slid in: nothing to slide out */

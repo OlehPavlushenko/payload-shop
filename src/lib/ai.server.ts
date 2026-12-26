@@ -1,6 +1,7 @@
 // The shop's one door to Claude (server only: the ANTHROPIC_API_KEY never leaves the server). askAI() reads the
 // «Штучний інтелект» global (on/off, model, monthly limit in $), refuses when AI is off, the key is missing, the
-// month's spend has reached the limit or outside calls are off (OUTBOUND_OFF in tests), otherwise calls the Messages
+// month's spend has reached the limit or outside calls are off (OUTBOUND_OFF in tests; a demo shop that sends nothing
+// may still have AI with AI_ALLOWED=1), otherwise calls the Messages
 // API with the chosen model (or the call's own, e.g. the chat's «Модель для чату») and writes a row to «Журнал ШІ» (ai-usage: task, model, tokens, cost) — refusals and
 // errors too, so the owner sees what happened. aiSpend() sums that log for the admin panel.
 // Opus and Sonnet calls carry the server-side refusal fallback (another model answers if one declines).
@@ -9,6 +10,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import type { Payload } from 'payload'
 
 import { AI_MODELS, DEFAULT_LIMIT_USD, DEFAULT_MODEL, costUsd, modelById } from '@/lib/ai/models'
+import { guestMode } from '@/lib/guest'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
 
 export type AiTask =
@@ -46,6 +48,8 @@ export type AiSettingsState = {
 }
 
 const hasKey = () => Boolean(process.env.ANTHROPIC_API_KEY)
+/** Claude is closed with the other outside services, unless this copy opens it alone; never for the read-only guests. */
+export const aiOff = () => guestMode() || (outboundOff() && process.env.AI_ALLOWED !== '1')
 
 export async function aiSettings(payload: Payload): Promise<AiSettingsState> {
   const g = (await payload
@@ -196,7 +200,7 @@ export async function aiBlocked(payload: Payload): Promise<string | null> {
   if (!s.enabled)
     return 'ШІ вимкнено в цьому магазині — увімкнути може власник: Налаштування → Штучний інтелект.'
   if (!s.hasKey) return 'ШІ ще не підключено до магазину.'
-  if (outboundOff()) return 'ШІ вимкнено на цій копії сайту (тестовий режим).'
+  if (aiOff()) return 'ШІ вимкнено на цій копії сайту (тестовий режим).'
   if ((await monthSpend(payload)) >= s.limitUsd) return 'Ліміт ШІ на цей місяць вичерпано.'
   return null
 }
@@ -205,7 +209,7 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
   const s = await aiSettings(payload)
   if (!s.enabled) return { ok: false, reason: 'ШІ вимкнено в «Налаштування → Штучний інтелект»' }
   if (!s.hasKey) return { ok: false, reason: 'Немає ключа ANTHROPIC_API_KEY на сервері' }
-  if (outboundOff()) {
+  if (aiOff()) {
     logBlocked(`Claude ${s.model}: ${a.task}`)
     return {
       ok: false,

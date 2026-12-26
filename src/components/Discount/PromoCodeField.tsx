@@ -60,7 +60,7 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
         <p
           aria-live="polite"
           className={cn(
-            'mt-0.5 min-h-4 text-xs leading-snug',
+            'mt-0.5 mb-1.5 min-h-4 text-xs leading-snug',
             status && !status.ok && !status.keep ? 'text-destructive' : 'text-muted-foreground',
           )}
         >

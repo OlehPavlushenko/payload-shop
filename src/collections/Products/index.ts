@@ -316,6 +316,17 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               },
             },
             {
+              name: 'setPieces',
+              type: 'number',
+              label: 'Скільки товарів у цьому готовому наборі',
+              min: 1,
+              max: 50,
+              admin: {
+                description:
+                  'Для готових наборів: стільки позицій рахує знижка «більше позицій — більша знижка» (набір-конструктор із галочкою «Рахувати весь кошик»). Порожньо — звичайний товар, одна позиція.',
+              },
+            },
+            {
               name: 'layout',
               type: 'blocks',
               label: 'Додаткові блоки на сторінці товару',

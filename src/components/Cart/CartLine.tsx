@@ -71,7 +71,10 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
     : undefined
   const [broken, setBroken] = useState(false)
   return (
-    <li className="flex items-center gap-3 border-b border-border pt-2 pb-3 last:border-b-0">
+    <li
+      data-gift=""
+      className="flex items-center gap-3 border-b border-border pt-2 pb-3 last:border-b-0"
+    >
       <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-primary">
         <Gift aria-hidden className="size-5" strokeWidth={1.5} />
         {gift.image && !broken && (

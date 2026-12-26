@@ -11,7 +11,7 @@
 // use it), ./toEngine.server (a discount document as the engine reads it). Payload Local API.
 import type { Payload } from 'payload'
 
-import { bundleDefs } from '@/lib/bundles.server'
+import { bundleDefs, countingRule } from '@/lib/bundles.server'
 import { togetherDefs } from '@/lib/together.server'
 import { cleanClaims, givesDiscount, type BundleClaim } from '@/lib/bundles'
 import { isPatternCode, normalizeCode } from '@/lib/discount'
@@ -21,6 +21,7 @@ import type { Discount } from '@/payload-types'
 
 import { priceCart, type EngineDiscount, type EngineResult, type Tier } from './engine'
 import { eligible, liveError, type Customer } from './codeCheck.server'
+import { cartDefs, positionsDiscount } from './positions'
 import { toEngine } from './toEngine.server'
 import {
   idOf,
@@ -54,8 +55,18 @@ export type CartPricing = {
   /** The claims as the engine saw them (its sets point into this list by index), gifts included. */
   claims: BundleClaim[]
   freeShippingFrom: number
+  /** What bonuses may still take under the shop's ceiling (null: no ceiling). */
+  bonusRoom: number | null
   /** The lines that are a subscription (`product:variant`, products that allow it), whichever discount won on them. */
   subscribed: string[]
+}
+
+/** Bonuses are a discount too: the ceiling's percent of the goods not lowered already, minus what the discounts took. */
+function bonusRoom(r: EngineResult, percent: number) {
+  const own = r.lines.filter((l) => !l.gift)
+  const most = own.reduce((s, l) => s + (l.locked ? 0 : l.price * l.quantity), 0)
+  const off = own.reduce((s, l) => s + l.discounts.reduce((n, d) => n + d.amount, 0), 0)
+  return Math.max(0, Math.floor((most * percent) / 10000) * 100 - off)
 }
 
 /** The discounts for a cart. `strict`: at the checkout (the buyer's contacts are final). */
@@ -78,6 +89,9 @@ export async function priceCartOnServer(
     depth: 0,
     overrideAccess: true,
   })
+  // The shop's ceiling for all discounts together; goods with an old price are lowered already
+  const maxPercent = Math.max(0, Math.min(100, settings.maxDiscountPercent ?? 0))
+  if (maxPercent) for (const l of lines) l.locked = l.onSale
   const customer = input.customer ?? {}
   const strict = !!input.strict
 
@@ -234,11 +248,15 @@ export async function priceCartOnServer(
       combines: { product: true, order: true, shipping: true },
       priority: 0,
     })
+  // «Рахувати весь кошик»: the builder's tiers by all its goods in the cart, ready sets as their contents
+  const rule = await countingRule(payload)
+  const positions = rule && positionsDiscount(rule, lines)
+  if (positions?.discount) candidates.push(positions.discount)
   const claims: BundleClaim[] = cleanClaims(input.bundles)
   let bundleTitle = ''
   if (claims.length) {
     // «Збери набір» builders and «Купують разом» sets from product pages (lib/together.server)
-    const defs = [...(await bundleDefs(payload)), ...(await togetherDefs(payload, claims))]
+    const defs = [...cartDefs(await bundleDefs(payload)), ...(await togetherDefs(payload, claims))]
     const used = defs.filter((d) => claims.some((c) => c.slug === d.slug))
     // Named after the builders that give a discount (a 0% set takes nothing off)
     const paying = used.filter((d) => givesDiscount(d.tiers))
@@ -292,7 +310,8 @@ export async function priceCartOnServer(
     })
 
   const threshold = freeShippingKop(settings.freeShippingFrom)
-  const result = priceCart({ lines, candidates, codeId, shippingThreshold: threshold })
+  const result = priceCart({ lines, candidates, codeId, shippingThreshold: threshold, maxPercent })
+  if (positions?.hint) result.hints.unshift(positions.hint)
   // A code the engine judged exists and is on: the cart keeps it even when it doesn't apply yet (it may later)
   if (codeId && result.code)
     code = { code: typed || (docs.get(codeId)?.code ?? ''), keep: true, ...result.code }
@@ -318,6 +337,7 @@ export async function priceCartOnServer(
     bundleTitle,
     claims,
     freeShippingFrom: Number.isFinite(freeShippingFrom) ? freeShippingFrom : 0,
+    bonusRoom: maxPercent ? bonusRoom(result, maxPercent) : null,
     subscribed: Object.keys(subPercents),
   }
 }

@@ -176,7 +176,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     pricing.status && (pricing.status.ok || pricing.status.info) ? pricing.status.code : null
   const rows = discountRowsOf(p, bundleGroups, volume)
   // Bonuses and a gift certificate pay part of it (./MoneyFields; the server recounts)
-  const money = useMoney(total)
+  const money = useMoney(total, p?.bonusRoom ?? null)
   // What Nova Poshta will charge at the post office, per method (on the method pills) and for the chosen one (the
   // summary, the payment hint); shown, not added to the shop's total
   const estimates = useDeliveryEstimates(form, money.toPay)

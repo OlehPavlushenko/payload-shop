@@ -81,6 +81,8 @@ export type EngineLine = {
   /** The product's categories with all their ancestors. */
   categories: number[]
   onSale: boolean
+  /** Lowered already (an old price in a shop with a discount ceiling): counts in sets, gets nothing more. */
+  locked?: boolean
 }
 
 export type LineDiscount = {
@@ -97,6 +99,7 @@ export type ResultLine = {
   price: number
   quantity: number
   gift: boolean
+  locked?: boolean
   title?: string
   options?: string
   discounts: LineDiscount[]
@@ -129,6 +132,8 @@ export type EngineInput = {
   codeId?: string | null
   /** The shop's free-delivery threshold in kopecks (0 = none). */
   shippingThreshold: number
+  /** All discounts together take at most this percent off a line (0 / none: no ceiling). Gifts and delivery aside. */
+  maxPercent?: number
 }
 
 export type EngineResult = {

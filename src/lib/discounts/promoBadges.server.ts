@@ -4,9 +4,14 @@
 // dropped when a discount changes (PROMO_BADGES_TAG, collections/Discounts). Payload Local API, next/cache.
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
+
+import { bundlePercent } from '@/lib/bundles'
+import { countingRule } from '@/lib/bundles.server'
+import { pluralUk } from '@/lib/plural'
 
 import { badgeOf, type Benefit } from './engine'
+import { piecesOf } from './positions'
 import { untilText, type PromoBadge } from './promoBadges'
 
 export const PROMO_BADGES_TAG = 'promo-badges'
@@ -14,6 +19,43 @@ export const PROMO_BADGES_TAG = 'promo-badges'
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 const ids = (v: unknown) =>
   Array.isArray(v) ? v.map(idOf).filter((x): x is number => typeof x === 'number') : []
+
+/** Ready sets under «Рахувати весь кошик» (lib/discounts/positions): bought alone each gets the tier of what is inside,
+ * so its card and page show that price at once («У наборі 6 позицій: −10%»). */
+async function readySetBadges(payload: Payload): Promise<PromoBadge[]> {
+  const rule = await countingRule(payload)
+  if (!rule) return []
+  const { docs } = await payload.find({
+    collection: 'products',
+    where: { setPieces: { greater_than: 1 } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { setPieces: true },
+  })
+  const byPieces = new Map<number, number[]>()
+  for (const p of docs) byPieces.set(piecesOf(p), [...(byPieces.get(piecesOf(p)) ?? []), p.id])
+  return [...byPieces].flatMap(([n, products]): PromoBadge[] => {
+    const percent = bundlePercent(rule.tiers, n)
+    if (!percent) return []
+    return [
+      {
+        // Not a discount document: its own id range
+        id: -n,
+        short: `−${percent}%`,
+        text: `У наборі ${n} ${pluralUk(n, ['позиція', 'позиції', 'позицій'])}: −${percent}%`,
+        all: false,
+        products,
+        categories: [],
+        excludeProducts: [],
+        excludeCategories: [],
+        skipSale: true,
+        priority: 0,
+        unit: { percent },
+      },
+    ]
+  })
+}
 
 export const getPromoBadges = unstable_cache(
   async (): Promise<PromoBadge[]> => {
@@ -40,7 +82,8 @@ export const getPromoBadges = unstable_cache(
         (d.eligibility ?? 'all') === 'all' &&
         !d.onlyEmail,
     )
-    if (!live.length) return []
+    const sets = await readySetBadges(payload)
+    if (!live.length) return sets
 
     // Each category with all its subcategories
     const { docs: cats } = await payload.find({
@@ -130,7 +173,7 @@ export const getPromoBadges = unstable_cache(
               : {}),
       })
     }
-    return badges.sort((a, b) => b.priority - a.priority || a.id - b.id)
+    return [...badges, ...sets].sort((a, b) => b.priority - a.priority || a.id - b.id)
   },
   ['promo-badges'],
   { tags: [PROMO_BADGES_TAG], revalidate: 120 },

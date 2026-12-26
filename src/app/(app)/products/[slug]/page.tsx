@@ -17,7 +17,7 @@ import {
   queryProductBySlug,
   queryRelatedProducts,
 } from '@/lib/products/page.server'
-import { togetherPercent } from '@/lib/together.server'
+import { saleLocked, togetherPercent } from '@/lib/together.server'
 import { BoughtTogether } from '@/components/product/BoughtTogether'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductBuyBox } from '@/themes/active/ProductBuyBox'
@@ -230,10 +230,11 @@ export default async function ProductPage({ params }: Args) {
   }
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
-  const [related, boughtTogether, setPercent, shared] = await Promise.all([
+  const [related, boughtTogether, setPercent, lockSale, shared] = await Promise.all([
     queryRelatedProducts(product),
     queryBoughtTogether(product),
     getPayload({ config: configPromise }).then(togetherPercent),
+    getPayload({ config: configPromise }).then(saleLocked),
     sharedForProduct(product),
   ])
   const supply = product.landing?.supply
@@ -346,7 +347,10 @@ export default async function ProductPage({ params }: Args) {
               <div className="mt-10">
                 <BoughtTogether
                   items={boughtTogether}
-                  noDiscount={product.noSetDiscount === true}
+                  noDiscount={
+                    product.noSetDiscount === true ||
+                    (lockSale && (product.compareAtPriceInUAH ?? 0) > (product.priceInUAH ?? 0))
+                  }
                   percent={setPercent}
                   product={product}
                   supply={product.landing?.supply}

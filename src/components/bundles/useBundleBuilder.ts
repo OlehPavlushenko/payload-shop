@@ -170,7 +170,14 @@ export function useBundleBuilder({
   const percent = bundlePercent(def.tiers, count)
   const next = nextTier(def.tiers, count)
   const sum = chosen.reduce((s, p) => s + p.price, 0)
-  const discount = bundleDiscount(sum, percent)
+  const worth = chosen.filter((u) => !u.p.locked)
+  // As the cart will count it: a builder counting the whole cart takes its percent off each unit (lib/discounts/positions)
+  const discount = def.countCart
+    ? worth.reduce((s, u) => s + bundleDiscount(u.price, percent), 0)
+    : bundleDiscount(
+        worth.reduce((s, u) => s + u.price, 0),
+        percent,
+      )
   const first = def.tiers[0]
   const top = def.tiers[def.tiers.length - 1]
   // The full-set gift costs 1 ₴ in the cart (a 0 ₴ line can't go on a receipt): counted here too, so the totals match
@@ -329,8 +336,8 @@ export function useBundleBuilder({
         ? 'Набір зібрано ✓'
         : 'Набір готовий — можна додати ще'
     : !count
-      ? repeat > 1
-        ? `Від ${first.count} ${items(first.count)} — −${first.percent}%`
+      ? repeat > 1 || def.countCart
+        ? `Від ${first.count} товарів — −${first.percent}%`
         : `Від ${first.count} різних товарів — −${first.percent}%`
       : next
         ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%${plusGift(next.count === top.count)}`

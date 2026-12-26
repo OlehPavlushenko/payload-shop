@@ -4,6 +4,7 @@
 //   second spin with the same e-mail returns the prize (`already: true`) — no new discount. The code itself is shown
 //   again only to the signed-in owner of that e-mail; anyone else gets `mailed: true` and the code goes by e-mail to
 //   that address (once an hour), so typing someone else's e-mail never reveals their code.
+// - A miss may be tried again with the same address after RETRY_DAYS (a new draw); a prize never.
 // - A prize is a personal code made from the segment's code (Promo global wheel.segments): e.g. WHEEL10-K7Q2M
 //   with the same discount rule, one use, only for this e-mail (Discounts.onlyEmail), valid 14 days. Without a
 //   discount behind the segment's code, the segment's code itself is given.
@@ -26,6 +27,7 @@ import { featureGate } from '@/lib/features'
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const PER_IP_DAY = 3
 const CODE_DAYS = 14
+const RETRY_DAYS = 7
 
 // Unambiguous letters and digits for the personal part (no 0/O, 1/I)
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -76,7 +78,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     overrideAccess: true,
   })
   const sub = docs[0]
-  if (sub?.wheel?.spunAt) {
+  const last = sub?.wheel
+  const again =
+    !!last?.spunAt && !last.code && Date.now() - Date.parse(last.spunAt) >= RETRY_DAYS * 86400_000
+  if (sub?.wheel?.spunAt && !again) {
     const index = sub.wheel.segment ?? 0
     const seg = segments[index]
     const label = sub.wheel.prize ?? seg?.label ?? ''
@@ -113,7 +118,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   // A number in [0, 1) that depends only on the email (and the server secret, so it can't be precomputed).
-  const digest = secretHash(`spin:${email}`).digest()
+  const digest = secretHash(`spin:${email}${again ? `:${last?.spunAt}` : ''}`).digest()
   const r = digest.readUInt32BE(0) / 2 ** 32
 
   const weighted = segments.map((s, index) => ({ ...s, index })).filter((s) => (s.weight ?? 0) > 0)

@@ -99,6 +99,15 @@ export const Bundles: GlobalConfig = {
           hasMany: true,
         },
         {
+          name: 'countCart',
+          type: 'checkbox',
+          label: 'Рахувати весь кошик',
+          admin: {
+            description:
+              'Сходинки рахують усі товари цього набору в кошику, навіть покладені окремо, а готовий набір — як число товарів у ньому (поле товару «Скільки товарів у цьому готовому наборі»). Увімкніть лише в одному конструкторі.',
+          },
+        },
+        {
           // Rare settings folded (admin pass 2026-12-14); a collapsible is only the look, no schema change
           type: 'collapsible',
           label: 'Додатково: однакові товари й варіанти',

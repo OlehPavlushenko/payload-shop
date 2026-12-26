@@ -155,12 +155,11 @@ export function propose(d: EngineDiscount, lines: EngineLine[], free: number[]):
         }
         const pct = def.tiers.reduce((p, t) => (picked.length >= t.count ? t.percent : p), 0)
         if (!pct) continue
-        const sum = picked.reduce((s, i) => s + lines[i].price, 0)
+        // Goods lowered already count in the set but get nothing more
+        const worth = picked.map((i) => (lines[i].locked ? 0 : lines[i].price))
+        const sum = worth.reduce((s, w) => s + w, 0)
         // Whole hryvnias, as the builder shows it (lib/bundles bundleDiscount)
-        const part = allocate(
-          Math.round((sum * pct) / 10000) * 100,
-          picked.map((i) => lines[i].price),
-        )
+        const part = allocate(Math.round((sum * pct) / 10000) * 100, worth)
         picked.forEach((i, n) => {
           left[i]--
           claims[i]++

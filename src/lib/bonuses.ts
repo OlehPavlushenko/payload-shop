@@ -17,9 +17,10 @@ export const bonusSettingsOf = (
 export const bonusEarned = (kop: number, s: BonusSettings) =>
   s.enabled ? Math.floor((kop * s.percent) / 100 / 100) * 100 : 0
 
-/** The most bonuses (kopecks, whole hryvnias) an order with goods for `kop` may take. */
-export const bonusMaxSpend = (kop: number, s: BonusSettings) =>
-  s.enabled ? Math.floor((kop * s.maxShare) / 100 / 100) * 100 : 0
+/** The most bonuses (kopecks, whole hryvnias) an order with goods for `kop` may take; `room`: what the shop's ceiling
+ *  for all discounts leaves (lib/discounts/server bonusRoom). */
+export const bonusMaxSpend = (kop: number, s: BonusSettings, room: number | null = null) =>
+  s.enabled ? Math.min(Math.floor((kop * s.maxShare) / 100 / 100) * 100, room ?? Infinity) : 0
 
 /** «120 бонусів» with the right Ukrainian ending. */
 export function bonusWord(n: number) {

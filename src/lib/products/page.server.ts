@@ -11,6 +11,7 @@ import { cache } from 'react'
 import type { BoughtItem } from '@/components/product/BoughtTogether'
 import type { ProductCardData } from '@/components/ProductCard'
 import { boughtTogetherIDs } from '@/lib/recommendations.server'
+import { saleLocked } from '@/lib/together.server'
 import type { Product, Variant } from '@/payload-types'
 
 /** product.relatedProducts, or else other products from the same categories (up to 10). */
@@ -73,6 +74,7 @@ export async function queryBoughtTogether(product: Product): Promise<BoughtItem[
   const ids = await boughtTogetherIDs(product)
   if (!ids.length) return []
   const payload = await getPayload({ config: configPromise })
+  const lockSale = await saleLocked(payload)
   const { docs } = await payload.find({
     collection: 'products',
     overrideAccess: true,
@@ -132,7 +134,9 @@ export async function queryBoughtTogether(product: Product): Promise<BoughtItem[
       inventory: p.inventory ?? 0,
       variants,
       supply: p.landing?.supply,
-      noDiscount: p.noSetDiscount === true,
+      noDiscount:
+        p.noSetDiscount === true ||
+        (lockSale && (p.compareAtPriceInUAH ?? 0) > (p.priceInUAH ?? 0)),
     })
     if (items.length === 2) break
   }

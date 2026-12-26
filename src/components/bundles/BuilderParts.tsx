@@ -64,7 +64,13 @@ export function PhoneBar({
             onClick={onOpen}
             type="button"
           >
-            <span className="flex shrink-0 -space-x-2 max-[379px]:-space-x-3.5">
+            {/* Seven circles leave no room for a four-digit sum on phones: they overlap more */}
+            <span
+              className={cn(
+                'flex shrink-0 -space-x-2 max-[379px]:-space-x-3.5',
+                max > 6 && 'max-[479px]:-space-x-4',
+              )}
+            >
               {Array.from({ length: max }, (_, i) => {
                 const p = chosen[i]
                 return p?.image ? (

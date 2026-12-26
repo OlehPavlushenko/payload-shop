@@ -74,11 +74,26 @@ const entry = (d: EngineDiscount, cls: DClass, amount: number): LineDiscount => 
 })
 
 /** One set of discounts in full: product (unit by unit) → gifts → order → shipping. */
-function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number): Evaluation {
+function evaluate(
+  set: EngineDiscount[],
+  lines: EngineLine[],
+  threshold: number,
+  maxPercent = 0,
+): Evaluation {
   const perLine: LineDiscount[][] = lines.map(() => [])
   const free = lines.map((l) => l.quantity)
   const totals = new Map<string, number>()
   let sets: BundleSet[] = []
+  // The shop's ceiling: what each line may still lose (each discount takes from it in turn)
+  const room = lines.map((l) =>
+    l.locked ? 0 : maxPercent > 0 ? wholePercent(l.price * l.quantity, maxPercent) : Infinity,
+  )
+  const within = (amounts: number[]) =>
+    amounts.map((a, i) => {
+      const off = Math.min(a, room[i])
+      room[i] -= off
+      return off
+    })
   const add = (d: EngineDiscount, cls: DClass, amounts: number[]) =>
     amounts.forEach((a, i) => {
       if (a <= 0) return
@@ -102,8 +117,20 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
     const p = propose(d, lines, free)
     if (p.total <= 0) continue
     p.claims.forEach((c, i) => (free[i] -= c))
-    add(d, 'product', p.amounts)
-    if (p.sets) sets = p.sets
+    const amounts = within(p.amounts)
+    add(d, 'product', amounts)
+    if (p.sets) {
+      // A set's card shows what its units really got
+      const left = amounts.slice()
+      sets = p.sets.map((s) => ({
+        ...s,
+        lines: s.lines.map((x) => {
+          const amount = Math.min(x.amount, left[x.index])
+          left[x.index] -= amount
+          return { ...x, amount }
+        }),
+      }))
+    }
   }
 
   // Gifts: a line of its own at 1 ₴ when the condition holds and the gift is in stock
@@ -175,7 +202,10 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
           ? Math.min(b.amount, base)
           : 0
     if (amount <= 0) continue
-    add(d, 'order', allocate(amount, weights))
+    // Under the ceiling the sum stays in whole hryvnias too
+    const parts = allocate(amount, weights).map((a, i) => Math.min(a, room[i]))
+    const fits = parts.reduce((s, a) => s + a, 0)
+    add(d, 'order', within(fits < amount ? allocate(Math.floor(fits / 100) * 100, parts) : parts))
   }
 
   const goodsLeft = left().reduce((s, x) => s + x, 0)
@@ -250,20 +280,22 @@ function plainSets(all: EngineDiscount[], lines: EngineLine[], paid: BundleSet[]
 
 /** The discounts for a cart. */
 export function priceCart(input: EngineInput): EngineResult {
-  const { lines, shippingThreshold } = input
+  const { lines, shippingThreshold, maxPercent } = input
   const all = input.candidates.slice(0, 40)
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const code = all.find((d) => d.id === input.codeId) ?? null
 
   // Alone, what each candidate gives; those giving nothing stay out of the search
-  const single = new Map(all.map((d) => [d.id, evaluate([d], lines, shippingThreshold)]))
+  const single = new Map(
+    all.map((d) => [d.id, evaluate([d], lines, shippingThreshold, maxPercent)]),
+  )
   const useful = all.filter(
     (d) => (single.get(d.id)?.benefit ?? 0) > 0 || single.get(d.id)?.applied.length,
   )
 
   let best: { set: EngineDiscount[]; ev: Evaluation } = {
     set: [],
-    ev: evaluate([], lines, shippingThreshold),
+    ev: evaluate([], lines, shippingThreshold, maxPercent),
   }
   const better = (set: EngineDiscount[], ev: Evaluation) => {
     if (ev.benefit !== best.ev.benefit) return ev.benefit > best.ev.benefit
@@ -279,7 +311,7 @@ export function priceCart(input: EngineInput): EngineResult {
       for (let a = 0; ok && a < set.length; a++)
         for (let b = a + 1; ok && b < set.length; b++) ok = combinable(set[a], set[b])
       if (!ok) continue
-      const ev = evaluate(set, lines, shippingThreshold)
+      const ev = evaluate(set, lines, shippingThreshold, maxPercent)
       if (better(set, ev)) best = { set, ev }
     }
   } else {
@@ -288,7 +320,7 @@ export function priceCart(input: EngineInput): EngineResult {
     )
     const set: EngineDiscount[] = []
     for (const d of order) if (set.every((x) => combinable(x, d))) set.push(d)
-    best = { set, ev: evaluate(set, lines, shippingThreshold) }
+    best = { set, ev: evaluate(set, lines, shippingThreshold, maxPercent) }
   }
 
   const ev = best.ev
@@ -302,6 +334,7 @@ export function priceCart(input: EngineInput): EngineResult {
       price: l.price,
       quantity: l.quantity,
       gift: false,
+      ...(l.locked ? { locked: true } : {}),
       discounts: disc,
       total: Math.max(0, sum - disc.reduce((s, x) => s + x.amount, 0)),
     }
@@ -315,13 +348,28 @@ export function priceCart(input: EngineInput): EngineResult {
     const label = code.code ?? ''
     const used = ev.applied.find((a) => a.id === code.id)
     if (used) {
-      codeStatus = { ok: true }
+      // The ceiling left the code only a part (without it other discounts take at most the ceiling off its base)
+      const whole = single.get(code.id)?.benefit ?? 0
+      const cut = !!maxPercent && used.amount > 0 && used.amount < (whole * (95 - maxPercent)) / 100
+      codeStatus = cut
+        ? {
+            ok: true,
+            info: true,
+            message: `Код додав знижку до межі: разом не більше ${maxPercent}% на кожен товар.`,
+          }
+        : { ok: true }
       // Automatic discounts that gave way to the code
       for (const d of all)
         if (d.automatic && !combinable(d, code) && (single.get(d.id)?.benefit ?? 0) > 0)
           notes.push(`«${d.title}» не діє разом із кодом ${label}.`)
     } else if ((single.get(code.id)?.benefit ?? 0) <= 0) {
       codeStatus = { ok: false, message: whyNot(code, lines) }
+    } else if (maxPercent && best.set.every((d) => combinable(d, code))) {
+      codeStatus = {
+        ok: false,
+        info: true,
+        message: `У кошику вже найбільша знижка −${maxPercent}% — код ${label} збережіть на наступну покупку.`,
+      }
     } else {
       const winner =
         best.set.find((d) => !combinable(d, code)) ??

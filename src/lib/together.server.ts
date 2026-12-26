@@ -25,6 +25,17 @@ export async function togetherPercent(payload: Payload): Promise<number> {
   return p > 0 && p <= 50 ? p : 0
 }
 
+/** Goods with an old price take no second discount (the shop has a ceiling for all discounts: maxDiscountPercent). */
+export async function saleLocked(payload: Payload): Promise<boolean> {
+  const s = await payload.findGlobal({
+    slug: 'checkout-settings',
+    depth: 0,
+    overrideAccess: true,
+    select: { maxDiscountPercent: true },
+  })
+  return (s.maxDiscountPercent ?? 0) > 0
+}
+
 /** Bundle rules for the buyer's «Купують разом» claims (one per main product). */
 export async function togetherDefs(payload: Payload, claims: BundleClaim[]): Promise<BundleDef[]> {
   const mains = [
@@ -37,6 +48,7 @@ export async function togetherDefs(payload: Payload, claims: BundleClaim[]): Pro
   if (!mains.length) return []
   const percent = await togetherPercent(payload)
   if (!percent) return []
+  const lockSale = await saleLocked(payload)
   const out: BundleDef[] = []
   for (const id of mains.slice(0, 5)) {
     const main = (await payload
@@ -57,9 +69,11 @@ export async function togetherDefs(payload: Payload, claims: BundleClaim[]): Pro
       pagination: false,
       depth: 0,
       overrideAccess: true,
-      select: { title: true },
+      select: { title: true, priceInUAH: true, compareAtPriceInUAH: true },
     })
-    const allowed = docs.map((d) => d.id)
+    const allowed = docs
+      .filter((d) => !lockSale || (d.compareAtPriceInUAH ?? 0) <= (d.priceInUAH ?? 0))
+      .map((d) => d.id)
     if (allowed.length < 2) continue
     out.push({
       slug: `${TOGETHER_PREFIX}${main.id}`,

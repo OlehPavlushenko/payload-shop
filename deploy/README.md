@@ -280,7 +280,7 @@ git clone git@github.com:<власник>/payload-shop.git /srv/shop
 2. `.github/workflows/build.yml`: рядок у `matrix` з `client`, `url` і `artifact: next-<клієнт>`; запушити й дочекатися збірки.
 3. На сервері: `/srv/<клієнт>/data/shop.db`, `/srv/<клієнт>/data/public/media` і `/srv/<клієнт>/shop.env`: `CLIENT`, `PORT` (3002…),
    `DATABASE_URL=file:/srv/<клієнт>/data/shop.db`, `FILES_DIR=/srv/<клієнт>/data`, `NEXT_PUBLIC_SERVER_URL`, `PAYLOAD_PUBLIC_SERVER_URL`,
-   свої `PAYLOAD_SECRET` і `PREVIEW_SECRET`, `SITE_NAME`, `COMPANY_NAME`. Показ: ще `OUTBOUND_OFF=1`, `JOBS_OFF=1`, `WAYFORPAY_TEST=1`.
+   свої `PAYLOAD_SECRET` і `PREVIEW_SECRET`, `SITE_NAME`, `COMPANY_NAME`. Показ: ще `OUTBOUND_OFF=1`, `JOBS_OFF=1`, `WAYFORPAY_TEST=1`; щоб на показі працював лише ШІ (пошук, чат) — `AI_ALLOWED=1` і `ANTHROPIC_API_KEY`.
 4. Встановити чи оновити (root, не одночасно з `update.sh`): `bash neighbour-update.sh <клієнт> <коміт>` (файл — з git того коміту).
 5. Caddy: блок адреси з `reverse_proxy 127.0.0.1:<PORT>`; для показу ще `header X-Robots-Tag "noindex, nofollow"`.
 6. Копії щоночі (cron користувача `<клієнт>`): `APP_DIR=/srv/<клієнт>/data DB_FILE=/srv/<клієнт>/data/shop.db BACKUP_DIR=/srv/<клієнт>-backups bash /srv/<клієнт>/deploy/backup.sh`.

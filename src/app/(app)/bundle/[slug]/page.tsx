@@ -26,7 +26,7 @@ import {
   type BundleVariant,
 } from '@/components/bundles/BundleBuilder'
 import { bundleDefs, bundleGift, bundlePresets } from '@/lib/bundles.server'
-import { TOGETHER_PREFIX } from '@/lib/together.server'
+import { saleLocked, TOGETHER_PREFIX } from '@/lib/together.server'
 import type { Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -79,7 +79,7 @@ async function load(slug: string) {
   // Variants of the products that have them (the builder takes such products only when «Товари з варіантами» is on)
   // and the photos, side by side
   const withVariants = docs.filter((p) => p.enableVariants).map((p) => p.id)
-  const [{ docs: vdocs }, { docs: media }] = await Promise.all([
+  const [{ docs: vdocs }, { docs: media }, lockSale] = await Promise.all([
     withVariants.length
       ? payload.find({
           collection: 'variants',
@@ -98,6 +98,7 @@ async function load(slug: string) {
       overrideAccess: false,
       select: { url: true, filename: true },
     }),
+    saleLocked(payload),
   ])
   // A variant's photo: the gallery image tied to one of its options (as the cart shows it: Cart/lines lineImage)
   const variantImage = (p: (typeof docs)[number], v: (typeof vdocs)[number]) => {
@@ -136,6 +137,7 @@ async function load(slug: string) {
         price: variants.length ? Math.min(...variants.map((v) => v.price)) : (p.priceInUAH ?? 0),
         rating: p.ratingAvg ?? 0,
         inStock: variants.length ? variants.some((v) => v.inStock) : (p.inventory ?? 0) > 0,
+        ...(lockSale && (p.compareAtPriceInUAH ?? 0) > (p.priceInUAH ?? 0) ? { locked: true } : {}),
         text: p.meta?.description ?? '',
         categories: catIds(p),
         variants,

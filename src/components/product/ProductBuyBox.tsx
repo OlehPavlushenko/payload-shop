@@ -254,24 +254,28 @@ export function ProductBuyBox({ product }: { product: Product }) {
           <span className="whitespace-nowrap">Оплата при отриманні</span>{' '}
           <span className="whitespace-nowrap">або карткою онлайн</span>
         </InfoRow>
-        <InfoRow
-          icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />}
-          title={words.trust.title}
-        >
-          {words.trust.text}
-          {words.trust.link && (
-            <>
-              {' '}
-              ·{' '}
-              <Link
-                className="whitespace-nowrap underline underline-offset-2 hover:text-heading"
-                href={words.trust.link.href}
-              >
-                {words.trust.link.label}
-              </Link>
-            </>
-          )}
-        </InfoRow>
+        {/* The shop's promise about its goods («Пластик на рослинній основі») isn't about what stands outside the
+            catalogue's sections (gift packaging) */}
+        {!!product.categories?.length && (
+          <InfoRow
+            icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />}
+            title={words.trust.title}
+          >
+            {words.trust.text}
+            {words.trust.link && (
+              <>
+                {' '}
+                ·{' '}
+                <Link
+                  className="whitespace-nowrap underline underline-offset-2 hover:text-heading"
+                  href={words.trust.link.href}
+                >
+                  {words.trust.link.label}
+                </Link>
+              </>
+            )}
+          </InfoRow>
+        )}
       </ul>
 
       {/* Floating pill bar while the main button is off screen (phones: full width; desktop: centred). */}

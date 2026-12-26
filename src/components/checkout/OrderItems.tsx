@@ -28,9 +28,7 @@ export function OrderItems({ cart, priced, limit = true }: Props) {
     const ul = itemsRef.current
     if (!ul) return
     const count = () =>
-      setHiddenCount(
-        [...ul.children].slice(3).filter((li) => !li.hasAttribute('data-label')).length,
-      )
+      setHiddenCount([...ul.children].slice(3).filter((li) => !li.hasAttribute('data-gift')).length)
     count()
     const mo = new MutationObserver(count)
     mo.observe(ul, { childList: true })
@@ -41,10 +39,7 @@ export function OrderItems({ cart, priced, limit = true }: Props) {
     <div>
       <ul
         aria-label="Товари"
-        className={cn(
-          '-my-2',
-          !allItems && '[&>li:nth-child(3)[data-label]]:hidden [&>li:nth-child(n+4)]:hidden',
-        )}
+        className={cn('-my-2', !allItems && '[&>li:nth-child(n+4):not([data-gift])]:hidden')}
         id="co-items"
         ref={itemsRef}
       >

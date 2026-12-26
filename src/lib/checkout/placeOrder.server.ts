@@ -166,7 +166,7 @@ async function placeOrderNow(
     const balance = await bonusBalance(payload, userId)
     bonusSpent = Math.min(
       Math.floor(balance / 100) * 100,
-      bonusMaxSpend(afterDiscounts, bonusRules),
+      bonusMaxSpend(afterDiscounts, bonusRules, priced.bonusRoom),
     )
   }
   const afterBonus = afterDiscounts - bonusSpent
