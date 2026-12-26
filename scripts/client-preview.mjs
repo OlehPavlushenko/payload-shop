@@ -51,7 +51,8 @@ const env = {
   NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000',
   OUTBOUND_OFF: '1',
   LOCAL_IMAGES: '1',
-  JOBS_OFF: '1',
+  // PREVIEW_JOBS=1: the scheduled jobs run too (to try the blog plan, a planned publication)
+  JOBS_OFF: process.env.PREVIEW_JOBS === '1' ? '0' : '1',
   DATABASE_URL: `file:./data/clients/${client}/shop.db`,
   // A client with its own photos (its fill script made data/clients/<client>/public/media) never touches ours
   ...(existsSync(path.join(dir, 'public/media')) && { FILES_DIR: dir }),

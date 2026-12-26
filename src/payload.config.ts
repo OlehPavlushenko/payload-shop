@@ -40,6 +40,7 @@ import { Bundles } from '@/globals/Bundles'
 import { StoreAccess } from '@/globals/StoreAccess'
 import { SiteTheme } from '@/globals/SiteTheme'
 import { AiSettings } from '@/globals/AiSettings'
+import { BlogPlan } from '@/globals/BlogPlan'
 import { SearchEngines } from '@/globals/SearchEngines'
 import { loadAppChoices, ShopApps } from '@/globals/ShopApps'
 import { GoogleMerchant } from '@/globals/GoogleMerchant'
@@ -56,6 +57,7 @@ import { Subscriptions } from '@/collections/Subscriptions'
 import { AbStats, AbTests } from '@/collections/AbTests'
 import { can } from '@/access/roles'
 import { ChatKnowledge } from '@/collections/ChatKnowledge'
+import { BlogTopics } from '@/collections/BlogTopics'
 import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
@@ -192,6 +194,12 @@ export default buildConfig({
           path: '/assistant',
           meta: { title: 'Навчання помічника' },
         },
+        // «План блогу»: topics, the queue and Claude's drafts (collections/BlogTopics, lib/blog/plan.server)
+        blogPlan: {
+          Component: '@/components/admin/BlogPlan#BlogPlanView',
+          path: '/blog-plan',
+          meta: { title: 'План блогу' },
+        },
       },
     },
     user: Users.slug,
@@ -252,6 +260,7 @@ export default buildConfig({
     BonusEntries,
     ChatThreads,
     ChatKnowledge,
+    BlogTopics,
     Suppliers,
     ChangeLog,
     AiUsage,
@@ -348,6 +357,7 @@ export default buildConfig({
     StoreAccess,
     SiteTheme,
     AiSettings,
+    BlogPlan,
     SearchEngines,
     ShopApps,
     GoogleMerchant,
@@ -371,7 +381,13 @@ export default buildConfig({
     access: { run: ({ req }) => can(req.user, 'owner') },
     tasks: jobTasks,
     // None on the guest copy: even looking at the schedule writes, and its journal filled with refusals
-    autoRun: guestMode() ? [] : [{ cron: '*/15 * * * *', queue: 'nightly' }],
+    autoRun: guestMode()
+      ? []
+      : [
+          { cron: '*/15 * * * *', queue: 'nightly' },
+          // «Розклад публікації» of blog posts: Payload puts those into its default queue
+          { cron: '*/5 * * * *', queue: 'default', disableScheduling: true },
+        ],
     shouldAutoRun: () => process.env.JOBS_OFF !== '1' && !guestMode(),
   },
   i18n: {

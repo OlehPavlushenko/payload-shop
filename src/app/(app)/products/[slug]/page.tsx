@@ -4,7 +4,7 @@
 // watch as quiet links, delivery info, floating pill bar) and «Часто купують разом» under it, out of the first
 // screen. On phones the gallery comes first, right under the header, then brand, title, rating and price;
 // then the product landing (or the plain «Опис»), «Характеристики» (Products.specs), texts from «Спільні блоки»
-// (before / after the landing), «Вам також сподобається», «Ви переглядали» and the FAQ — the product's own
+// (before / after the landing), «Читайте в блозі» (articles that mention it), «Вам також сподобається», «Ви переглядали» and the FAQ — the product's own
 // questions with the shared ones before / after them (lib/sharedContent.server). Selection lives in the URL (?variant=…). Data: lib/products/page.server (draft-aware),
 // product/* components and Product (an Offer per variant, brand, photos, rating) + BreadcrumbList + FAQPage JSON-LD;
 // canonical /products/<slug> and Open Graph via lib/seo. Cached HTML (ISR) — see `revalidate` below.
@@ -20,6 +20,8 @@ import {
 import { saleLocked, togetherPercent } from '@/lib/together.server'
 import { BoughtTogether } from '@/components/product/BoughtTogether'
 import { Gallery } from '@/components/product/Gallery'
+import { ProductArticles } from '@/components/product/ProductArticles'
+import { articlesForProduct } from '@/lib/blog/productArticles.server'
 import { ProductBuyBox } from '@/themes/active/ProductBuyBox'
 import { ProductFaq } from '@/components/product/ProductFaq'
 import { ProductParams } from '@/components/product/ProductParams'
@@ -230,12 +232,13 @@ export default async function ProductPage({ params }: Args) {
   }
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
-  const [related, boughtTogether, setPercent, lockSale, shared] = await Promise.all([
+  const [related, boughtTogether, setPercent, lockSale, shared, articles] = await Promise.all([
     queryRelatedProducts(product),
     queryBoughtTogether(product),
     getPayload({ config: configPromise }).then(togetherPercent),
     getPayload({ config: configPromise }).then(saleLocked),
     sharedForProduct(product),
+    articlesForProduct(product),
   ])
   const supply = product.landing?.supply
   const subtitle = product.landing?.subtitle
@@ -368,6 +371,7 @@ export default async function ProductPage({ params }: Args) {
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
 
+      <ProductArticles posts={articles} />
       <RelatedProducts products={related} />
       <RecentlyViewed productID={product.id} />
       {featureOn('reviews') && <ProductReviews productId={product.id} title={product.title} />}

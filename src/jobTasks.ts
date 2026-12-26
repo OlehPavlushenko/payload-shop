@@ -1,7 +1,9 @@
 // The scheduled jobs (payload.config jobs.tasks, queue «nightly», run by the in-process runner): old-data clean-up,
-// supplier prices, Google Merchant, subscriptions, «Курс закінчується», review asks, unanswered chats, Nova Poshta
-// statuses. Each handler imports its lib on demand.
+// supplier prices, Google Merchant, subscriptions, «Курс закінчується», review asks, unanswered chats, blog
+// drafts, Nova Poshta statuses. Each handler imports its lib on demand.
 import type { TaskConfig } from 'payload'
+
+import { RUN_HOUR } from '@/lib/blog/plan'
 
 export const jobTasks: TaskConfig[] = [
   {
@@ -90,6 +92,18 @@ export const jobTasks: TaskConfig[] = [
       const { remindUnansweredChats } = await import('@/lib/chatRemind.server')
       const done = await remindUnansweredChats(req.payload)
       if (done.reminded) req.payload.logger.info(`[chat reminders] ${JSON.stringify(done)}`)
+      return { output: {} }
+    },
+  },
+  {
+    // «План блогу»: the next draft when its day comes (lib/blog/plan.server); a person publishes
+    slug: 'blogPlanDaily',
+    label: 'План блогу: нова чернетка',
+    retries: 0,
+    schedule: [{ cron: `0 ${RUN_HOUR} * * 1-5`, queue: 'nightly' }],
+    handler: async ({ req }) => {
+      const { blogPlanDaily } = await import('@/lib/blog/plan.server')
+      req.payload.logger.info(`[blog plan] ${await blogPlanDaily(req)}`)
       return { output: {} }
     },
   },

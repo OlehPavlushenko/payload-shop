@@ -12,7 +12,8 @@ import sharp from 'sharp'
 
 export type CoverParts = { tint: string }
 const DEFAULT: CoverParts = { tint: '#e9efe4' }
-const MEDIA_DIR = path.resolve(process.cwd(), 'public/media')
+// The same folder as collections/Media (FILES_DIR: a shop with its own files beside another one)
+const MEDIA_DIR = path.resolve(process.env.FILES_DIR || process.cwd(), 'public/media')
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 
@@ -85,7 +86,13 @@ export async function productPhotos(payload: Payload, productIds: number[]): Pro
     const file = await fs
       .readFile(path.join(MEDIA_DIR, path.basename(image.filename)))
       .catch(() => null)
-    if (file) out.push(await sharp(file).resize(1000, 1000, { fit: 'cover' }).png().toBuffer())
+    if (file)
+      out.push(
+        await sharp(file)
+          .resize(1400, 1400, { fit: 'cover', withoutEnlargement: true })
+          .png()
+          .toBuffer(),
+      )
   }
   return out
 }
@@ -138,9 +145,64 @@ async function productLayer(
   return { data, w, h }
 }
 
+/** Whether a photo stands on the shop's light backdrop or on white (suppliers' photos): so are its edges all the way
+ *  round. Both vanish when the photo is multiplied onto the colour. */
+async function isPackshot(photo: Buffer): Promise<boolean> {
+  const N = 40
+  const small = (b: Buffer) =>
+    sharp(b).resize(N, N, { fit: 'fill' }).flatten({ background: '#fff' }).raw().toBuffer()
+  const [px, bd] = await Promise.all([small(photo), small(Buffer.from(BACKDROP))])
+  let off = 0
+  let edge = 0
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      if (x > 1 && x < N - 2 && y > 1 && y < N - 2) continue
+      edge++
+      const i = (y * N + x) * 3
+      const rgb = [0, 1, 2]
+      const white = rgb.every((c) => px[i + c] >= 243)
+      if (!white && rgb.some((c) => Math.abs(px[i + c] - bd[i + c]) > 12)) off++
+    }
+  return off / edge < 0.1
+}
+
+/** Photos with a scene behind the product (a kitchen, a hand, a cloth): they can't stand on the colour, so each is a
+ *  card with round corners in a row; the squarer list cover is the lead photo edge to edge. */
+async function sceneCover(photos: Buffer[], tint: string, W: number, H: number): Promise<Buffer> {
+  if (W / H <= 1.5)
+    return sharp(photos[0])
+      .resize(W, H, { fit: 'cover' })
+      .jpeg({ quality: 88, mozjpeg: true })
+      .toBuffer()
+  const shown = photos.slice(0, 3)
+  const pad = Math.round(H * 0.075)
+  const gap = Math.round(H * 0.045)
+  const h = H - pad * 2
+  const w = Math.min(h, Math.round((W - pad * 2 - gap * (shown.length - 1)) / shown.length))
+  const round = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${Math.round(H * 0.04)}"/></svg>`,
+  )
+  const left = Math.round((W - w * shown.length - gap * (shown.length - 1)) / 2)
+  const cards = await Promise.all(
+    shown.map(async (p, i) => ({
+      input: await sharp(p)
+        .resize(w, h, { fit: 'cover' })
+        .composite([{ input: round, blend: 'dest-in' }])
+        .png()
+        .toBuffer(),
+      left: left + i * (w + gap),
+      top: pad,
+    })),
+  )
+  return sharp({ create: { width: W, height: H, channels: 3, background: tint } })
+    .composite(cards)
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toBuffer()
+}
+
 /** One cover picture: up to three product photos on the colour of `parts`, big and without frames. A wide picture
  *  (main photo) shows them side by side, the lead one in the middle; a squarer one (list cover, often cut to a
- *  square in small thumbnails) shows only the lead product, as large as fits. */
+ *  square in small thumbnails) shows only the lead product, as large as fits. Photos with a scene: sceneCover. */
 export async function renderCover(
   photos: Buffer[],
   parts: CoverParts,
@@ -149,6 +211,8 @@ export async function renderCover(
 ): Promise<Buffer> {
   const W = width
   const H = height
+  if (!(await Promise.all(photos.map(isPackshot))).every(Boolean))
+    return sceneCover(photos, parts.tint, W, H)
   const wide = W / H > 1.5
   const shown = wide ? photos.slice(0, 3) : photos.slice(0, 1)
   const n = shown.length

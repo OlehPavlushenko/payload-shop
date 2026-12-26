@@ -19,6 +19,7 @@ export type AiTask =
   | 'faq'
   | 'intro'
   | 'article'
+  | 'topics'
   | 'description'
   | 'review-reply'
   | 'chat'
@@ -31,6 +32,7 @@ export const TASK_LABELS: Record<AiTask, string> = {
   faq: 'Питання й відповіді',
   intro: 'Короткий опис категорії',
   article: 'Чернетка статті',
+  topics: 'Теми для блогу',
   description: 'Опис товару',
   'review-reply': 'Відповідь на відгук',
   chat: 'Відповідь у чаті',
@@ -179,6 +181,9 @@ type Ask = {
   /** Another model than the global one (e.g. the chat's own, «Модель для чату»); unknown ids are ignored. */
   model?: string | null
 }
+/** The answer of a model that declined the question. */
+export const REFUSED = 'Модель відмовилась відповідати'
+
 export type AiAnswer =
   { ok: true; text: string; model: string; usd: number } | { ok: false; reason: string }
 
@@ -272,12 +277,12 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
       outputTokens: u.output_tokens ?? 0,
       costUsd: usdCost,
       ok,
-      error: refused ? 'Модель відмовилась відповідати' : ok ? null : 'Порожня відповідь',
+      error: refused ? REFUSED : ok ? null : 'Порожня відповідь',
       userId: a.userId ?? null,
     })
     return ok
       ? { ok: true, text, model, usd: usdCost }
-      : { ok: false, reason: refused ? 'Модель відмовилась відповідати' : 'Порожня відповідь' }
+      : { ok: false, reason: refused ? REFUSED : 'Порожня відповідь' }
   } catch (e) {
     const reason =
       e instanceof Anthropic.AuthenticationError

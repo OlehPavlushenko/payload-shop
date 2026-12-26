@@ -5,6 +5,7 @@
 import type { Payload } from 'payload'
 
 import { notify } from '@/lib/notify.server'
+import { revalidateSelf } from '@/lib/revalidateSelf.server'
 import { absUrl } from '@/lib/seo'
 
 import { runSupplier, type SupplierDoc } from './sync.server'
@@ -40,12 +41,5 @@ export async function syncAllSuppliers(payload: Payload) {
       })
     }
   }
-  if (changed) {
-    try {
-      const { revalidatePath } = await import('next/cache')
-      revalidatePath('/', 'layout')
-    } catch {
-      /* outside a request: product pages are rendered fresh anyway */
-    }
-  }
+  if (changed) await revalidateSelf(payload, { paths: ['/'] })
 }

@@ -89,6 +89,7 @@ export interface Config {
     'ab-tests': AbTest;
     pages: Page;
     posts: Post;
+    'blog-topics': BlogTopic;
     'shared-content': SharedContent;
     media: Media;
     users: User;
@@ -153,6 +154,7 @@ export interface Config {
     'ab-tests': AbTestsSelect<false> | AbTestsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    'blog-topics': BlogTopicsSelect<false> | BlogTopicsSelect<true>;
     'shared-content': SharedContentSelect<false> | SharedContentSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -201,6 +203,7 @@ export interface Config {
     'store-access': StoreAccess;
     'site-theme': SiteTheme;
     'ai-settings': AiSetting;
+    'blog-plan': BlogPlan;
     'search-engines': SearchEngine;
     'shop-apps': ShopApp;
     'google-merchant': GoogleMerchant;
@@ -221,6 +224,7 @@ export interface Config {
     'store-access': StoreAccessSelect<false> | StoreAccessSelect<true>;
     'site-theme': SiteThemeSelect<false> | SiteThemeSelect<true>;
     'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
+    'blog-plan': BlogPlanSelect<false> | BlogPlanSelect<true>;
     'search-engines': SearchEnginesSelect<false> | SearchEnginesSelect<true>;
     'shop-apps': ShopAppsSelect<false> | ShopAppsSelect<true>;
     'google-merchant': GoogleMerchantSelect<false> | GoogleMerchantSelect<true>;
@@ -242,9 +246,11 @@ export interface Config {
       reorderDaily: TaskReorderDaily;
       reviewAskDaily: TaskReviewAskDaily;
       chatReminders: TaskChatReminders;
+      blogPlanDaily: TaskBlogPlanDaily;
       npTrackingHourly: TaskNpTrackingHourly;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
+      schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
         output: unknown;
@@ -3528,6 +3534,29 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Зручніше — на сторінці «Контент → План блогу».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-topics".
+ */
+export interface BlogTopic {
+  id: number;
+  /**
+   * Як люди питають у Google: «Який сортер обрати дитині в 2 роки?»
+   */
+  question: string;
+  /**
+   * Про що обовʼязково розповісти, які товари згадати. Необовʼязково.
+   */
+  note?: string | null;
+  category?: (number | null) | Category;
+  status: 'idea' | 'queue' | 'written' | 'skipped';
+  source?: ('manual' | 'ai') | null;
+  post?: (number | null) | Post;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Питання та тексти, які пишуться один раз і показуються на багатьох сторінках: «Доставка й оплата» на всіх товарах, FAQ для всіх категорій, SEO-абзац для товарів бренду. Власні питання й тексти категорії чи товару — у самій категорії чи товарі.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4010,9 +4039,11 @@ export interface PayloadJob {
           | 'reorderDaily'
           | 'reviewAskDaily'
           | 'chatReminders'
+          | 'blogPlanDaily'
           | 'npTrackingHourly'
           | 'createCollectionExport'
-          | 'createCollectionImport';
+          | 'createCollectionImport'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -4055,9 +4086,11 @@ export interface PayloadJob {
         | 'reorderDaily'
         | 'reviewAskDaily'
         | 'chatReminders'
+        | 'blogPlanDaily'
         | 'npTrackingHourly'
         | 'createCollectionExport'
         | 'createCollectionImport'
+        | 'schedulePublish'
       )
     | null;
   queue?: string | null;
@@ -4145,6 +4178,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'blog-topics';
+        value: number | BlogTopic;
       } | null)
     | ({
         relationTo: 'shared-content';
@@ -5985,6 +6022,20 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-topics_select".
+ */
+export interface BlogTopicsSelect<T extends boolean = true> {
+  question?: T;
+  note?: T;
+  category?: T;
+  status?: T;
+  source?: T;
+  post?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shared-content_select".
  */
 export interface SharedContentSelect<T extends boolean = true> {
@@ -7669,6 +7720,19 @@ export interface AiSetting {
   createdAt?: string | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-plan".
+ */
+export interface BlogPlan {
+  id: number;
+  enabled?: boolean | null;
+  perWeek?: ('1' | '2') | null;
+  lastRunAt?: string | null;
+  lastError?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Як магазин бачать Google, Bing і ШІ-асистенти (ChatGPT, Gemini, Perplexity, Claude): дозволи для ботів, коди підтвердження сайту, опис для ШІ.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8515,6 +8579,19 @@ export interface AiSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-plan_select".
+ */
+export interface BlogPlanSelect<T extends boolean = true> {
+  enabled?: T;
+  perWeek?: T;
+  lastRunAt?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "search-engines_select".
  */
 export interface SearchEnginesSelect<T extends boolean = true> {
@@ -8680,6 +8757,14 @@ export interface TaskChatReminders {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskBlogPlanDaily".
+ */
+export interface TaskBlogPlanDaily {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskNpTrackingHourly".
  */
 export interface TaskNpTrackingHourly {
@@ -8715,6 +8800,7 @@ export interface TaskCreateCollectionExport {
       | 'bonus-entries'
       | 'chat-threads'
       | 'chat-knowledge'
+      | 'blog-topics'
       | 'suppliers'
       | 'change-log'
       | 'ai-usage'
@@ -8773,6 +8859,26 @@ export interface TaskCreateCollectionImport {
     debug?: boolean | null;
     defaultVersionStatus?: ('draft' | 'published') | null;
     maxLimit?: number | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?: {
+      relationTo: 'posts';
+      value: number | Post;
+    } | null;
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
   };
   output?: unknown;
 }

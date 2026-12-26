@@ -29,12 +29,10 @@ sales. No more polish rounds of the storefront; «далі по формі» = t
   5. **Open the site**: noindex off, Search Console, Bing, Merchant (free listings), GA4; launch-check, seo-check.
   6. **Blog flow**: topic from the keyword list → AI draft (lib/ai/writers.server exists) → checks (facts, claims, repeats) → a
      person approves in the admin → publish → IndexNow. Not published without a person: Google punishes mass AI texts.
-     **Automation (user 2026-12-26: «автоматизацію блогу», for every client shop, Lemika first).** Same ANTHROPIC_API_KEY, no other key. Exists:
-     a draft from a topic by a button in the post, SEO texts, cover from product photos, monthly $ limit, usage log. To build:
-     (a) list «Теми для блогу» (question, status, category; AI proposes topics from the catalogue and the shop's searches, later Search Console);
-     (b) a weekly job: next topic → draft + cover + SEO + product links, never a topic already covered; its own on / off and rhythm (1–2 a week);
-     (c) Telegram to the manager «Чернетка готова» with a link → reads, edits, publishes or plans a date (scheduled publishing);
-     (d) after publishing: IndexNow, links from the products to the article. Needs jobs on (JOBS_OFF is set on the Lemika demo).
+     ✓ **Automation (user 2026-12-26, for every client shop, Lemika first)**: «План блогу» — topics, drafts with covers 1–2 a week,
+     Telegram, planned dates, IndexNow, «Читайте в блозі» on products (docs/FEATURES.md). Left: topics from what people type into
+     the shop's search (not stored anywhere yet) and from Search Console (item 9); on a server the jobs must be on (JOBS_OFF
+     is set on the Lemika demo).
   7. **Internal links**: suggestions article ↔ product ↔ category, a report of pages nobody links to.
   8. **Links from other sites**: by hand (catalogues, business profiles, partners, guest articles, the owner's social
      pages); AI prepares texts and a tracking list. No automatic posting on portals: link spam, a risk for the domain.

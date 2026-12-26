@@ -129,6 +129,7 @@ export const MENU: MenuSection[] = [
     subs: [
       { href: `${C}/pages`, label: 'Сторінки' },
       { href: `${C}/posts`, label: 'Блог' },
+      { href: '/admin/blog-plan', label: 'План блогу', also: [`${C}/blog-topics`] },
       { href: `${C}/shared-content`, label: 'Спільні блоки' },
       { href: `${C}/media`, label: 'Медіа' },
     ],

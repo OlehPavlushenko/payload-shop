@@ -1,30 +1,27 @@
 // AI writers for search («ШІ-пошук»: Google's AI answers quote short, factual answers): suggested questions and
-// answers for a product or a category, a category's short answer-style intro, and a blog article draft written as
-// «a short answer first, then the details», with links to the shop's own products. All of them write only from the
-// shop's data (lib/seo/generate.server seoFacts + the product's description blocks and specs) and never publish:
-// the FAQ and the intro go into the form for a person to read and save, the article is saved as a draft.
+// answers for a product or a category and a category's short answer-style intro (blog articles: ./article.server).
+// All of them write only from the shop's data (lib/seo/generate.server seoFacts + the product's description blocks
+// and specs) and never publish: the FAQ and the intro go into the form for a person to read and save.
 // Also: a draft reply to a buyer's review (into «Відповідь магазину», for a person to read) and a product description
 // written into the product's draft («Основне → Опис»; the published card changes only when someone publishes).
 // Uses lib/ai.server askAI (model, limit and spend from «Штучний інтелект»), the Payload Local API, richtext-lexical
-// convertHTMLToLexical + jsdom for the article body, collections/Posts/features.
+// convertHTMLToLexical + jsdom for the description.
 import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import { JSDOM } from 'jsdom'
 import type { PayloadRequest } from 'payload'
 
-import { postContentFeatures } from '@/collections/Posts/features'
 import { words } from '@/features/words'
 import { askAI } from '@/lib/ai.server'
-import { categoryPath } from '@/lib/categoryPath'
 import { seoFacts } from '@/lib/seo/generate.server'
 import { lexicalText } from '@/utilities/blog'
 import { productContentFeatures } from '@/collections/Products/features'
 
 type Doc = Record<string, unknown>
-const str = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
+export const str = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
 const rows = (v: unknown, key = 'text') =>
   Array.isArray(v) ? v.map((r) => str((r as Doc)?.[key])).filter(Boolean) : []
 
-const RULES =
+export const RULES =
   'Пиши живою українською мовою, просто і конкретно. Використовуй ЛИШЕ факти з даних магазину; чого немає в даних — не вигадуй (ні цифр, ні досліджень, ні гарантій). ' +
   `${words.aiRule} Без емодзі. ` +
   'Пиши від імені магазину прямо покупцю («NMN — це…», «Приймайте по 1 капсулі…»), а не переказом («в описі вказано», «за даними сторінки», «виробник стверджує»).'
@@ -157,119 +154,6 @@ export async function writeIntro(req: PayloadRequest, id: number): Promise<strin
   })
   if (!res.ok) throw new Error(res.reason)
   return res.text.replace(/\s+/g, ' ').trim()
-}
-
-const ARTICLE_SCHEMA = {
-  type: 'object',
-  properties: {
-    title: { type: 'string' },
-    excerpt: { type: 'string' },
-    html: { type: 'string' },
-    metaTitle: { type: 'string' },
-    metaDescription: { type: 'string' },
-  },
-  required: ['title', 'excerpt', 'html', 'metaTitle', 'metaDescription'],
-  additionalProperties: false,
-}
-
-/**
- * Writes the blog post `id` as a draft answering `topic`: a 2–3 sentence answer first, then H2 sections, lists, a
- * short summary, links to the shop's products that fit. Returns the new title. The post stays a draft.
- */
-export async function writeArticle(
-  req: PayloadRequest,
-  id: number,
-  topic: string,
-): Promise<{ title: string }> {
-  const { payload } = req
-  const products = await payload.find({
-    collection: 'products',
-    where: { _status: { equals: 'published' } },
-    limit: 120,
-    depth: 0,
-    select: { title: true, slug: true, priceInUAH: true, landing: true },
-    sort: 'title',
-    overrideAccess: true,
-  })
-  const categories = await payload.find({
-    collection: 'categories',
-    where: { kind: { in: ['section', 'category'] } },
-    limit: 60,
-    depth: 0,
-    select: { title: true, slug: true, kind: true },
-    overrideAccess: true,
-  })
-  const catalogue = products.docs
-    .map((p) => {
-      const l = (p.landing ?? {}) as Doc
-      // Key actives, so «a product with NMN» is found by what's inside, not only by its name
-      const actives = Array.isArray(l.actives)
-        ? (l.actives as Doc[])
-            .map((a) => str(a.name))
-            .filter(Boolean)
-            .slice(0, 6)
-            .join(', ')
-        : ''
-      return `- ${p.title} (${Math.round((p.priceInUAH ?? 0) / 100)} грн): /products/${p.slug}${str(l.subtitle) ? ` — ${str(l.subtitle)}` : ''}${actives ? ` [містить: ${actives}]` : ''}`
-    })
-    .join('\n')
-  const sections = categories.docs
-    .map((c) => `- ${c.title}: ${categoryPath(c.slug as string, c.kind)}`)
-    .join('\n')
-  const site = process.env.SITE_NAME || 'Магазин'
-
-  const res = await askAI(payload, {
-    task: 'article',
-    system: `Ти пишеш статті для блогу українського інтернет-магазину ${site}. ${RULES} Загальновідомі факти можна, але без точних цифр, яких не знаєш напевно.`,
-    prompt:
-      `Тема / питання читача: «${topic}»\n\nТовари магазину (назва, ціна, адреса):\n${catalogue}\n\nРозділи каталогу:\n${sections}\n\n` +
-      'Напиши статтю 700–1000 слів. Структура: на початку абзац із прямою відповіддю на питання в 2–3 реченнях; далі 3–5 розділів із заголовками <h2> (можна <h3>), списки <ul>/<ol> де доречно; ' +
-      'наприкінці <h2>Коротко</h2> з 3–4 пунктами. Згадай 2–4 товари магазину, які справді підходять до теми (дивись і на назву, і на «містить»), посиланнями <a href="/products/...">назва</a> (лише з переліку); не пиши, чого в магазині немає. ' +
-      'html — лише теги h2, h3, p, ul, ol, li, strong, a, без h1 і без заголовка статті. title — заголовок статті (як питання або відповідь). excerpt — 1–2 речення для списку статей. ' +
-      'metaTitle — 50–60 символів, metaDescription — 120–150 символів.',
-    schema: ARTICLE_SCHEMA,
-    maxTokens: 12000,
-    effort: 'medium',
-    userId: Number(req.user?.id) || null,
-  })
-  if (!res.ok) throw new Error(res.reason)
-  const a = JSON.parse(res.text) as {
-    title: string
-    excerpt: string
-    html: string
-    metaTitle: string
-    metaDescription: string
-  }
-  const editorConfig = await editorConfigFactory.fromFeatures({
-    config: payload.config,
-    features: ({ rootFeatures }) => postContentFeatures(rootFeatures),
-  })
-  const content = convertHTMLToLexical({ editorConfig, html: a.html, JSDOM })
-  const current = (await payload.findByID({
-    collection: 'posts',
-    id,
-    depth: 0,
-    draft: true,
-    overrideAccess: true,
-  })) as unknown as Doc
-  await payload.update({
-    collection: 'posts',
-    id,
-    draft: true,
-    overrideAccess: true,
-    req,
-    data: {
-      title: str(current.title) || str(a.title),
-      excerpt: str(a.excerpt),
-      content: content as never,
-      meta: {
-        ...((current.meta as Doc) ?? {}),
-        title: str(a.metaTitle),
-        description: str(a.metaDescription),
-      },
-    } as never,
-  })
-  return { title: str(current.title) || str(a.title) }
 }
 
 /** A draft of the shop's reply to a review: thanks for a good one (with a tip from the product's facts when it fits),

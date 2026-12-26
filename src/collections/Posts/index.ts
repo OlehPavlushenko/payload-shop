@@ -204,7 +204,8 @@ export const Posts: CollectionConfig = {
     afterDelete: [revalidatePostDelete],
   },
   versions: {
-    drafts: { autosave: true },
+    // «Розклад публікації»: the draft goes live at the chosen time (jobs queue «default», payload.config autoRun)
+    drafts: { autosave: true, schedulePublish: { timeFormat: 'HH:mm', timeIntervals: 15 } },
     maxPerDoc: 50,
   },
 }

@@ -68,7 +68,7 @@ export const aiSettingsEndpoints: Endpoint[] = [
         .trim()
         .slice(0, 300)
       if (topic.length < 5) throw new Error('Напишіть тему або питання читача')
-      return (await import('@/lib/ai/writers.server')).writeArticle(req, idOf(b.id), topic)
+      return (await import('@/lib/ai/article.server')).writeArticle(req, idOf(b.id), topic)
     }, 'content'),
   },
   {

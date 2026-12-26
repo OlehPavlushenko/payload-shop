@@ -1,0 +1,98 @@
+// «План блогу» (components/admin/BlogPlan): one column of cards; a topic is its text on the left and its buttons on the
+// right, under the text on phones. Cards and buttons come from ../ui/controls.scss, the header from ui/AdminPage.
+.blog-plan {
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1080px;
+  }
+  &__card {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    align-content: start;
+    h2,
+    summary {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    summary {
+      cursor: pointer;
+    }
+    p {
+      margin: 0;
+    }
+    &[open] summary {
+      margin-bottom: 12px;
+    }
+  }
+  details.op-card {
+    display: block;
+  }
+  &__auto,
+  &__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  &__add .op-input {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  &__state {
+    white-space: normal;
+    line-height: 1.4;
+  }
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: 12px;
+  }
+  &__text {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  &__q {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  &__note {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  &__actions {
+    flex-shrink: 0;
+  }
+  &__empty {
+    padding: 20px 12px;
+    text-align: center;
+    color: var(--theme-elevation-500);
+    border: 1px dashed var(--theme-elevation-150);
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  @media (max-width: 900px) {
+    &__item {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

@@ -631,6 +631,15 @@
   robots.txt, Google/Bing verification, llms.txt intro; IndexNow (lib/indexNow.server, hook on products / categories /
   posts / pages, real domain only).
 
+- **«План блогу»** (2026-12-26): /admin/blog-plan (components/admin/BlogPlan) — topics (collections/BlogTopics: idea → queue →
+  written / skipped), settings in the global blog-plan (on / off, 1–2 a week). lib/blog/plan.server: proposeTopics (catalogue,
+  season, chat questions without phones), writeTopic (lib/ai/article.server composeArticle + articleCover.server → draft post),
+  blogPlanDaily (job in src/jobTasks, weekdays 9:00 server time; queue → ideas → new ideas; Telegram; waits at 3 unread drafts). Rules in lib/blog/plan.
+  Never publishes. ~$0.003 an article on Haiku. Planned publishing: Payload schedulePublish (queue «default», every 5 min) — a job can't
+  refresh Next's cache, so lib/blog/hooks.server asks the shop itself (lib/revalidateSelf.server → /next/revalidate).
+  «Читайте в блозі» on product pages: lib/blog/productArticles.server (tag product-articles). Covers from photos with a scene
+  (not on the shop's backdrop) are cards in a row (cover.server sceneCover). JOBS_OFF=1 stops the job and the planned dates.
+  Check: tests/int/blogPlan; `AI_ALLOWED=1 PREVIEW_JOBS=1 pnpm client:preview lemika` → «Написати зараз», plan a date.
 - Blog pictures (2026-12-07): posts.heroImage «Головне фото» (16:9, article) + posts.coverImage «Обкладинка для списків»
   (4:3; utilities/blog postPicture = cover ?? hero for cards). components/admin/BlogCover → POST /api/posts/:id/cover
   (collections/Posts/coverEndpoint) → lib/blog/cover.server renderCover: products from their catalogue photos (the

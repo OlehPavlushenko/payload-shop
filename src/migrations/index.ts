@@ -94,6 +94,7 @@ import * as migration_20261223_194133_gtin from './20261223_194133_gtin'
 import * as migration_20261225_172248_sale_products from './20261225_172248_sale_products'
 import * as migration_20261225_192725_review_product_card_swatches from './20261225_192725_review_product_card_swatches'
 import * as migration_20261226_103124_set_pieces_discount_ceiling from './20261226_103124_set_pieces_discount_ceiling'
+import * as migration_20261226_114147_blog_plan from './20261226_114147_blog_plan'
 
 export const migrations = [
   {
@@ -575,5 +576,10 @@ export const migrations = [
     up: migration_20261226_103124_set_pieces_discount_ceiling.up,
     down: migration_20261226_103124_set_pieces_discount_ceiling.down,
     name: '20261226_103124_set_pieces_discount_ceiling',
+  },
+  {
+    up: migration_20261226_114147_blog_plan.up,
+    down: migration_20261226_114147_blog_plan.down,
+    name: '20261226_114147_blog_plan',
   },
 ]
