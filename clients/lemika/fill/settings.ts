@@ -377,6 +377,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
           'rozvyvalna-3d-igrashka-avokado',
           'kliker-yalynka-z-kotykom',
           'charivna-palychka-vosmynizhka',
+          'makaron-kliker-antystres',
         ),
         topGift: [],
         presets: [],

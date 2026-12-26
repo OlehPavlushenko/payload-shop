@@ -170,6 +170,7 @@ export async function fillDiscounts(payload: Payload) {
     data: { ...settings, maxDiscountPercent: 15, freeShippingFrom: 4000 } as never,
   })
   const bundles = await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })
+  const clicker = await one('products', { slug: { equals: 'makaron-kliker-antystres' } })
   await payload.updateGlobal({
     slug: 'bundles',
     overrideAccess: true,
@@ -180,7 +181,20 @@ export async function fillDiscounts(payload: Payload) {
         ...b,
         // Kitchen toys and sorters count apart; the garden and the café are kitchen toys
         countCart: b.slug === 'kitchen' || b.slug === 'sorters',
-        ...(b.slug === 'sorters' ? { short: 'Сортери', slots: 7 } : {}),
+        // Sorters and antistress toys together: only 5 are sorters. Colours of one toy are chosen in the builder
+        ...(b.slug === 'sorters'
+          ? {
+              short: 'Сортери й антистрес',
+              slots: 7,
+              variants: true,
+              products: [
+                ...new Set([
+                  ...(b.products ?? []).map((p) => (typeof p === 'object' ? p.id : p)),
+                  ...(clicker ? [clicker] : []),
+                ]),
+              ],
+            }
+          : {}),
         tiers:
           b.slug === 'sorters'
             ? Object.entries(TIERS).map(([count, percent]) => ({ count: +count, percent }))
