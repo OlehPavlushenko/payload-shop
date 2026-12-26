@@ -87,6 +87,8 @@ async function load(slug: string) {
     withVariants.length
       ? payload.find({
           collection: 'variants',
+          // As in the admin's table (the default is the newest first: the last colour stood first)
+          sort: 'id',
           where: { and: [{ product: { in: withVariants } }, { _status: { equals: 'published' } }] },
           pagination: false,
           depth: 0,

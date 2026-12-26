@@ -69,7 +69,8 @@ its look and functions and keeps them; small corrections may come.
 - Decided 2026-12-26 (the owner's voice notes + the user): all discounts of an order together ≤ 15%; kitchen toys 3 / 5 / 7 → −3 / −5 / −8%, sorters with antistress 3 / 5 → −3 / −5% (the user's hierarchy, same day; before −3 / −7 / −11%), toys under 150 ₴, decor and packaging don't count; over the
   whole cart, a ready set counts as the toys inside it; gift packaging from 1 500 ₴; free delivery from 4 000 ₴; the wheel and the bonuses STAY (the wheel
   mostly says «Спробуй ще», bonuses are for the repeat purchase).
-- [ ] Lemika's catalogue, next step of the hierarchy: 6 Rotini pastas → one product with a colour choice (301 from the old addresses), «Кольорові макарони» → «Кухня». Merging the look-alike 1 820 ₴ sets — only with the owner's word.
+- [x] 2026-12-26: 6 Rotini pastas → one product with a colour choice (301 from the old addresses), «Кольорові макарони» → «Кухня».
+- [ ] Merging the look-alike 1 820 ₴ sets — only with the owner's word.
 - [ ] Bonuses that expire + a mailing about it (user 2026-12-26: «механізм, що вони згорають, і розсилка на це»). To design: how long they live
   (e.g. 90 days from the order), oldest spent first, the date shown in the cabinet and the checkout, letters 14 and 3 days before («у вас 85 ₴ до 12 березня»)
   through the existing jobs / channels, one letter per buyer, not to those who bought meanwhile; bonus-entries needs an expiry date and an «expired» entry.

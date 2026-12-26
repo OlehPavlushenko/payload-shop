@@ -5,6 +5,8 @@
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
+import { PASTA } from './pasta'
+
 /** Toys in each ready set (its price is exactly their sum). «Чарівне зілля» is one toy with its own old price. */
 const PIECES: Record<string, number> = {
   'nabir-snidanok': 5,
@@ -22,9 +24,9 @@ const TIERS: Record<number, number> = { 3: 3, 5: 5, 7: 8 }
 /** Smaller things (a chicken leg 100 ₴, the clicker 70 ₴) don't count: they would lift the discount on dear toys. */
 const COUNT_FROM = 150
 const NO_LEG = 'kuryacha-nizhka-3d-igrashka'
-/** The theme «Вечеря»: kitchen toys that are in neither the garden nor the café. One pasta until its colours are one product. */
+/** The theme «Вечеря»: kitchen toys that are in neither the garden nor the café. */
 const DINNER = [
-  'pasta-rotini-synia-dlya-dytyachoyi-kuhni',
+  PASTA,
   'varenyky-ta-pelmeni',
   '3d-ihrashka-steik-lososia',
   '3d-ihrashka-sardynky-v-banochtsi',
@@ -225,6 +227,8 @@ export async function fillDiscounts(payload: Payload) {
         ...(b.slug === 'sorters'
           ? { short: 'Сортери й антистрес', slots: 5, variants: false }
           : {}),
+        // The pasta comes in six colours of the box: chosen in the set
+        ...(b.slug === 'kitchen' || b.slug === 'dinner' ? { variants: true } : {}),
         presets: (b.presets ?? []).map((p) => ({
           ...p,
           products: (p.products ?? []).map(idOf).filter((id) => id !== leg),

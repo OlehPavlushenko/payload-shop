@@ -1,0 +1,133 @@
+diff --git a/dist/react/provider/index.js b/dist/react/provider/index.js
+index 401822f4d0ae3fed7c2c018c6bb8abcc3413b6f1..8647a13b848936deb3d76c372f555aec6c331cf3 100644
+--- a/dist/react/provider/index.js
++++ b/dist/react/provider/index.js
+@@ -95,6 +95,19 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+    * This is generated when a guest user creates a cart.
+    */ const [cartSecret, setCartSecret] = useState(undefined);
+     const [cart, setCart] = useState();
++    // payload-shop patch: the cart as addItem must see it at once (state comes a render later), and the restore or
++    // creation still under way: an item added meanwhile waits for it instead of starting a second cart
++    const liveCart = useRef({});
++    const pendingCart = useRef(null);
++    useEffect(()=>{
++        liveCart.current = {
++            id: cartID,
++            secret: cartSecret
++        };
++    }, [
++        cartID,
++        cartSecret
++    ]);
+     const [selectedCurrency, setSelectedCurrency] = useState(()=>currenciesConfig.supportedCurrencies.find((c)=>c.code === currenciesConfig.defaultCurrency));
+     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
+     const cartQuery = useMemo(()=>{
+@@ -223,6 +236,8 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+     const addItem = useCallback(async (item, quantity = 1)=>{
+         setIsLoading(true);
+         try {
++            while(pendingCart.current)await pendingCart.current.catch(()=>{});
++            const { id: cartID, secret: cartSecret } = liveCart.current;
+             if (cartID) {
+                 // Use server-side endpoint for adding items
+                 const response = await fetch(formatAdminURL({
+@@ -247,6 +262,7 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+                 const result = await response.json();
+                 if (!result.success) {
+                     // Cart not found - reset state
++                    liveCart.current = {};
+                     setCartID(undefined);
+                     setCart(undefined);
+                     setCartSecret(undefined);
+@@ -259,16 +275,24 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+                 setCart(refreshedCart);
+             } else {
+                 // If no cartID exists, create a new cart with the item
+-                const newCart = await createCart({
++                pendingCart.current = createCart({
+                     items: [
+                         {
+                             ...item,
+                             quantity
+                         }
+                     ]
++                }).then((newCart)=>{
++                    liveCart.current = {
++                        id: newCart.id,
++                        secret: newCart.secret
++                    };
++                    setCartID(newCart.id);
++                    setCart(newCart);
++                }).finally(()=>{
++                    pendingCart.current = null;
+                 });
+-                setCartID(newCart.id);
+-                setCart(newCart);
++                await pendingCart.current;
+             }
+         } catch (error) {
+             if (debug) {
+@@ -280,8 +304,6 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+         }
+     }, [
+         apiRoute,
+-        cartID,
+-        cartSecret,
+         cartsSlug,
+         createCart,
+         debug,
+@@ -952,13 +974,18 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+     // If localStorage is enabled, restore cart from storage
+     useEffect(()=>{
+         if (!hasRendered.current) {
++            const restoring = [];
+             if (syncLocalStorage) {
+                 const storedCartID = localStorage.getItem(localStorageConfig.key);
+                 const storedSecret = localStorage.getItem(`${localStorageConfig.key}_secret`);
+                 if (storedCartID) {
+-                    getCart(storedCartID, {
++                    restoring.push(getCart(storedCartID, {
+                         secret: storedSecret || undefined
+                     }).then((fetchedCart)=>{
++                        liveCart.current = {
++                            id: storedCartID,
++                            secret: storedSecret || undefined
++                        };
+                         setCart(fetchedCart);
+                         setCartID(storedCartID);
+                         if (storedSecret) {
+@@ -972,16 +999,20 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+                         setCartID(undefined);
+                         setCart(undefined);
+                         setCartSecret(undefined);
+-                    });
++                    }));
+                 }
+             }
+             hasRendered.current = true;
+-            void getUser().then((user)=>{
++            const userCart = getUser().then((user)=>{
+                 if (user && user.cart?.docs && user.cart.docs.length > 0) {
+                     // If the user has carts, we can set the cartID to the first cart
+                     const cartID = typeof user.cart.docs[0] === 'object' ? user.cart.docs[0].id : user.cart.docs[0];
+                     if (cartID) {
+-                        getCart(cartID).then((fetchedCart)=>{
++                        return getCart(cartID).then((fetchedCart)=>{
++                            liveCart.current = {
++                                ...liveCart.current,
++                                id: cartID
++                            };
+                             setCart(fetchedCart);
+                             setCartID(cartID);
+                         }).catch((error)=>{
+@@ -996,6 +1027,10 @@ export const EcommerceProvider = ({ addressesSlug = 'addresses', api, cartsSlug
+                     }
+                 }
+             });
++            restoring.push(userCart);
++            pendingCart.current = Promise.allSettled(restoring).finally(()=>{
++                pendingCart.current = null;
++            });
+         }
+     }, [
+         debug,

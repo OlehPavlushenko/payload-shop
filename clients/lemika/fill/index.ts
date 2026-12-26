@@ -18,6 +18,7 @@ import { fillAssistant } from './assistant'
 import { fillDiscounts } from './discounts'
 import { fillMedia } from './media'
 import { fillPages } from './pages'
+import { mergePasta, oldPastaAddress } from './pasta'
 import { fillSettings } from './settings'
 
 const DIR = 'data/clients/lemika'
@@ -31,6 +32,7 @@ if (
 }
 
 const payload = await getPayload({ config })
+await oldPastaAddress(payload)
 const catalogue = await fillCatalogue(payload, `${DIR}/source/weblium.csv`)
 console.log('catalogue done')
 const brand = await fillMedia(payload, catalogue)
@@ -39,6 +41,7 @@ console.log('clips done')
 const { seller } = await fillPages(payload, catalogue, brand, clips, `${DIR}/source`)
 console.log('pages done')
 await fillSettings(payload, catalogue, brand, seller)
+await mergePasta(payload)
 await fillDiscounts(payload)
 await fillAssistant(payload)
 console.log('settings done')

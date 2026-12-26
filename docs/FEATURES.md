@@ -597,6 +597,11 @@
   Goods under bundles.countFrom (₴, empty = none; Lemika 150) are in no set and no tier (CountingRule.minPrice, bundleDefs).
   Ceiling for all discounts of an order: checkoutSettings.maxDiscountPercent (engine `room` per line; sets, promos, codes, wheel, bonuses; not gifts or
   delivery). A wheel miss may be spun again after 7 days (next/spin RETRY_DAYS). Check: tests/int/positions, `pnpm test:discounts`.
+- The cart waits for itself (2026-12-26): patches/@payloadcms__plugin-ecommerce@<version>.patch — «У кошик» pressed before the saved cart has loaded
+  (a slow phone) or while the first one is being created adds to that cart; before, it started a new cart and the goods were lost. After a plugin
+  update carry the patch over, then `pnpm install --no-frozen-lockfile` (patch-commit alone left the lockfile without it). Check: tests/smoke/cart.spec.
+- Lemika's pasta (2026-12-26): six «Паста Rotini» → one product with «Колір коробки», old addresses 301 to the colour, «Кольорові макарони» in the
+  kitchen: clients/lemika/fill/pasta (runPasta.ts on a filled shop). Check: /products/pasta-rotini-dlya-dytyachoyi-kuhni.
 - AI on a copy that sends nothing (2026-12-26): AI_ALLOWED=1 beside OUTBOUND_OFF=1 opens Claude alone (lib/ai.server aiOff; never for guests).
   Lemika's AI settings and first «База знань»: clients/lemika/fill/assistant. Check: tests/int/outbound.
 - Client Lemika (2026-12-25): clients/lemika (config, assets, fill/ = catalogue, pictures, pages, settings, article), preset

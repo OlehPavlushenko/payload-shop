@@ -37,6 +37,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import Link from 'next/link'
 import { HomeCrumb } from '@/components/HomeCrumb'
+import { nbsp } from '@/components/Accent'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import { ProductReviews } from '@/components/reviews/ProductReviews'
@@ -310,7 +311,7 @@ export default async function ProductPage({ params }: Args) {
               </Link>
             )}
             <h1 className="mb-3 text-[22px] leading-tight sm:text-[26px] lg:text-[32px]">
-              {product.title}
+              {nbsp(product.title)}
             </h1>
             {(product.ratingCount ?? 0) > 0 && (
               <a

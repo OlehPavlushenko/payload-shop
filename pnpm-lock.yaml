@@ -5,6 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@payloadcms/plugin-ecommerce@3.95.0':
+    hash: 4edbfba2670d79f405d5d8810508d11fade27d017950dac96010f0089bc974b9
+    path: patches/@payloadcms__plugin-ecommerce@3.95.0.patch
   '@payloadcms/plugin-seo@3.95.0':
     hash: f552387a3161e568278e060b299d438049ee4fc2f11fdbf9d2329399f704350f
     path: patches/@payloadcms__plugin-seo@3.95.0.patch
@@ -39,7 +42,7 @@ importers:
         version: 3.95.0(@types/react@19.2.14)(graphql@16.15.0)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
       '@payloadcms/plugin-ecommerce':
         specifier: 3.95.0
-        version: 3.95.0(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
+        version: 3.95.0(patch_hash=4edbfba2670d79f405d5d8810508d11fade27d017950dac96010f0089bc974b9)(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
       '@payloadcms/plugin-form-builder':
         specifier: 3.95.0
         version: 3.95.0(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
@@ -6791,7 +6794,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@payloadcms/plugin-ecommerce@3.95.0(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)':
+  '@payloadcms/plugin-ecommerce@3.95.0(patch_hash=4edbfba2670d79f405d5d8810508d11fade27d017950dac96010f0089bc974b9)(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)':
     dependencies:
       '@payloadcms/translations': 3.95.0
       '@payloadcms/ui': 3.95.0(patch_hash=9bdefc122842de9624839dab1ba9174a5d1da79e8e0040b8ab4e4c59c5f6f3d2)(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.95.0(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
