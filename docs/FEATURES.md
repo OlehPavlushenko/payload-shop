@@ -203,6 +203,10 @@
 - Side panels (cart, filters, phone menu; components/ui/sheet + globals.css «Side panels»): slide in once the page is calm (slideWhenCalm),
   only transform moves. Check: open the cart on a slowed CPU (DevTools ×5) — an even slide, no jump. Cards in short form (SearchPanel/query
   trimCard: «Підібрали для вас», search, articles, promo) keep the colour swatches: tests/int/cardSwatches.
+- Gift certificate in the header menu (2026-12-26): a menu item with the address /gift-card gets a gift icon and the
+  sale colour (Header/DesktopNav, MobileMenuPanel, MenuParts Round accent); with 8 items the row is tighter below
+  1280 px, under 900 px the item is the icon alone. Lemika: clients/lemika/fill/runGiftMenu.ts adds it to a filled shop.
+  Check: /shop at 768 / 1024 / 1440 px and the phone menu.
 - Comparison /compare (up to 4 products, «Лише відмінності», a compact row pinned under the header on desktops):
   components/compare (store in localStorage, CompareButton / CompareCardToggle / CompareBar), app/(app)/compare
   (page, CompareTable, CompareParts). Check: smoke compare.spec (desktop + phone: pick 2 → «Порівняти (2)» → table,

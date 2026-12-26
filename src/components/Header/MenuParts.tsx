@@ -38,17 +38,27 @@ function iconFor(label: string) {
   if (l.includes('блог') || l.includes('статт')) return BookOpen
   if (l.includes('акці') || l.includes('знижк') || l.includes('розпрод')) return Percent
   if (/^про (мене|нас)/.test(l)) return Heart
-  if (l.includes('набор') || l.includes('набір') || l.includes('подар')) return Gift
+  if (/набор|набір|подар|сертиф/.test(l)) return Gift
   return Sparkles
 }
 
-export function Round({ thumb, label }: { thumb?: MenuThumb; label: string }) {
+/** `accent`: the gift certificate's row, in the sale colour (as in the desktop menu). */
+export function Round({
+  thumb,
+  label,
+  accent,
+}: {
+  thumb?: MenuThumb
+  label: string
+  accent?: boolean
+}) {
   return (
     <span
       aria-hidden
       className={cn(
         'relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full text-base font-semibold text-primary',
         thumb?.contain ? 'border bg-white' : 'bg-secondary',
+        accent && 'bg-sale/10 text-sale',
       )}
     >
       {thumb ? (

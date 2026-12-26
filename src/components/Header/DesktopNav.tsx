@@ -7,10 +7,10 @@
 // - list: a small text list (also when photos are off);
 // - auto: brands (all pictures are logos) → logos, up to 5 sub-items → compact, more → wide. A click on a link closes it (the focus is
 // dropped and the panel stays hidden until the pointer leaves), so it doesn't hang open on the next page. Active
-// item underlined in green. Panels near the right end move left to stay on screen (keepInView). `end`: something at the row's right end (the compact header's cart). Uses cmsLinkHref for URLs and next/navigation for the current path.
+// item underlined in green; the gift certificate (/gift-card) has a gift icon and the sale colour. Eight items sit closer on a tablet, and under 900 px the certificate is its icon alone. Panels near the right end move left to stay on screen (keepInView). `end`: something at the row's right end (the compact header's cart). Uses cmsLinkHref for URLs and next/navigation for the current path.
 'use client'
 
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, ChevronDown, Gift } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import React, { useState } from 'react'
@@ -63,9 +63,18 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
 
   if (!items.length) return null
 
+  // The full menu (8 items) doesn't fit a tablet with the usual gaps
+  const crowded = items.length > 7
   return (
     <nav aria-label="Головне меню" className="relative hidden border-b overflow-x-clip md:block">
-      <ul className="header-nav container flex h-12 items-center gap-4 min-[900px]:gap-5 lg:gap-8">
+      <ul
+        className={cn(
+          'header-nav container flex h-12 items-center',
+          crowded
+            ? 'gap-2 min-[900px]:gap-3 lg:gap-4 xl:gap-8'
+            : 'gap-4 min-[900px]:gap-5 lg:gap-8',
+        )}
+      >
         {items.map((item, i) => {
           const href = cmsLinkHref(item.link)
           const children = item.children ?? []
@@ -97,6 +106,8 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
             'invisible absolute top-full z-30 opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
             closed === i && 'group-hover:invisible group-hover:opacity-0',
           )
+          // The gift certificate stands out by its colour and icon: the row already has buttons (Etsy, the cart)
+          const gift = href === '/gift-card'
           const allLink = (
             <Link
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
@@ -175,11 +186,16 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
                 onClick={close(i)}
                 className={cn(
                   'flex h-full items-center gap-1 border-b-2 border-transparent pt-0.5 text-[15px] font-medium whitespace-nowrap text-heading transition-colors hover:text-primary',
-                  active && 'border-primary text-primary',
+                  crowded && 'max-lg:text-sm',
+                  gift && 'gap-1.5 font-semibold text-sale hover:text-sale',
+                  active && (gift ? 'border-sale' : 'border-primary text-primary'),
                 )}
                 {...(item.link.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
               >
-                {item.link.label}
+                {gift && <Gift aria-hidden className="size-4 shrink-0" />}
+                <span className={cn(gift && crowded && 'max-[899px]:sr-only')}>
+                  {item.link.label}
+                </span>
                 {children.length > 0 && (
                   <ChevronDown className="size-3.5 opacity-60 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
                 )}

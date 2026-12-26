@@ -2,7 +2,7 @@
 // whether it is open and closes it on a page change or at ≥768 px).
 // - Main panel: the logo and a round close button (search is the header's magnifier, not repeated here); the
 //   Header global's sections as rows with a round photo
-//   (./MenuThumb pictures, an icon by the section's name when there is none) and a chevron; the cabinet as a
+//   (./MenuThumb pictures, an icon by the section's name when there is none) and a chevron (the gift certificate, /gift-card, in the sale colour); the cabinet as a
 //   card (a guest: what an account gives + «Увійти» / «Реєстрація»; a buyer: greeting and tiles Замовлення ·
 //   Обране (count) · Адреси · Профіль, «Вийти»); help at the bottom: the phone, working hours, Telegram / Viber.
 // - A section with sub-items slides in its own panel (drill-down, like Dawn): «Назад», the section's name,
@@ -153,11 +153,12 @@ export function MobileMenuPanel({
                   const href = cmsLinkHref(item.link) || '#'
                   const thumb = thumbs[pathOf(href)]
                   const label = item.link.label
+                  const gift = href === '/gift-card'
                   if (!item.children?.length) {
                     return (
                       <li key={id}>
-                        <Link className={rowClass} href={href}>
-                          <Round label={label} thumb={thumb} />
+                        <Link className={cn(rowClass, gift && 'text-sale')} href={href}>
+                          <Round accent={gift} label={label} thumb={gift ? undefined : thumb} />
                           <span className="flex-1">{label}</span>
                         </Link>
                       </li>

@@ -36,6 +36,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
       menu('Антистрес і декор', '/catalog/antystres-dekor'),
       menu('Збери набір', '/bundle'),
       menu('Акції', '/aktsiyi'),
+      menu('Сертифікат', '/gift-card'),
       menu('Про мене', '/about-us', [
         ['Про мене', '/about-us'],
         ['Доставка та оплата', '/delivery-and-payment'],
