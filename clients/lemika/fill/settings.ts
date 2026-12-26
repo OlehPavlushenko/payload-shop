@@ -123,7 +123,7 @@ export async function fillSettings(payload: Payload, c: Filled, m: Brand, seller
     delivery: { cutoff: '15:00', transitDays: 2, workDays: ['1', '2', '3', '4', '5'] },
     notice: 'Магазин ще налаштовується: замовлення тестові, оплата не списується.',
     termsLink: '/terms-and-conditions',
-    payments: ['card', 'cod'],
+    payments: ['card', 'bank', 'cod'],
     codGuard: { prepay: 100, prepayFor: 'all', maxAmount: null, refusals: 2 },
     installments: { enabled: true, maxMonths: 6, minSum: 500 },
     fiscal: { cardAuto: false, codByCarrier: true },

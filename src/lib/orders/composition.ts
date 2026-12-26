@@ -9,6 +9,7 @@
 // New orders carry the set on each line (lines[i].set, written by lib/checkout/orderLines.server splitDiscounts / orderLines tagSets);
 // older ones are grouped by their «bundle» discount into one card titled by totals.bundleNote, the packaging and the
 // card read from contact.giftNote. Plain TypeScript.
+import type { BundleClaim } from '@/lib/bundles'
 import { KYIV_TZ } from '@/lib/dates'
 import type { Order } from '@/payload-types'
 import { SUB_STATUS, intervalLabel, type SubStatus } from '@/lib/subscriptions'
@@ -22,6 +23,8 @@ export type LineSet = {
   wrap?: boolean
   card?: string
   claim?: { slug: string; products: number[]; variants?: (number | null)[] }
+  /** Further sets of the same lines (the same set put together twice): a line has one tag */
+  also?: BundleClaim[]
 }
 
 type StoredLine = {

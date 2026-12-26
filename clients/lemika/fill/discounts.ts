@@ -1,5 +1,5 @@
 // Lemika's discounts as the owner asked on 2026-12-26: a ready set counts as the toys inside it («Кухня» builder: 3 → −3%,
-// 5 → −7%, 7 → −11% over the whole cart; the user, same day: may grow later), all discounts together at most 15%, gift packaging from 1 500 ₴, free delivery
+// 5 → −7%, 7 → −11%, each set by itself, single toys fill one of them; the user, same day: may grow later), all discounts together at most 15%, gift packaging from 1 500 ₴, free delivery
 // from 4 000 ₴; the wheel mostly says «Спробуй ще» (the wheel and bonuses stay: the user, same day). Touches only these fields, so it is safe
 // on the online shop too. Run by ./index after the settings, or alone: ./runDiscounts.ts. Uses sharp, the Payload Local API.
 import type { Payload } from 'payload'
@@ -178,8 +178,13 @@ export async function fillDiscounts(payload: Payload) {
       ...bundles,
       builders: (bundles.builders ?? []).map((b) => ({
         ...b,
-        countCart: b.slug === 'kitchen',
-        tiers: (b.tiers ?? []).map((t) => ({ ...t, percent: TIERS[t.count] ?? t.percent })),
+        // Kitchen toys and sorters count apart; the garden and the café are kitchen toys
+        countCart: b.slug === 'kitchen' || b.slug === 'sorters',
+        ...(b.slug === 'sorters' ? { short: 'Сортери', slots: 7 } : {}),
+        tiers:
+          b.slug === 'sorters'
+            ? Object.entries(TIERS).map(([count, percent]) => ({ count: +count, percent }))
+            : (b.tiers ?? []).map((t) => ({ ...t, percent: TIERS[t.count] ?? t.percent })),
       })),
     } as never,
   })
@@ -251,4 +256,4 @@ export async function fillDiscounts(payload: Payload) {
 }
 /** The rule in words: «Акції» and the assistant (./assistant). */
 export const RULES =
-  'Додайте в кошик іграшки для дитячої кухні: 3 — знижка 3%, 5 — 7%, 7 — 11%. Готовий набір рахується за кількістю іграшок у ньому, тож набір із 6 іграшок і ще одна будь-яка іграшка для кухні — це вже 7. Усі знижки разом — до 15%. Від 1 500 ₴ додаємо подарункове пакування, від 4 000 ₴ доставляємо безкоштовно.'
+  '3 іграшки — знижка 3%, 5 — 7%, 7 — 11%. Іграшки для кухні рахуються окремо, сортери й антистреси — окремо. Кожен набір має свою знижку за кількістю іграшок у ньому, а іграшки, додані поштучно, доповнюють один із наборів: набір із 5 і ще 2 — це вже 7, знижка 11%. Усі знижки разом — до 15%. Від 1 500 ₴ додаємо подарункове пакування, від 4 000 ₴ доставляємо безкоштовно.'

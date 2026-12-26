@@ -205,7 +205,7 @@ async function placeOrderNow(
   // «Зробити подарунком» sets: the set, its packaging and the card, for the manager
   const builders = priced.claims.some((c) => c.gift) ? await bundleDefs(payload) : []
   const giftNote = giftNoteOf(lines, priced.claims, r.sets, builders)
-  tagSets(lines, priced.claims)
+  tagSets(lines, priced.claims, r.sets)
   const free = form.method !== 'courier' && r.freeShipping
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──

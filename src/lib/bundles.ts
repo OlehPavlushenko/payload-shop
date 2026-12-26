@@ -23,6 +23,8 @@ export type BundleDef = {
   variants?: boolean
   /** Its tiers count the whole cart (lib/discounts/positions). */
   countCart?: boolean
+  /** Its sets count with loose goods (lib/discounts/positions markCounted; only for the browser). */
+  counted?: boolean
   /** A product the cart must hold for the set to count («Купують разом»: the product whose page offers it). */
   must?: number
   /** «Подарунок за повний набір»: given at 1 ₴ with each set at the last tier (the engine adds the line). */
@@ -72,6 +74,7 @@ export type PartialSet = {
   need: number
   percent: number
   gift?: boolean
+  counted?: boolean
 }
 
 export const cleanTiers = (
@@ -167,6 +170,7 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
           need: next.count - picked.length,
           percent: next.percent,
           ...(c.gift ? { gift: true } : {}),
+          ...(def.counted ? { counted: true } : {}),
         })
       continue
     }

@@ -20,6 +20,20 @@ export type Scope = {
 export type Tier = { quantity: number; percent: number }
 export type BundleTier = { count: number; percent: number }
 
+/** Units that count together and get one percent (./positions): a set's own and the loose ones that fill it. */
+export type UnitGroup = {
+  percent: number
+  /** Things in it, a ready set as its contents. */
+  count: number
+  own: { index: number; quantity: number }[]
+  extra: { index: number; quantity: number }[]
+  /** What the cart says on the lines: the set's own and the ones that joined it. */
+  ownTitle: string
+  extraTitle: string
+  /** A set from a builder: drawn as a card. */
+  set?: { claim: number; slug: string; title: string }
+}
+
 export type Benefit =
   | { type: 'percent'; percent: number }
   | { type: 'fixedPerItem'; amount: number }
@@ -37,6 +51,8 @@ export type Benefit =
       available: boolean
     }
   | { type: 'freeShipping' }
+  /** «Рахувати весь кошик»: every set at its own percent (./positions). */
+  | { type: 'groups'; groups: UnitGroup[] }
   | { type: 'volume'; tiers: Record<number, Tier[]> }
   /** «Підписка» (lib/subscriptions): the subscribed lines' percent by `product:variant`. */
   | { type: 'subscription'; percents: Record<string, number> }
@@ -113,6 +129,11 @@ export type BundleSet = {
   title: string
   percent: number
   lines: { index: number; amount: number }[]
+  /** Loose goods that fill it and how many things it is with them (./positions). */
+  beside?: number
+  count?: number
+  /** Its percent comes from ./positions, not from the builder's own discount. */
+  counted?: boolean
 }
 export type Builtin = 'volume' | 'bundle' | 'subscription'
 export type Applied = {

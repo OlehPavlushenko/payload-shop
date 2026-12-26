@@ -26,6 +26,7 @@ export function CartGoals({
   freeByCode,
   threshold,
   hints: allHints,
+  setHints = [],
   goals,
   className,
   courier,
@@ -34,6 +35,8 @@ export function CartGoals({
   freeByCode: boolean
   threshold?: number
   hints: string[]
+  /** What is missing to the next discount for each kind of goods (CartPrice.setHints) */
+  setHints?: string[]
   /** Whole-cart goals (engine): drawn on the bar, so their «Ще N ₴ — і …» hints are not repeated as lines */
   goals?: Goal[]
   className?: string
@@ -44,7 +47,7 @@ export function CartGoals({
   const shop = useFreeShipping()
   const hints = goals?.length ? allHints.filter((h) => !/^Ще .+ — і /.test(h)) : allHints
   const hasBar = !!goals?.length || freeByCode || !!(threshold && threshold > 0) || !!shop
-  if (!hasBar && !hints.length) return null
+  if (!hasBar && !hints.length && !setHints.length) return null
   return (
     <div className={cn('flex flex-col gap-2.5', className)}>
       {hasBar &&
@@ -66,7 +69,7 @@ export function CartGoals({
             threshold={threshold}
           />
         ))}
-      <CartHints hints={hints} />
+      <CartHints hints={hints} sets={setHints} />
     </div>
   )
 }

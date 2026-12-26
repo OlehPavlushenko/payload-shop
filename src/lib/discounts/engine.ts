@@ -94,10 +94,15 @@ function evaluate(
       room[i] -= off
       return off
     })
-  const add = (d: EngineDiscount, cls: DClass, amounts: number[]) =>
+  const add = (
+    d: EngineDiscount,
+    cls: DClass,
+    amounts: number[],
+    titles?: (string | undefined)[],
+  ) =>
     amounts.forEach((a, i) => {
       if (a <= 0) return
-      perLine[i].push(entry(d, cls, a))
+      perLine[i].push({ ...entry(d, cls, a), ...(titles?.[i] ? { title: titles[i] } : {}) })
       totals.set(d.id, (totals.get(d.id) ?? 0) + a)
     })
 
@@ -118,20 +123,31 @@ function evaluate(
     if (p.total <= 0) continue
     p.claims.forEach((c, i) => (free[i] -= c))
     const amounts = within(p.amounts)
-    add(d, 'product', amounts)
+    add(d, 'product', amounts, p.titles)
     if (p.sets) {
       // A set's card shows what its units really got
       const left = amounts.slice()
-      sets = p.sets.map((s) => ({
-        ...s,
-        lines: s.lines.map((x) => {
-          const amount = Math.min(x.amount, left[x.index])
-          left[x.index] -= amount
-          return { ...x, amount }
-        }),
-      }))
+      sets.push(
+        ...p.sets.map((s) => ({
+          ...s,
+          lines: s.lines.map((x) => {
+            const amount = Math.min(x.amount, left[x.index])
+            left[x.index] -= amount
+            return { ...x, amount }
+          }),
+        })),
+      )
     }
   }
+
+  // A counted set lists the units it had when it was put together: one that another set took is on that card only
+  const units = lines.map((l) => l.quantity)
+  const keep = (paid: boolean) => (s: BundleSet) =>
+    s.lines.filter((x) => x.amount > 0 === paid).filter((x) => units[x.index]-- > 0)
+  const kept = new Map(sets.map((s) => [s, keep(true)(s)]))
+  for (const s of [...sets].sort((a, b) => Number(!!a.counted) - Number(!!b.counted)))
+    kept.get(s)!.push(...keep(false)(s))
+  sets = sets.map((s) => ({ ...s, lines: s.lines.filter((x) => kept.get(s)!.includes(x)) }))
 
   // Gifts: a line of its own at 1 ₴ when the condition holds and the gift is in stock
   const gifts: ResultLine[] = []

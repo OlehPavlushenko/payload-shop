@@ -19,6 +19,7 @@
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import type { BundleGroup, PartialSet } from '@/lib/bundles'
 
+import { pluralUk } from '@/lib/plural'
 import { cn } from '@/utilities/cn'
 import { Gift } from 'lucide-react'
 import React from 'react'
@@ -51,7 +52,7 @@ function plainShares(lines: Line[], priced: CartPrice) {
   for (const s of priced.sets ?? [])
     if (s.percent > 0)
       for (const x of s.lines)
-        if (lines[x.index]) {
+        if (lines[x.index] && x.amount > 0) {
           paid[x.index].units++
           paid[x.index].sum += lines[x.index].price - x.amount
         }
@@ -80,10 +81,11 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
             index: x.index,
             line: lines[x.index],
             price,
-            after: s.percent ? price - x.amount : share(x.index),
+            // Nothing from the set: an old price, or another discount took the unit
+            after: x.amount > 0 ? price - x.amount : share(x.index),
           }
         })
-      const discount = s.lines.reduce((sum, x) => sum + x.amount, 0)
+      const discount = rows.reduce((sum, r) => sum + r.price - r.after, 0)
       const group: BundleGroup = {
         slug: s.slug,
         title: s.title,
@@ -98,12 +100,12 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
         })),
         gift: groups.find((g) => g.claim === s.claim)?.gift,
       }
-      // A set without its own percent names the discount its goods got («Кухня: 7 позицій, −11%»)
-      const why = s.percent
-        ? undefined
-        : rows
-            .flatMap((r) => priced.lines[r.index]?.discounts ?? [])
-            .find((d) => d.id === 'positions')?.title
+      // Loose goods that lifted the set: why it is −11% with 5 things in it
+      const beside = s.beside ?? 0
+      const why =
+        beside > 0
+          ? `і ще ${beside} ${pluralUk(beside, ['товар', 'товари', 'товарів'])} поруч: разом ${s.count}`
+          : undefined
       return { group, rows, why } as SetCardData
     })
     return { sets: takeWraps(sets, lines, taken), taken }
@@ -161,7 +163,8 @@ export function CartItems({
       .reduce((sum, r) => sum + (r.index === i ? r.after : 0), 0),
   )
   // A set the engine counted is a card, not also a «ще N» hint
-  const hints = partial.filter((p) => !priced?.sets?.some((s) => s.claim === p.claim))
+  // (goods that count without a set too have their own hint: CartPrice.setHints)
+  const hints = partial.filter((p) => !p.counted && !priced?.sets?.some((s) => s.claim === p.claim))
   // Lines removed a moment ago: «Повернути» where they were (before the line that followed, else at the end)
   const { removed, pending } = useRemovedLines()
   const ids = new Set(lines.map((l) => String(l.item.id)))

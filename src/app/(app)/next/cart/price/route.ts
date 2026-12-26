@@ -122,6 +122,7 @@ export async function POST(req: Request): Promise<Response> {
         : null,
     notes: r.notes,
     hints: r.hints,
+    setHints: priced.setHints,
     goals: r.goals,
     sets: r.sets,
   }

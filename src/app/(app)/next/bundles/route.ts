@@ -5,10 +5,10 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { bundleDefs } from '@/lib/bundles.server'
-import { cartDefs } from '@/lib/discounts/positions'
+import { markCounted } from '@/lib/discounts/positions'
 
 export async function GET(): Promise<Response> {
   const payload = await getPayload({ config: configPromise })
   const defs = await bundleDefs(payload).catch(() => [])
-  return Response.json(cartDefs(defs), { headers: { 'Cache-Control': 'public, max-age=60' } })
+  return Response.json(markCounted(defs), { headers: { 'Cache-Control': 'public, max-age=60' } })
 }

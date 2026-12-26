@@ -22,6 +22,13 @@ const header = (heading: string, text?: string): Block => ({
   breadcrumbs: true,
 })
 
+/** «Переказ на рахунок» on «Доставка та оплата» (./runBank adds it to a filled shop too). */
+export const BANK = {
+  icon: 'check' as const,
+  title: 'Переказом на рахунок',
+  text: 'Реквізити покажемо одразу після оформлення.',
+}
+
 export const FAQ = {
   age: {
     question: 'З якого віку можна гратися?',
@@ -46,7 +53,7 @@ export const FAQ = {
   payment: {
     question: 'Як можна оплатити?',
     answer:
-      'Карткою на сайті або при отриманні: тоді наперед лише 100 ₴, решту — на пошті. Також приймаємо державні дитячі виплати — напишіть нам перед замовленням.',
+      'Карткою на сайті, переказом на рахунок або при отриманні: тоді наперед лише 100 ₴, решту — на пошті. Також приймаємо державні дитячі виплати — напишіть нам перед замовленням.',
   },
   returns: {
     question: 'Чи можна повернути іграшку?',
@@ -452,6 +459,7 @@ export async function fillPages(
         visual: 'payment',
         features: [
           { icon: 'check', title: 'Карткою на сайті', text: 'Безпечно через WayForPay.' },
+          BANK,
           {
             icon: 'tag',
             title: 'При отриманні',

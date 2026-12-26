@@ -139,6 +139,7 @@ export function SummaryColumn({
             freeByCode={!!p?.freeShipping}
             goals={p?.goals}
             hints={p?.hints ?? []}
+            setHints={p?.setHints}
             subtotal={total}
             threshold={p ? p.freeShippingFrom : undefined}
           />

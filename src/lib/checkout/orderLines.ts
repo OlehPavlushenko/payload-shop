@@ -44,10 +44,15 @@ export function heldBy(order: Pick<Order, 'lines'>): Map<string, number> {
 
 /** Each set's claim on its first line (editOrder prices the set again from it); a gift set's packaging line and
  * card text join its set (lib/orders/composition draws them in the set's card). */
-export function tagSets(lines: OrderLine[], claims: BundleClaim[]) {
+export function tagSets(lines: OrderLine[], claims: BundleClaim[], sets: { claim: number }[] = []) {
   claims.forEach((c, k) => {
     const first = lines.find((l) => l.set?.key === k && !l.set.wrap)
-    if (!first?.set) return
+    if (!first?.set) {
+      // The same set twice: its lines carry the first one's tag, so the claim is kept beside that one's
+      const home = lines.find((l) => l.set && !l.set.wrap && c.products.includes(l.product))?.set
+      if (home && sets.some((s) => s.claim === k)) home.also = [...(home.also ?? []), c]
+      return
+    }
     first.set.claim = {
       slug: c.slug,
       products: c.products,

@@ -107,22 +107,26 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
   return out
 }
 
-/** The builder whose tiers count the whole cart («Рахувати весь кошик»), or null. Reads only the global. */
-export async function countingRule(payload: Payload): Promise<CountingRule | null> {
-  if (!featureOn('bundles')) return null
+/** The builders whose tiers count the whole cart («Рахувати весь кошик»). Reads only the global. */
+export async function countingRules(payload: Payload): Promise<CountingRule[]> {
+  if (!featureOn('bundles')) return []
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
     builders?: Builder[] | null
   }
-  const b = (g.builders ?? []).find((x) => x.countCart && x.enabled !== false && x.slug && x.title)
-  const tiers = cleanTiers(b?.tiers)
-  if (!b || !givesDiscount(tiers)) return null
-  return {
-    slug: b.slug!,
-    name: b.short || b.title!,
-    tiers,
-    category: idOf(b.category),
-    products: (b.products ?? []).map(idOf).filter((x): x is number => !!x),
-  }
+  return (g.builders ?? []).flatMap((b) => {
+    const tiers = cleanTiers(b.tiers)
+    if (!b.countCart || b.enabled === false || !b.slug || !b.title || !givesDiscount(tiers))
+      return []
+    return [
+      {
+        slug: b.slug,
+        name: b.short || b.title,
+        tiers,
+        category: idOf(b.category),
+        products: (b.products ?? []).map(idOf).filter((x): x is number => !!x),
+      },
+    ]
+  })
 }
 
 export type GiftWrap = {

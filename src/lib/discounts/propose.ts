@@ -1,11 +1,18 @@
 // What one product discount gives on the units still free (lib/discounts/engine propose): percent, fixed per item,
 // fixed price, «2+1» / «N-й товар» (the cheapest units, the sum spread over the set's units so no line is 0 ₴),
-// «Більше — вигідніше» tiers, «Збери свій набір» sets and «Підписка». Plain TypeScript.
+// «Більше — вигідніше» tiers, «Збери свій набір» sets, sets counted with loose goods (groups) and «Підписка». Plain TypeScript.
 import { claimItems, lineFits } from '../bundles'
 import type { BundleSet, EngineDiscount, EngineLine } from './engineTypes'
 import { allocate, inScope, wholePercent } from './engineMath'
 
-export type Proposal = { claims: number[]; amounts: number[]; total: number; sets?: BundleSet[] }
+/** titles: what a line says instead of the discount's name. */
+export type Proposal = {
+  claims: number[]
+  amounts: number[]
+  total: number
+  sets?: BundleSet[]
+  titles?: (string | undefined)[]
+}
 
 /** Units of the eligible lines left free, one entry per unit (line index, price), cheapest first. */
 function unitsOf(lines: EngineLine[], free: number[], ok: (i: number) => boolean) {
@@ -133,6 +140,56 @@ export function propose(d: EngineDiscount, lines: EngineLine[], free: number[]):
         amounts[i] = Math.round((l.price * free[i] * Math.min(50, pct)) / 10000) * 100
       })
       break
+    }
+    case 'groups': {
+      // Each group at its percent, whole hryvnias: a set as one sum (the builder's page shows the same), the rest by line
+      const left = free.map((f, i) => (inScope(d.scope, lines[i]) && !lines[i].locked ? f : 0))
+      const sets: BundleSet[] = []
+      const own: (string | undefined)[] = new Array(n).fill(undefined)
+      const joined: (string | undefined)[] = new Array(n).fill(undefined)
+      // Units of one line in groups of different percents: both are named
+      const say = (list: (string | undefined)[], i: number, text: string) => {
+        const old = list[i]
+        list[i] = !old ? text : old.includes(text) ? old : `${old}; ${text}`
+      }
+      for (const g of b.groups) {
+        const got = g.own.map((u) => {
+          const units = Math.min(u.quantity, left[u.index])
+          left[u.index] -= units
+          claims[u.index] += units
+          if (units) say(own, u.index, g.ownTitle)
+          return units * lines[u.index].price
+        })
+        const part = allocate(
+          wholePercent(
+            got.reduce((s, x) => s + x, 0),
+            g.percent,
+          ),
+          got,
+        )
+        g.own.forEach((u, k) => (amounts[u.index] += part[k]))
+        if (g.set && part.some((x) => x > 0))
+          sets.push({
+            ...g.set,
+            percent: g.percent,
+            lines: g.own.map((u, k) => ({ index: u.index, amount: part[k] })),
+            counted: true,
+            ...(g.extra.length
+              ? { beside: g.extra.reduce((x, u) => x + u.quantity, 0), count: g.count }
+              : {}),
+          })
+        for (const u of g.extra) {
+          const units = Math.min(u.quantity, left[u.index])
+          if (!units) continue
+          left[u.index] -= units
+          claims[u.index] += units
+          amounts[u.index] += wholePercent(units * lines[u.index].price, g.percent)
+          say(joined, u.index, g.extraTitle)
+        }
+      }
+      // A line partly in a set shows the rest: the title is the rest's
+      const titles = own.map((t, i) => joined[i] ?? t)
+      return { claims, amounts, total: amounts.reduce((s, a) => s + a, 0), sets, titles }
     }
     case 'bundle': {
       // Each unit of a claimed set (lib/bundles claimItems: product + variant, repeats as the builder allows) takes one

@@ -14,7 +14,7 @@ import { discountPercent } from '@/lib/sale'
 import { useVariantDisplay } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { tieNumbers } from '@/utilities/tieNumbers'
-import { Check, Gift, Sparkles } from 'lucide-react'
+import { Check, Gift, Layers, Sparkles } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
@@ -27,10 +27,17 @@ import { lineImage, lineOptions } from './lines'
 
 /** «Ще 120 ₴ — і шейкер у подарунок»: the one hint nearest to come true (the engine sorts them; docs/DISCOUNTS.md
  * §5.2), a plain line in the goals box (./OrderTotals CartGoals) under the free-shipping progress. */
-export function CartHints({ hints }: { hints: string[] }) {
-  if (!hints.length) return null
+export function CartHints({ hints, sets = [] }: { hints: string[]; sets?: string[] }) {
+  if (!hints.length && !sets.length) return null
   return (
     <ul aria-live="polite" className="flex flex-col gap-1.5">
+      {/* One per kind of goods («Кухня: …», «Сортери: …»): each has its own count, so all are shown */}
+      {sets.map((h) => (
+        <li className="flex items-start gap-2 text-sm text-foreground" key={h}>
+          <Layers aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+          <span className="text-pretty">{setHintText(h)}</span>
+        </li>
+      ))}
       {hints.slice(0, 1).map((h) => (
         <li className="flex items-start gap-2 text-sm text-foreground" key={h}>
           <Sparkles
@@ -44,6 +51,17 @@ export function CartHints({ hints }: { hints: string[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** «Кухня: ще 2 товари — і знижка −11%…»: the kind of goods stands out. */
+function setHintText(h: string): React.ReactNode {
+  const at = h.indexOf(':')
+  return (
+    <>
+      <strong className="font-semibold text-heading">{h.slice(0, at + 1)}</strong>
+      {tieNumbers(h.slice(at + 1))}
+    </>
   )
 }
 
@@ -187,6 +205,7 @@ export function CartLine({
   // The units outside the sets; the set's share of the line («bundle») is shown on its card
   const quantity = item.quantity - inSets
   const all = priced?.discounts ?? []
+  // («positions» names the units outside, lib/discounts/propose groups)
   const discounts = inSets ? all.filter((d) => d.id !== 'bundle') : all
   // After the line's own discounts; crossed out: the old price, or the price when only a discount lowers it
   const lineTotal = priced ? priced.total - inSetsTotal : price * quantity
@@ -242,7 +261,7 @@ export function CartLine({
               .filter((d) => d.id !== 'subscription')
               .map((d) => (
                 <p className="mt-0.5 text-xs text-muted-foreground" key={d.id}>
-                  {d.title}
+                  {tieNumbers(d.title)}
                 </p>
               ))}
             <CartSubLine product={product} quantity={quantity} variant={variant} />

@@ -31,7 +31,7 @@ export function SetCard({
 }: {
   group: BundleGroup
   rows: SetRow[]
-  /** The discount of the whole cart that lowered a set without its own percent */
+  /** Loose goods that fill this set: «і ще 2 товари поруч: разом 7» */
   why?: string
   wrap: SetRow | null
 }) {

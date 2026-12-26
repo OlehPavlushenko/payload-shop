@@ -11,7 +11,7 @@
 // use it), ./toEngine.server (a discount document as the engine reads it). Payload Local API.
 import type { Payload } from 'payload'
 
-import { bundleDefs, countingRule } from '@/lib/bundles.server'
+import { bundleDefs, countingRules } from '@/lib/bundles.server'
 import { togetherDefs } from '@/lib/together.server'
 import { cleanClaims, givesDiscount, type BundleClaim } from '@/lib/bundles'
 import { isPatternCode, normalizeCode } from '@/lib/discount'
@@ -59,6 +59,8 @@ export type CartPricing = {
   bonusRoom: number | null
   /** The lines that are a subscription (`product:variant`, products that allow it), whichever discount won on them. */
   subscribed: string[]
+  /** «Кухня: ще 2 товари — і знижка −11%», one per kind of goods (./positions). */
+  setHints: string[]
 }
 
 /** Bonuses are a discount too: the ceiling's percent of the goods not lowered already, minus what the discounts took. */
@@ -248,15 +250,16 @@ export async function priceCartOnServer(
       combines: { product: true, order: true, shipping: true },
       priority: 0,
     })
-  // «Рахувати весь кошик»: the builder's tiers by all its goods in the cart, ready sets as their contents
-  const rule = await countingRule(payload)
-  const positions = rule && positionsDiscount(rule, lines)
-  if (positions?.discount) candidates.push(positions.discount)
   const claims: BundleClaim[] = cleanClaims(input.bundles)
+  // «Рахувати весь кошик»: each set and ready set by itself, loose goods fill one of them (./positions)
+  const rules = await countingRules(payload)
+  const builders = claims.length ? await bundleDefs(payload) : []
+  const positions = positionsDiscount(rules, lines, builders, claims)
+  if (positions.discount) candidates.push(positions.discount)
   let bundleTitle = ''
   if (claims.length) {
     // «Збери набір» builders and «Купують разом» sets from product pages (lib/together.server)
-    const defs = [...cartDefs(await bundleDefs(payload)), ...(await togetherDefs(payload, claims))]
+    const defs = [...cartDefs(builders), ...(await togetherDefs(payload, claims))]
     const used = defs.filter((d) => claims.some((c) => c.slug === d.slug))
     // Named after the builders that give a discount (a 0% set takes nothing off)
     const paying = used.filter((d) => givesDiscount(d.tiers))
@@ -311,7 +314,6 @@ export async function priceCartOnServer(
 
   const threshold = freeShippingKop(settings.freeShippingFrom)
   const result = priceCart({ lines, candidates, codeId, shippingThreshold: threshold, maxPercent })
-  if (positions?.hint) result.hints.unshift(positions.hint)
   // A code the engine judged exists and is on: the cart keeps it even when it doesn't apply yet (it may later)
   if (codeId && result.code)
     code = { code: typed || (docs.get(codeId)?.code ?? ''), keep: true, ...result.code }
@@ -324,7 +326,7 @@ export async function priceCartOnServer(
     .map((c) => c.minSubtotal)
   const freeShippingFrom = Math.min(...[threshold || Infinity, ...autoShip.filter((x) => x > 0)])
   // The order's note names only the sets that got a discount
-  const paidSets = result.sets.filter((s) => s.percent > 0).map((s) => s.title)
+  const paidSets = result.sets.filter((s) => s.percent > 0 && !s.counted).map((s) => s.title)
   if (paidSets.length) bundleTitle = [...new Set(paidSets)].join(', ')
   const codeApplied = !!codeId && result.applied.some((a) => a.id === codeId)
   return {
@@ -339,5 +341,6 @@ export async function priceCartOnServer(
     freeShippingFrom: Number.isFinite(freeShippingFrom) ? freeShippingFrom : 0,
     bonusRoom: maxPercent ? bonusRoom(result, maxPercent) : null,
     subscribed: Object.keys(subPercents),
+    setHints: positions.hints,
   }
 }

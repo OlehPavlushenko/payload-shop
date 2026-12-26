@@ -272,6 +272,15 @@ describe('splitDiscounts', () => {
 })
 
 describe('tagSets', () => {
+  it('keeps both claims when the same set was put together twice', () => {
+    const lines = [1, 2].map((p) => ({
+      ...line(p, 100),
+      set: { key: 0, title: 'Город', percent: 7 },
+    }))
+    const claim = { slug: 'garden', products: [1, 2] }
+    tagSets(lines, [claim, claim, { slug: 'garden', products: [9] }], [{ claim: 0 }, { claim: 1 }])
+    expect(lines[0].set).toMatchObject({ claim, also: [claim] })
+  })
   it('keeps the claim on the set’s first line and joins the packaging and card to a gift set', () => {
     const lines = [line(1, 1), line(2, 1), line(5, 1)]
     lines[0].set = { key: 0, title: 'Набір' }

@@ -110,6 +110,7 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
   const claims: BundleClaim[] = []
   for (const l of old) {
     const s = l.set
+    if (s?.also) claims.push(...s.also)
     if (!s?.claim || s.wrap) continue
     const wrap = old.find((x) => x.set?.key === s.key && x.set.wrap)?.product ?? null
     claims.push({ ...s.claim, ...(wrap || s.card ? { gift: { wrap, card: s.card ?? '' } } : {}) })
@@ -127,7 +128,7 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
   })
   const r = priced.result
   await splitDiscounts(payload, lines, stock, r, held)
-  tagSets(lines, priced.claims)
+  tagSets(lines, priced.claims, r.sets)
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) =>
     r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)

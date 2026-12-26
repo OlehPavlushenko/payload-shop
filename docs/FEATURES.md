@@ -590,9 +590,10 @@
   .github/workflows/build.yml (Lemika → toys.bioharmony.com.ua, port 3002). Check: `systemctl status neighbour@lemika`.
 - Checkout without a cart (2026-12-25): components/checkout/useNoCart → «У кошику поки порожньо» (was a blank page). A shop with
   OUTBOUND_OFF=1 and no Nova Poshta key offers the made-up directory (lib/checkout/carriers.server). Check: smoke checkout.
-- «Рахувати весь кошик» (2026-12-26): one set builder (bundles.builders.countCart) whose tiers count every unit of its goods in the cart, picked
-  in the builder or not, a ready set as products.setPieces things: lib/discounts/positions (rule, hint «ще 1 позиція — і −15%», cartDefs), used by
-  discounts/server, promoBadges.server (a ready set's own price and badge), together.server. Goods with an old price count but get nothing more.
+- «Рахувати весь кошик» (2026-12-26): set builders (bundles.builders.countCart; Lemika: kitchen, sorters) count each set by itself, a ready
+  set as products.setPieces things; loose goods fill ONE set to its next tier (biggest gain), without sets they count together:
+  lib/discounts/positions (benefit «groups» in propose), hints per builder in the cart (CartPrice.setHints → CartGoals), used by
+  discounts/server, promoBadges.server (a ready set's own price and badge). Goods with an old price count but get nothing more.
   Ceiling for all discounts of an order: checkoutSettings.maxDiscountPercent (engine `room` per line; sets, promos, codes, wheel, bonuses; not gifts or
   delivery). A wheel miss may be spun again after 7 days (next/spin RETRY_DAYS). Check: tests/int/positions, `pnpm test:discounts`.
 - AI on a copy that sends nothing (2026-12-26): AI_ALLOWED=1 beside OUTBOUND_OFF=1 opens Claude alone (lib/ai.server aiOff; never for guests).

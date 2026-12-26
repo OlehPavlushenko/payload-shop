@@ -7,7 +7,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
 import { bundlePercent } from '@/lib/bundles'
-import { countingRule } from '@/lib/bundles.server'
+import { countingRules } from '@/lib/bundles.server'
 import { pluralUk } from '@/lib/plural'
 
 import { badgeOf, type Benefit } from './engine'
@@ -21,9 +21,10 @@ const ids = (v: unknown) =>
   Array.isArray(v) ? v.map(idOf).filter((x): x is number => typeof x === 'number') : []
 
 /** Ready sets under «Рахувати весь кошик» (lib/discounts/positions): bought alone each gets the tier of what is inside,
- * so its card and page show that price at once («У наборі 6 позицій: −10%»). */
+ * so its card and page show that price at once («У наборі 6 товарів: −10%»). */
 async function readySetBadges(payload: Payload): Promise<PromoBadge[]> {
-  const rule = await countingRule(payload)
+  // The first rule counts the ready sets of nobody's goods (./positions)
+  const [rule] = await countingRules(payload)
   if (!rule) return []
   const { docs } = await payload.find({
     collection: 'products',
@@ -43,7 +44,7 @@ async function readySetBadges(payload: Payload): Promise<PromoBadge[]> {
         // Not a discount document: its own id range
         id: -n,
         short: `−${percent}%`,
-        text: `У наборі ${n} ${pluralUk(n, ['позиція', 'позиції', 'позицій'])}: −${percent}%`,
+        text: `У наборі ${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}: −${percent}%`,
         all: false,
         products,
         categories: [],
