@@ -338,7 +338,8 @@ export function useBundleBuilder({
         : `Від ${first.count} різних товарів — −${first.percent}%`
       : next
         ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%${plusGift(next.count === top.count)}`
-        : `Максимальна знижка −${top.percent}%${plusGift(true)} ✓`
+        : // A theme of a counting builder: with loose goods in the cart the set may still grow past its own last tier
+          `${def.counted && !def.countCart ? 'Знижка на набір' : 'Максимальна знижка'} −${top.percent}%${plusGift(true)} ✓`
 
   const cta = editing
     ? state === 'done' && unchanged

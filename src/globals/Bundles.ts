@@ -2,7 +2,8 @@
 // a set (a list and / or a category; products with variants are left out), how many slots, and the discount tiers
 // by how many different products are in the set. The discount is real at checkout (lib/bundles,
 // lib/checkout/placeOrder.server). A home teaser: the «Набір-конструктор» block. Admin-only edits; the storefront
-// cache is dropped on save (revalidateGlobal). «Подарунок»: packaging to choose (products of the shop) and a free card.
+// cache is dropped on save (revalidateGlobal). «Не рахувати товари,
+// дешевші за»: small things stay out of sets and tiers. «Подарунок»: packaging to choose (products of the shop) and a free card.
 import type { GlobalConfig } from 'payload'
 
 import { allow } from '@/access/roles'
@@ -226,6 +227,16 @@ export const Bundles: GlobalConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'countFrom',
+      type: 'number',
+      min: 0,
+      label: 'Не рахувати товари, дешевші за, ₴',
+      admin: {
+        description:
+          'Дрібний товар не йде в набір, не наближає до знижки за кількість і сам її не отримує: інакше кілька дрібниць піднімали б знижку на дорогі товари. Порожньо — рахуються всі.',
+      },
     },
     {
       name: 'gift',

@@ -24,6 +24,19 @@ type Builder = {
   topGift?: (number | { id: number })[] | null
 }
 
+/** «Не рахувати товари, дешевші за, ₴», in kopecks (0 = every product counts). */
+const countFrom = (g: { countFrom?: number | null }) => Math.max(0, g.countFrom ?? 0) * 100
+
+/** Query conditions leaving out products too small for a set; a product priced only in its variants stays. */
+export const bigEnough = (minPrice: number) =>
+  minPrice
+    ? [
+        {
+          or: [{ priceInUAH: { greater_than_equal: minPrice } }, { priceInUAH: { exists: false } }],
+        },
+      ]
+    : []
+
 const idOf = (v: number | { id: number } | null | undefined) =>
   v && typeof v === 'object' ? v.id : (v ?? null)
 
@@ -32,7 +45,9 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
   if (!featureOn('bundles')) return []
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
     builders?: Builder[] | null
+    countFrom?: number | null
   }
+  const minPrice = countFrom(g)
   const builders = (g.builders ?? []).filter((b) => b.enabled !== false && b.slug && b.title)
   const out: BundleDef[] = []
   for (const b of builders) {
@@ -50,6 +65,7 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
         and: [
           { _status: { equals: 'published' } },
           ...(b.variants ? [] : [{ enableVariants: { not_equals: true } }]),
+          ...bigEnough(minPrice),
           { or },
         ],
       } as never,
@@ -112,7 +128,9 @@ export async function countingRules(payload: Payload): Promise<CountingRule[]> {
   if (!featureOn('bundles')) return []
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
     builders?: Builder[] | null
+    countFrom?: number | null
   }
+  const minPrice = countFrom(g)
   return (g.builders ?? []).flatMap((b) => {
     const tiers = cleanTiers(b.tiers)
     if (!b.countCart || b.enabled === false || !b.slug || !b.title || !givesDiscount(tiers))
@@ -123,6 +141,7 @@ export async function countingRules(payload: Payload): Promise<CountingRule[]> {
         name: b.short || b.title,
         tiers,
         category: idOf(b.category),
+        minPrice,
         products: (b.products ?? []).map(idOf).filter((x): x is number => !!x),
       },
     ]

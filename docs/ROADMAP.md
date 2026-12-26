@@ -66,16 +66,17 @@ Prom portal categories.
 https://toys.bioharmony.com.ua beside BioHarmony (user 2026-12-25; deploy/README.md «Ще один магазин на тому ж сервері»), locally
 `pnpm client:preview lemika`; docs/FEATURES.md «Client Lemika». Possible plan (user): Lemika replaces BioHarmony on this VPS as the working case. The BioHarmony client likes
 its look and functions and keeps them; small corrections may come.
-- Decided 2026-12-26 (the owner's voice notes + the user): all discounts of an order together ≤ 15%; sets and kitchen toys 3 / 5 / 7 → −3 / −7 / −11% (the user; may grow later) over the
+- Decided 2026-12-26 (the owner's voice notes + the user): all discounts of an order together ≤ 15%; kitchen toys 3 / 5 / 7 → −3 / −5 / −8%, sorters with antistress 3 / 5 → −3 / −5% (the user's hierarchy, same day; before −3 / −7 / −11%), toys under 150 ₴, decor and packaging don't count; over the
   whole cart, a ready set counts as the toys inside it; gift packaging from 1 500 ₴; free delivery from 4 000 ₴; the wheel and the bonuses STAY (the wheel
   mostly says «Спробуй ще», bonuses are for the repeat purchase).
+- [ ] Lemika's catalogue, next step of the hierarchy: 6 Rotini pastas → one product with a colour choice (301 from the old addresses), «Кольорові макарони» → «Кухня». Merging the look-alike 1 820 ₴ sets — only with the owner's word.
 - [ ] Bonuses that expire + a mailing about it (user 2026-12-26: «механізм, що вони згорають, і розсилка на це»). To design: how long they live
   (e.g. 90 days from the order), oldest spent first, the date shown in the cabinet and the checkout, letters 14 and 3 days before («у вас 85 ₴ до 12 березня»)
   through the existing jobs / channels, one letter per buyer, not to those who bought meanwhile; bonus-entries needs an expiry date and an «expired» entry.
 - [ ] The owner confirms the packaging: its price for smaller orders (50 ₴ is our placeholder) and a photo (now a drawing).
 - Later, only if stock is ever counted: a ready set as a real bundle that writes off each toy inside (now one product with «Скільки товарів у цьому наборі»).
 - [ ] Waits for the owner: keep / change the other proposed promos (2nd item in «Разом», gift cards, instalments), the
-  short product names, stock numbers (now 100 = not counted), the Etsy shop's address (now one listing), original videos of the Instagram reels (stories + «Відео» block), the reviews of the «Відгуки» highlight (they replace the 3 «Приклад відгуку» cards on the home page: must be gone before the launch) with the buyers' consent, the discounts of the 3 new set builders (−5 / −10%), the child's age for every toy (5 of 55 have it; then an age filter), seller details for the
+  short product names, stock numbers (now 100 = not counted), the Etsy shop's address (now one listing), original videos of the Instagram reels (stories + «Відео» block), the reviews of the «Відгуки» highlight (they replace the 3 «Приклад відгуку» cards on the home page: must be gone before the launch) with the buyers' consent, whether −3 / −5 / −8% suits her cost price, the child's age for every toy (5 of 55 have it; then an age filter), seller details for the
   offer, privacy policy, WayForPay / mono / Nova Poshta keys, logo source, domain (the VPS: BioHarmony's for now).
 - [ ] After that: launch-check, seo-check, 301 from the old addresses checked on the domain, noindex off.
 

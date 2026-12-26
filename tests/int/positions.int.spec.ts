@@ -291,6 +291,43 @@ describe('each set by itself', () => {
   })
 })
 
+describe('goods too small to count', () => {
+  const min: CountingRule = {
+    ...rule,
+    tiers: [
+      { count: 3, percent: 3 },
+      { count: 5, percent: 5 },
+      { count: 7, percent: 8 },
+    ],
+    minPrice: 15000,
+  }
+  const dear = [1, 2, 3, 4, 5].map((id) => line(id, 800))
+  const LEG = line(25, 100, { quantity: 2 })
+  const groups = (lines: ReturnType<typeof line>[]) => {
+    const { discount } = positionsDiscount([min], lines)
+    return discount?.benefit.type === 'groups' ? discount.benefit.groups : []
+  }
+  it('two of them never lift five dear toys to the next tier', () => {
+    const [g, ...rest] = groups([...dear, LEG])
+    expect(rest).toEqual([])
+    expect([g.count, g.percent]).toEqual([5, 5])
+    // …and get no discount themselves
+    expect([...g.own, ...g.extra].some((u) => u.index === 5)).toBe(false)
+  })
+  it('alone they give nothing and no hint', () => {
+    expect(positionsDiscount([min], [line(25, 100, { quantity: 9 })])).toEqual({
+      discount: null,
+      hints: [],
+    })
+  })
+  it('the hint does not count them', () =>
+    expect(positionsDiscount([min], [...dear.slice(0, 3), LEG]).hints).toEqual([
+      'Кухня: ще 2 товари — і знижка −5%',
+    ]))
+  it('a thing of exactly the limit counts', () =>
+    expect(groups([line(1, 800), line(2, 800), line(3, 150)])[0].count).toBe(3))
+})
+
 describe('the ceiling for all discounts', () => {
   it('cuts a code to what is left', () => {
     // 10% + 10% of the rest would be 19%

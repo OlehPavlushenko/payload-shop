@@ -42,7 +42,7 @@ export default async function BundlesPage() {
         def: d,
         text: b?.text ?? '',
         image,
-        photos: image || !b ? [] : await bundlePhotos(b, 3),
+        photos: image || !b ? [] : await bundlePhotos(b, 3, g.countFrom),
       }
     }),
   )
@@ -60,16 +60,27 @@ export default async function BundlesPage() {
       <div className="sec">
         <div className="container">
           <ul className="grid gap-5 md:grid-cols-2">
-            {cards.map(({ def, text, image, photos }) => {
+            {cards.map(({ def, text, image, photos }, at) => {
+              // An odd last card takes the whole row: the picture beside the text
+              const wide = at > 0 && at === cards.length - 1 && at % 2 === 0
               const top = def.tiers[def.tiers.length - 1]
               return (
-                <li key={def.slug}>
+                <li className={cn(wide && 'md:col-span-2')} key={def.slug}>
                   <Link
-                    className="group flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-card transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_12px_32px_-18px_rgb(0_0_0/0.35)]"
+                    className={cn(
+                      'group flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-card transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_12px_32px_-18px_rgb(0_0_0/0.35)]',
+                      wide && 'md:flex-row',
+                    )}
                     href={`/bundle/${def.slug}`}
                   >
                     {/* The picture: the builder's own image, or a set being built from its products */}
-                    <div aria-hidden className="relative aspect-5/2 bg-secondary sm:aspect-[3/1]">
+                    <div
+                      aria-hidden
+                      className={cn(
+                        'relative aspect-5/2 bg-secondary sm:aspect-[3/1]',
+                        wide && 'md:aspect-auto md:w-[calc(50%+0.625rem)]',
+                      )}
+                    >
                       {image ? (
                         <Media
                           fill
@@ -153,7 +164,7 @@ export default async function BundlesPage() {
                         ))}
                       </ul>
                       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-2">
-                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground max-[379px]:gap-x-2 max-[379px]:text-[13px]">
                           <span className="whitespace-nowrap">
                             {def.productIds.length} {items(def.productIds.length)} на вибір
                           </span>

@@ -10,6 +10,7 @@
 // (lib/stock.server oneAtATime) like the checkout.
 // Uses lib/checkout/orderLines (heldBy, tagSets) and orderLines.server (linesFromDb, splitDiscounts), lib/discounts/
 // server, lib/bonuses, stock.server.
+import { formatUAH } from '@/lib/currency'
 import { KYIV_TZ } from '@/lib/dates'
 import type { Payload } from 'payload'
 
@@ -162,6 +163,15 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
       bundle
         ? 'Набір складається не повністю — його знижка менша.'
         : 'Набір більше не складається — його знижку знято.',
+    )
+  // «Рахувати весь кошик» (lib/discounts/positions): goods taken away or new tiers since the order lower it
+  const wasPositions = ((t.applied ?? []) as { id?: string; amount?: number }[])
+    .filter((a) => a.id === 'positions')
+    .reduce((s, a) => s + (a.amount ?? 0), 0)
+  const positions = sumOf((a) => a.id === 'positions')
+  if (wasPositions > positions)
+    warnings.push(
+      `Знижка за кількість стане меншою: ${formatUAH(positions)} замість ${formatUAH(wasPositions)}.`,
     )
   if (
     t.discountCode &&

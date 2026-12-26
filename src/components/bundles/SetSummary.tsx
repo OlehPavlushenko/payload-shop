@@ -273,7 +273,7 @@ export function SetSummary(props: {
             )
           ) : chosen.some((u) => u.p.locked) ? (
             'Товари, що вже зі знижкою, лишаються за своєю ціною.'
-          ) : def.countCart ? (
+          ) : def.countCart || def.counted ? (
             'Товари поштучно в кошику теж додадуться.'
           ) : props.repeat > 1 ? (
             'Знижка на весь набір; рахуються всі штуки.'

@@ -161,7 +161,7 @@ export function BundleBuilder({
           {givesDiscount(def.tiers) ? (
             <>
               <p className="mb-3 text-sm text-muted-foreground">
-                Знижка росте з кожним новим товаром у наборі:
+                Знижка росте з кожним новим товаром у&nbsp;наборі:
               </p>
               <TierLadder count={count} gift={!!topGift} tiers={def.tiers} />
             </>

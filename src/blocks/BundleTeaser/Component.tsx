@@ -14,6 +14,7 @@ import React from 'react'
 
 import { Media } from '@/components/Media'
 import { cleanTiers, givesDiscount } from '@/lib/bundles'
+import { bigEnough } from '@/lib/bundles.server'
 import type { BundleTeaserBlock as Props, Media as MediaDoc } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { Accent } from '@/components/Accent'
@@ -32,7 +33,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
   const tiers = givesDiscount(all) ? all : []
   const slots = Math.max(3, Math.min(6, b.slots ?? 5))
   const filled = slots - 2
-  const photos = b.image ? [] : await bundlePhotos(b, filled)
+  const photos = b.image ? [] : await bundlePhotos(b, filled, g.countFrom)
   const button = (
     <div className={paired ? 'mt-auto' : undefined}>
       <Link
@@ -140,6 +141,7 @@ const asMedia = (m: unknown): MediaDoc | null =>
 export async function bundlePhotos(
   b: { products?: (number | { id: number })[] | null; category?: number | { id: number } | null },
   n: number,
+  countFrom?: number | null,
 ): Promise<(MediaDoc | null)[]> {
   const payload = await getPayload({ config: configPromise })
   const idOf = (v: number | { id: number } | null | undefined) =>
@@ -154,7 +156,9 @@ export async function bundlePhotos(
         limit: 12,
         overrideAccess: false,
         pagination: false,
-        where: { and: [{ _status: { equals: 'published' } }, where] } as never,
+        where: {
+          and: [{ _status: { equals: 'published' } }, ...bigEnough((countFrom ?? 0) * 100), where],
+        } as never,
         select: { gallery: true },
       })
       .then((r) => r.docs)

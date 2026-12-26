@@ -7,7 +7,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
 import { bundlePercent } from '@/lib/bundles'
-import { countingRules } from '@/lib/bundles.server'
+import { bigEnough, countingRules } from '@/lib/bundles.server'
 import { pluralUk } from '@/lib/plural'
 
 import { badgeOf, type Benefit } from './engine'
@@ -28,7 +28,7 @@ async function readySetBadges(payload: Payload): Promise<PromoBadge[]> {
   if (!rule) return []
   const { docs } = await payload.find({
     collection: 'products',
-    where: { setPieces: { greater_than: 1 } },
+    where: { and: [{ setPieces: { greater_than: 1 } }, ...bigEnough(rule.minPrice ?? 0)] },
     pagination: false,
     depth: 0,
     overrideAccess: true,

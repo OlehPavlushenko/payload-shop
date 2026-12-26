@@ -1,5 +1,5 @@
 // Lemika's discounts as the owner asked on 2026-12-26: a ready set counts as the toys inside it («Кухня» builder: 3 → −3%,
-// 5 → −7%, 7 → −11%, each set by itself, single toys fill one of them; the user, same day: may grow later), all discounts together at most 15%, gift packaging from 1 500 ₴, free delivery
+// 5 → −5%, 7 → −8%, each set by itself, single toys fill one of them; the user, same day: may grow later), all discounts together at most 15%, gift packaging from 1 500 ₴, free delivery
 // from 4 000 ₴; the wheel mostly says «Спробуй ще» (the wheel and bonuses stay: the user, same day). Touches only these fields, so it is safe
 // on the online shop too. Run by ./index after the settings, or alone: ./runDiscounts.ts. Uses sharp, the Payload Local API.
 import type { Payload } from 'payload'
@@ -17,8 +17,23 @@ const PIECES: Record<string, number> = {
   '3d-yizha-dlya-dytyachoyi-kuhni-1': 4,
   '3d-yizha-dlya-dytyachoyi-kuhni': 4,
 }
-/** A set's discount by the number of things in it, the same in every builder. */
-const TIERS: Record<number, number> = { 3: 3, 5: 7, 7: 11 }
+/** A set's discount by the number of things in it. Sorters and antistress toys stop at 5: there are only nine. */
+const TIERS: Record<number, number> = { 3: 3, 5: 5, 7: 8 }
+/** Smaller things (a chicken leg 100 ₴, the clicker 70 ₴) don't count: they would lift the discount on dear toys. */
+const COUNT_FROM = 150
+const NO_LEG = 'kuryacha-nizhka-3d-igrashka'
+/** The theme «Вечеря»: kitchen toys that are in neither the garden nor the café. One pasta until its colours are one product. */
+const DINNER = [
+  'pasta-rotini-synia-dlya-dytyachoyi-kuhni',
+  'varenyky-ta-pelmeni',
+  '3d-ihrashka-steik-lososia',
+  '3d-ihrashka-sardynky-v-banochtsi',
+  'olivkova-oliia-3d-igrashka',
+  'igrashkovyi-mayonez',
+  '3d-yaitse-dlia-dytiachoi-kukhni',
+  'igrashkova-skovoridka',
+  'igrashkovyi-pomidor-3d-dlia-dytiachoi-kukhni',
+]
 /** An old price never cuts more than this (two toys had −37% and −22% on the old site): the old price stays, the price goes up. */
 const MAX_CUT = 15
 const WRAP = 'podarunkove-pakuvannia'
@@ -170,35 +185,51 @@ export async function fillDiscounts(payload: Payload) {
     data: { ...settings, maxDiscountPercent: 15, freeShippingFrom: 4000 } as never,
   })
   const bundles = await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })
-  const clicker = await one('products', { slug: { equals: 'makaron-kliker-antystres' } })
+  const leg = await one('products', { slug: { equals: NO_LEG } })
+  const dinner: number[] = []
+  for (const slug of DINNER) {
+    const id = await one('products', { slug: { equals: slug } })
+    if (id) dinner.push(id)
+  }
+  const tiers = (upTo: number) =>
+    Object.entries(TIERS)
+      .filter(([count]) => +count <= upTo)
+      .map(([count, percent]) => ({ count: +count, percent }))
+  const idOf = (p: number | { id: number }) => (typeof p === 'object' ? p.id : p)
+  const old = bundles.builders ?? []
+  const own = old.filter((b) => b.slug !== 'dinner')
+  const sortersAt = own.findIndex((b) => b.slug === 'sorters')
+  // Kitchen themes first, the sorters last
+  own.splice(sortersAt < 0 ? own.length : sortersAt, 0, {
+    ...old.find((b) => b.slug === 'dinner'),
+    title: 'Приготуй вечерю',
+    slug: 'dinner',
+    enabled: true,
+    short: 'Вечеря',
+    text: 'Паста, вареники, риба та яєчня: накрити стіл і покликати всіх вечеряти.',
+    slots: 5,
+    products: dinner,
+  } as (typeof own)[number])
   await payload.updateGlobal({
     slug: 'bundles',
     overrideAccess: true,
     context,
     data: {
       ...bundles,
-      builders: (bundles.builders ?? []).map((b) => ({
+      countFrom: COUNT_FROM,
+      builders: own.map((b) => ({
         ...b,
-        // Kitchen toys and sorters count apart; the garden and the café are kitchen toys
+        // Kitchen toys and sorters count apart; the garden, the café and the dinner are kitchen toys
         countCart: b.slug === 'kitchen' || b.slug === 'sorters',
-        // Sorters and antistress toys together: only 5 are sorters. Colours of one toy are chosen in the builder
+        // Sorters and antistress toys together: only 5 are sorters
         ...(b.slug === 'sorters'
-          ? {
-              short: 'Сортери й антистрес',
-              slots: 7,
-              variants: true,
-              products: [
-                ...new Set([
-                  ...(b.products ?? []).map((p) => (typeof p === 'object' ? p.id : p)),
-                  ...(clicker ? [clicker] : []),
-                ]),
-              ],
-            }
+          ? { short: 'Сортери й антистрес', slots: 5, variants: false }
           : {}),
-        tiers:
-          b.slug === 'sorters'
-            ? Object.entries(TIERS).map(([count, percent]) => ({ count: +count, percent }))
-            : (b.tiers ?? []).map((t) => ({ ...t, percent: TIERS[t.count] ?? t.percent })),
+        presets: (b.presets ?? []).map((p) => ({
+          ...p,
+          products: (p.products ?? []).map(idOf).filter((id) => id !== leg),
+        })),
+        tiers: tiers(b.slug === 'kitchen' ? 7 : 5),
       })),
     } as never,
   })
@@ -231,7 +262,7 @@ export async function fillDiscounts(payload: Payload) {
       ...header,
       announcements: (header.announcements ?? []).map((a) => ({
         ...a,
-        text: a.text?.replace('заощадь до **15%**', 'заощадь до **11%**'),
+        text: a.text?.replace(/заощадь до \*\*1[15]%\*\*/, 'заощадь до **8%**'),
       })),
     } as never,
   })
@@ -253,7 +284,7 @@ export async function fillDiscounts(payload: Payload) {
       data: {
         meta: {
           ...page.meta,
-          description: page.meta?.description?.replace('до 15%', 'до 11%'),
+          description: page.meta?.description?.replace(/до 1[15]%/, 'до 8%'),
         },
         layout: page.layout.map((b) =>
           b.blockType !== 'faq'
@@ -270,4 +301,4 @@ export async function fillDiscounts(payload: Payload) {
 }
 /** The rule in words: «Акції» and the assistant (./assistant). */
 export const RULES =
-  '3 іграшки — знижка 3%, 5 — 7%, 7 — 11%. Іграшки для кухні рахуються окремо, сортери й антистреси — окремо. Кожен набір має свою знижку за кількістю іграшок у ньому, а іграшки, додані поштучно, доповнюють один із наборів: набір із 5 і ще 2 — це вже 7, знижка 11%. Усі знижки разом — до 15%. Від 1 500 ₴ додаємо подарункове пакування, від 4 000 ₴ доставляємо безкоштовно.'
+  'Іграшки для дитячої кухні: 3 — знижка 3%, 5 — 5%, 7 — 8%. Сортери й антистреси рахуються окремо: 3 — 3%, 5 — 5%. Кожен набір має свою знижку за кількістю іграшок у ньому, а іграшки, додані поштучно, доповнюють один із наборів: набір із 5 і ще 2 — це вже 7, знижка 8%. Дрібні іграшки до 150 ₴, декор і пакування до кількості не рахуються. Усі знижки разом — до 15%. Від 1 500 ₴ додаємо подарункове пакування, від 4 000 ₴ доставляємо безкоштовно.'

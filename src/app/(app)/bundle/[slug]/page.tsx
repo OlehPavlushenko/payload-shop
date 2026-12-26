@@ -18,24 +18,28 @@ import React from 'react'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
-import { Accent } from '@/components/Accent'
+import { Accent, nbsp } from '@/components/Accent'
 import {
   BundleBuilder,
   type BundleProduct,
   type BundleTab,
   type BundleVariant,
 } from '@/components/bundles/BundleBuilder'
+import { SetTabs } from '@/components/bundles/SetTabs'
 import { bundleDefs, bundleGift, bundlePresets } from '@/lib/bundles.server'
+import { markCounted } from '@/lib/discounts/positions'
 import { saleLocked, TOGETHER_PREFIX } from '@/lib/together.server'
 import type { Media } from '@/payload-types'
-import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 type Args = { params: Promise<{ slug: string }>; searchParams?: Promise<{ edit?: string }> }
 
 async function load(slug: string) {
   const payload = await getPayload({ config: configPromise })
-  const [all, g] = await Promise.all([bundleDefs(payload), getCachedGlobal('bundles', 0)()])
+  const [all, g] = await Promise.all([
+    bundleDefs(payload).then(markCounted),
+    getCachedGlobal('bundles', 0)(),
+  ])
   const def = all.find((d) => d.slug === slug)
   if (!def) return null
   const text = (g.builders ?? []).find((b) => b.slug === slug)?.text ?? ''
@@ -228,36 +232,10 @@ export default async function BundlePage({ params, searchParams }: Args) {
             </h1>
             {data.text && (
               <p className="line-clamp-3 max-w-180 text-base leading-6 text-muted-foreground lg:line-clamp-2">
-                {data.text}
+                {nbsp(data.text)}
               </p>
             )}
-            {data.chips ? (
-              <nav
-                aria-label="Інші набори"
-                className="-mx-[clamp(1rem,4vw,3rem)] mt-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] scrollbar-none"
-              >
-                <ul className="flex gap-6">
-                  {data.chips.map((c) => (
-                    <li className="shrink-0" key={c.url}>
-                      <Link
-                        aria-current={c.current ? 'page' : undefined}
-                        className={cn(
-                          'block border-b-2 pt-1 pb-3 text-[15px] font-medium whitespace-nowrap transition-colors',
-                          c.current
-                            ? 'border-heading text-heading'
-                            : 'border-transparent text-muted-foreground hover:text-heading',
-                        )}
-                        href={c.url}
-                      >
-                        {c.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ) : (
-              <div className="h-4" />
-            )}
+            {data.chips ? <SetTabs tabs={data.chips} /> : <div className="h-4" />}
           </div>
         </section>
       </div>

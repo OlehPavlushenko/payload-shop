@@ -6,6 +6,7 @@
 
 import type { BundleGroup, PartialSet } from '@/lib/bundles'
 
+import { nbsp } from '@/components/Accent'
 import { formatUAH } from '@/lib/currency'
 import { removeClaim, removeFromClaim, setClaimGift } from '@/lib/bundles'
 import { useVariantDisplay } from '@/providers/ShopSettings'
@@ -164,7 +165,7 @@ export function SetCard({
                     className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary"
                     href={href}
                   >
-                    {r.line.product.title}
+                    {nbsp(r.line.product.title)}
                   </Link>
                   {/* The regular price: the set's discount is one sum in its header (per-unit shares would show kopecks);
                       the variant on its own line, «2 × 1 685 ₴» for repeats */}

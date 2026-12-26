@@ -594,6 +594,7 @@
   set as products.setPieces things; loose goods fill ONE set to its next tier (biggest gain), without sets they count together:
   lib/discounts/positions (benefit «groups» in propose), hints per builder in the cart (CartPrice.setHints → CartGoals), used by
   discounts/server, promoBadges.server (a ready set's own price and badge). Goods with an old price count but get nothing more.
+  Goods under bundles.countFrom (₴, empty = none; Lemika 150) are in no set and no tier (CountingRule.minPrice, bundleDefs).
   Ceiling for all discounts of an order: checkoutSettings.maxDiscountPercent (engine `room` per line; sets, promos, codes, wheel, bonuses; not gifts or
   delivery). A wheel miss may be spun again after 7 days (next/spin RETRY_DAYS). Check: tests/int/positions, `pnpm test:discounts`.
 - AI on a copy that sends nothing (2026-12-26): AI_ALLOWED=1 beside OUTBOUND_OFF=1 opens Claude alone (lib/ai.server aiOff; never for guests).

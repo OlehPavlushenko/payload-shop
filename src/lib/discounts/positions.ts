@@ -3,7 +3,8 @@
 // - Every set counts by itself: one put together in a builder, a ready set (products.setPieces things inside).
 // - Goods put in the cart one by one fill the sets so that the buyer pays least: with two sets of 5 (−7% each) two
 //   burgers make ONE of them 7 → −11%, the other stays −7% (the user, 2026-12-26). Without any set they count together.
-// - Goods with an old price count but get nothing more.
+// - Goods with an old price count but get nothing more; goods under the shop's «Не рахувати товари, дешевші за» don't
+//   count at all.
 // For the engine it is one automatic product discount (benefit «groups»), each group with its own percent; a builder
 // whose goods the rule covers gives none of its own (cartDefs). Used by lib/discounts/server (cart, checkout, order),
 // promoBadges.server (a ready set's own price), GET /next/bundles. Pure.
@@ -28,6 +29,8 @@ export type CountingRule = {
   tiers: BundleTier[]
   category: number | null
   products: number[]
+  /** Cheaper goods (kopecks) neither count nor get the discount: a few trifles would lift it on dear goods. */
+  minPrice?: number
 }
 type Counted = {
   product: number
@@ -73,11 +76,15 @@ const coverOf = (defs: BundleDef[], d: BundleDef) =>
     : defs.find((m) => m.countCart && d.productIds.every((p) => m.productIds.includes(p)))
 
 /** A product counts under one rule: the first with it among its goods; a ready set of nobody's goods, the first one. */
-const ruleOf = (rules: CountingRule[], l: Counted) =>
-  rules.find(
-    (r) =>
-      r.products.includes(l.product) || (r.category !== null && l.categories.includes(r.category)),
-  ) ?? (l.pieces > 1 ? rules[0] : undefined)
+const ruleOf = (rules: CountingRule[], l: Counted) => {
+  const rule =
+    rules.find(
+      (r) =>
+        r.products.includes(l.product) ||
+        (r.category !== null && l.categories.includes(r.category)),
+    ) ?? (l.pieces > 1 ? rules[0] : undefined)
+  return rule && l.price >= (rule.minPrice ?? 0) ? rule : undefined
+}
 
 /** The sets in the cart and the units left loose (a line index per unit). */
 function poolsOf(
